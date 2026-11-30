@@ -198,10 +198,10 @@ export const handlers = [
   http.post('*/api/comunidad/actividades-miembros', async ({ request }) => {
     const payload = (await request.json()) as {
       miembroId: number
-      actividadId: number
+      actividadComunidadId: number
       horasTrabajadas: number
-      fechaLabor: string
-      observaciones?: string
+      fechaActividad: string
+      observacion?: string
     }
     const puntos = Math.round(payload.horasTrabajadas * 1)
     return HttpResponse.json(
