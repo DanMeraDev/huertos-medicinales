@@ -1,0 +1,53 @@
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--color-superficie);
+  border: 1px solid #d5e4ca;
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-sm);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--texto-sm);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-4);
+  text-align: left;
+  border-bottom: 1px solid #e3eedb;
+}
+
+.tabla th {
+  background-color: #e8f2dc;
+  font-weight: var(--peso-seminegrita);
+  color: #244310;
+  border-bottom: 1px solid #cce0bd;
+}
+
+.tabla tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.tabla tbody tr:hover {
+  background-color: #f6faf2;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla .tabla-mensaje {
+  text-align: center;
+  white-space: normal;
+  color: #35581b;
+  padding: var(--espacio-5) var(--espacio-4);
+}
+
+.tabla-mensaje .kinti-guia {
+  display: block;
+  margin: 0 auto var(--espacio-2);
+}

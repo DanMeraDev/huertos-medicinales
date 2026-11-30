@@ -1,0 +1,228 @@
+.msp-bandeja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  width: 100%;
+}
+
+.msp-bandeja-kinti {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: linear-gradient(135deg, #ecf5e2 0%, #f8fbf4 60%, #fff6ea 100%);
+  border: 1px solid #d5e4ca;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.msp-bandeja-kinti p {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  color: #244310;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .msp-bandeja-kinti {
+    flex-direction: row;
+    text-align: left;
+    gap: var(--espacio-4);
+    padding: var(--espacio-5) var(--espacio-6);
+  }
+
+  .msp-bandeja-kinti p {
+    font-size: var(--texto-lg);
+  }
+}
+
+.msp-bandeja .tabla thead {
+  display: none;
+}
+
+.msp-bandeja .tabla,
+.msp-bandeja .tabla tbody,
+.msp-bandeja .tabla tr,
+.msp-bandeja .tabla td {
+  display: block;
+  width: 100%;
+}
+
+.msp-bandeja .tabla tr {
+  padding: var(--espacio-3) 0;
+  border-bottom: 1px solid #d5e4ca;
+}
+
+.msp-bandeja .tabla tr:last-child {
+  border-bottom: none;
+}
+
+.msp-bandeja .tabla td {
+  border-bottom: none;
+  padding: var(--espacio-1) var(--espacio-4);
+}
+
+.msp-bandeja .boton {
+  width: 100%;
+  min-height: 44px;
+}
+
+.msp-auditoria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4);
+  background: linear-gradient(180deg, #ffffff 0%, #f6faf2 100%);
+  border: 1px solid #dce6d5;
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-sm);
+}
+
+.msp-auditoria-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.msp-auditoria-titulo {
+  margin: 0;
+  font-size: var(--texto-xl);
+  color: var(--color-texto);
+}
+
+.msp-auditoria-comunidad,
+.msp-auditoria-fecha {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.msp-auditoria-evidencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.msp-auditoria-fotografia {
+  margin: 0;
+}
+
+.msp-auditoria-imagen {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio-md);
+  border: var(--borde-ancho) solid var(--color-borde);
+}
+
+.msp-auditoria-pie {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.msp-auditoria-sin-foto {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.msp-auditoria-subtitulo {
+  margin: var(--espacio-4) 0 var(--espacio-2);
+  font-size: var(--texto-base);
+  color: var(--color-texto);
+}
+
+.msp-auditoria-bitacora {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+}
+
+.msp-auditoria-video {
+  display: inline-block;
+  margin-top: var(--espacio-3);
+  min-height: 44px;
+  line-height: 44px;
+  font-size: var(--texto-sm);
+  color: var(--color-primario);
+}
+
+.msp-auditoria-participantes {
+  margin: 0;
+  padding-left: var(--espacio-5);
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+}
+
+.msp-auditoria-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-4);
+  border-top: var(--borde-ancho) solid var(--color-borde);
+}
+
+.msp-auditoria-formulario .boton {
+  min-height: 44px;
+}
+
+@media (min-width: 1024px) {
+  .msp-bandeja .tabla {
+    display: table;
+    width: 100%;
+  }
+
+  .msp-bandeja .tabla thead {
+    display: table-header-group;
+  }
+
+  .msp-bandeja .tabla tbody {
+    display: table-row-group;
+    width: auto;
+  }
+
+  .msp-bandeja .tabla tr {
+    display: table-row;
+    width: auto;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .msp-bandeja .tabla td {
+    display: table-cell;
+    width: auto;
+    padding: var(--espacio-3) var(--espacio-4);
+    border-bottom: 1px solid #e3eedb;
+  }
+
+  .msp-bandeja .tabla tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .msp-bandeja .boton {
+    width: auto;
+    min-height: 0;
+  }
+
+  .msp-auditoria-encabezado {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .msp-auditoria-evidencias {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .msp-auditoria-fotografia {
+    flex: 0 0 22rem;
+  }
+
+  .msp-auditoria-detalle {
+    flex: 1 1 auto;
+  }
+}

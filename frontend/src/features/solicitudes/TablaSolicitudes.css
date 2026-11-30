@@ -1,0 +1,110 @@
+.solicitudes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.solicitudes-kinti {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: linear-gradient(135deg, #ecf5e2 0%, #f8fbf4 60%, #fff6ea 100%);
+  border: 1px solid #d5e4ca;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.solicitudes-kinti p {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  color: #244310;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .solicitudes-kinti {
+    flex-direction: row;
+    text-align: left;
+    gap: var(--espacio-4);
+    padding: var(--espacio-5) var(--espacio-6);
+  }
+
+  .solicitudes-kinti p {
+    font-size: var(--texto-lg);
+  }
+}
+
+.solicitudes-desplazable {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radio-md);
+}
+
+.solicitudes-ver-mas {
+  min-height: 44px;
+  padding: var(--espacio-2) var(--espacio-3);
+}
+
+.solicitud-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.solicitud-bloque {
+  padding: var(--espacio-4);
+  background: linear-gradient(180deg, #ffffff 0%, #f6faf2 100%);
+  border: 1px solid #dce6d5;
+  border-radius: var(--radio-md);
+}
+
+.solicitud-mapa {
+  margin-top: var(--espacio-3);
+}
+
+.solicitud-bloque h3 {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-lg);
+  color: #243b15;
+}
+
+.solicitud-bloque dl {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+}
+
+.solicitud-dato dt {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.solicitud-dato dd {
+  margin: 0;
+}
+
+.solicitud-motivo {
+  min-height: 120px;
+  padding: var(--espacio-2) var(--espacio-3);
+  resize: vertical;
+}
+
+.modal:has(.solicitud-ficha) .modal-acciones {
+  flex-direction: column;
+}
+
+@media (min-width: 640px) {
+  .solicitud-bloque dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal:has(.solicitud-ficha) .modal-acciones {
+    flex-direction: row;
+  }
+}

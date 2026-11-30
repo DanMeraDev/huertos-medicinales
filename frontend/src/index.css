@@ -1,15 +1,265 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color: #1d2a1f;
-  background: #f6f8f3;
+/* =========================================
+   1. RESET Y CONFIGURACIÓN BASE
+   ========================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
+  font-family: var(--fuente-principal);
+  font-size: var(--texto-base);
+  line-height: var(--interlineado-normal);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+input[type='date'] {
+  accent-color: var(--color-primario);
+}
+
+input[type='file']::file-selector-button {
+  padding: 0.45rem 0.95rem;
+  margin-right: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #d7cabe;
+  background: linear-gradient(135deg, #f8f5f0 0%, #ede6dc 100%);
+  color: #543e29;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================================
+   2. MODO CLARO (Light Theme por defecto)
+   ========================================= */
+:root {
+  /* 60% - Fondos y Superficies */
+  --bg-main: #F4F6F4;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #EAECEA;
+
+  /* 30% - Textos y Estructura */
+  --text-primary: #2D302A;
+  --text-secondary: #6A6E64;
+  --text-inverse: #FFFFFF;
+
+  /* Marca Principal (Verdes) */
+  --color-primary: #7BB342;
+  --color-primary-action: #4C7A26;
+  --color-primary-hover: #3D631E;
+  --color-primary-light: #F0F7E6;
+
+  /* Acento (Naranja Gamificación) */
+  --color-accent: #FF8A00;
+  --color-accent-dark: #D96C00;
+  --color-accent-light: #FFF4E6;
+
+  /* Etiquetas de Plantas */
+  --tag-hot-bg: #FFF0E5;
+  --tag-hot-text: #C24F00;
+  --tag-cold-bg: #E8F4F8;
+  --tag-cold-text: #1A6E82;
+
+  --color-luna-luz: #F4E7B8;
+  --color-luna-sombra: #2A2E3A;
+
+  /* Bordes y Sombras */
+  --border-color: #E6EAE6;
+  --shadow-card: 0 6px 20px rgba(76, 122, 38, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --shadow-button: 0 4px 12px rgba(76, 122, 38, 0.25);
+
+  /* Medidas estándar */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  /* Mapeos Semánticos para Componentes */
+  --color-fondo: var(--bg-main);
+  --color-superficie: var(--bg-surface);
+  --color-superficie-alt: var(--bg-muted);
+  --color-texto: var(--text-primary);
+  --color-texto-secundario: var(--text-secondary);
+  --color-texto-inverso: var(--text-inverse);
+  --color-primario: var(--color-primary-action);
+  --color-primario-interaccion: var(--color-primary-hover);
+  --color-secundario: #7c5a38;
+  --color-secundario-interaccion: #63472c;
+  --color-borde: var(--border-color);
+  --color-exito: #2e7d32;
+  --color-error: #c62828;
+  --color-advertencia: #d97706;
+
+  /* Tipografía */
+  --fuente-principal: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-base: 1rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.25rem;
+  --texto-2xl: 1.5rem;
+  --texto-3xl: 1.875rem;
+  --texto-4xl: 2.25rem;
+
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-seminegrita: 600;
+  --peso-negrita: 700;
+
+  --interlineado-apretado: 1.25;
+  --interlineado-normal: 1.5;
+
+  /* Espaciado */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.25rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-10: 2.5rem;
+  --espacio-12: 3rem;
+  --espacio-16: 4rem;
+
+  /* Radios y bordes */
+  --radio-sm: 0.25rem;
+  --radio-md: 0.5rem;
+  --radio-lg: 0.75rem;
+  --radio-full: 9999px;
+  --borde-ancho: 1px;
+
+  /* Sombras */
+  --sombra-sm: 0 1px 2px 0 rgba(29, 42, 31, 0.05);
+  --sombra-md: 0 4px 6px -1px rgba(29, 42, 31, 0.08), 0 2px 4px -2px rgba(29, 42, 31, 0.06);
+  --sombra-lg: 0 10px 15px -3px rgba(29, 42, 31, 0.1), 0 4px 6px -4px rgba(29, 42, 31, 0.06);
+
+  /* Dimensiones */
+  --ancho-maximo: 75rem;
+  --ancho-lectura: 40rem;
+}
+
+/* =========================================
+   3. MODO OSCURO (Dark Theme / Noche Lunar)
+   ========================================= */
+[data-theme="dark"] {
+  /* Fondos */
+  --bg-main: #121411;
+  --bg-surface: #1E221D;
+  --bg-muted: #2A2E27;
+
+  /* Textos */
+  --text-primary: #ECEEE9;
+  --text-secondary: #9DA396;
+  --text-inverse: #121411;
+
+  /* Marca */
+  --color-primary: #8DC653;
+  --color-primary-action: #5E9630;
+  --color-primary-hover: #74B33D;
+  --color-primary-light: #1F2E17;
+
+  /* Acento */
+  --color-accent: #FF9F2E;
+  --color-accent-dark: #FFB86C;
+  --color-accent-light: #33200C;
+
+  /* Etiquetas */
+  --tag-hot-bg: #331D0B;
+  --tag-hot-text: #FFB380;
+  --tag-cold-bg: #122229;
+  --tag-cold-text: #7BD3EA;
+
+  --color-luna-luz: #F4E7B8;
+  --color-luna-sombra: #12151C;
+
+  /* Bordes y Sombras */
+  --border-color: #31362F;
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-button: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  /* Mapeos Semánticos para Componentes */
+  --color-fondo: var(--bg-main);
+  --color-superficie: var(--bg-surface);
+  --color-superficie-alt: var(--bg-muted);
+  --color-texto: var(--text-primary);
+  --color-texto-secundario: var(--text-secondary);
+  --color-texto-inverso: var(--text-inverse);
+  --color-primario: var(--color-primary-action);
+  --color-primario-interaccion: var(--color-primary-hover);
+  --color-borde: var(--border-color);
+  --color-exito: #4caf50;
+  --color-error: #ef5350;
+  --color-advertencia: #ffa726;
+}
+
+/* =========================================
+   4. CLASES UTILITARIAS BÁSICAS
+   ========================================= */
 .inicio {
-  max-width: 40rem;
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: 3rem 1rem;
+  padding: var(--espacio-8) var(--espacio-4);
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 17px;
+  }
+
+  :root {
+    --texto-sm: 0.92rem;
+    --texto-base: 1.05rem;
+    --texto-lg: 1.2rem;
+    --texto-xl: 1.375rem;
+    --texto-2xl: 1.65rem;
+    --texto-3xl: 2.05rem;
+    --texto-4xl: 2.5rem;
+    --ancho-maximo: min(94vw, 88rem);
+    --ancho-lectura: 52rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 18px;
+  }
+
+  :root {
+    --texto-sm: 0.95rem;
+    --texto-base: 1.08rem;
+    --texto-lg: 1.24rem;
+    --texto-xl: 1.44rem;
+    --texto-2xl: 1.75rem;
+    --texto-3xl: 2.2rem;
+    --texto-4xl: 2.75rem;
+    --ancho-maximo: min(94vw, 96rem);
+    --ancho-lectura: 58rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  html {
+    font-size: 19px;
+  }
+
+  :root {
+    --ancho-maximo: min(95vw, 102rem);
+    --ancho-lectura: 62rem;
+  }
 }

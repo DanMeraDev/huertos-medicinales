@@ -1,0 +1,77 @@
+.catalogo-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.catalogo-pagina-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.catalogo-pagina-cabecera h1 {
+  font-size: var(--texto-2xl);
+}
+
+.catalogo-pagina-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.catalogo-pagina-registrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.catalogo-pagina-cuerpo {
+  display: grid;
+  grid-template-areas: 'contenido';
+  padding-bottom: var(--espacio-16);
+}
+
+.catalogo-pagina-contenido {
+  grid-area: contenido;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .catalogo-pagina-cabecera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 28rem);
+    grid-template-areas:
+      'titulo titulo'
+      'kinti buscador';
+    align-items: end;
+    column-gap: var(--espacio-6);
+  }
+
+  .catalogo-pagina-titulo {
+    grid-area: titulo;
+  }
+
+  .catalogo-pagina-cabecera .kinti-catalogo {
+    grid-area: kinti;
+  }
+
+  .catalogo-pagina-cabecera .buscador-plantas {
+    grid-area: buscador;
+  }
+
+  .catalogo-pagina-titulo {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espacio-4);
+  }
+
+  .catalogo-pagina-cuerpo {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'lateral contenido';
+    column-gap: var(--espacio-6);
+    padding-bottom: 0;
+  }
+}

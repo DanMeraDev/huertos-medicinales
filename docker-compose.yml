@@ -24,8 +24,24 @@ services:
       DB_USER: ${DB_USER:-huertos}
       DB_PASSWORD: ${DB_PASSWORD:-huertos}
       CORS_ORIGINS: http://localhost:${WEB_PORT:-5173}
+      JWT_SECRET: ${JWT_SECRET:-clave-de-desarrollo-solo-para-uso-local}
+      JWT_EXPIRACION_MINUTOS: ${JWT_EXPIRACION_MINUTOS:-1440}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_FECHA_NACIMIENTO: ${ADMIN_FECHA_NACIMIENTO:-}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-responder@huertos.gob.ec}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${WEB_PORT:-5173}}
+      FOTOS_DIRECTORIO: /app/fotos
     ports:
       - "${API_PORT:-8080}:8080"
+    volumes:
+      - fotos-data:/app/fotos
     depends_on:
       db:
         condition: service_healthy
@@ -39,3 +55,4 @@ services:
 
 volumes:
   db-data:
+  fotos-data:

@@ -1,0 +1,78 @@
+.formulario-miembro-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: 100%;
+}
+
+.formulario-miembro-motivacional {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-4);
+  background: linear-gradient(135deg, #ecf5e2 0%, #f8fbf4 60%, #fff6ea 100%);
+  border: 1px solid #d5e4ca;
+  border-radius: var(--radius-lg);
+  padding: var(--espacio-5) var(--espacio-6);
+  box-shadow: var(--shadow-card);
+}
+
+.formulario-miembro-kinti {
+  flex-shrink: 0;
+}
+
+.formulario-miembro-mensaje {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-seminegrita);
+  color: #244310;
+  line-height: 1.55;
+}
+
+.formulario-miembro-grilla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-5);
+  background: linear-gradient(180deg, #ffffff 0%, #f6faf2 100%);
+  border: 1px solid #dce6d5;
+  border-radius: var(--radius-lg);
+  padding: var(--espacio-6);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 640px) {
+  .formulario-miembro-motivacional {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .formulario-miembro-mensaje {
+    font-size: var(--texto-lg);
+  }
+
+  .formulario-miembro-grilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--espacio-8);
+  }
+}
+
+.formulario-miembro-acciones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid #e1ebd9;
+}
+
+.formulario-miembro-boton {
+  width: 100%;
+  min-height: 46px;
+}
+
+@media (min-width: 640px) {
+  .formulario-miembro-boton {
+    width: auto;
+    min-width: 15rem;
+  }
+}
