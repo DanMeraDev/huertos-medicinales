@@ -18,6 +18,7 @@ import com.huertos.model.CategoriaActividad;
 import com.huertos.model.Comunidad;
 import com.huertos.repository.ActividadComunidadRepository;
 import com.huertos.repository.ComunidadRepository;
+import com.huertos.service.impl.ActividadCatalogoServiceImpl;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
