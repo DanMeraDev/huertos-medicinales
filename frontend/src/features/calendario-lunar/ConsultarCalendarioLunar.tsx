@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../api/client'
+import { BloqueFuenteInformacion } from '../../components/BloqueFuenteInformacion'
 import { CampoTexto } from '../../components/CampoTexto'
 import { Notificacion } from '../../components/Notificacion'
 import {
@@ -59,6 +60,10 @@ export function ConsultarCalendarioLunar() {
           <TarjetaConsejoKinti fase={resultado.valor.fase} />
         </>
       )}
+      <BloqueFuenteInformacion
+        fuenteInformacion="Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP. / Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell."
+        mostrarAvisoMedico={false}
+      />
     </section>
   )
 }
