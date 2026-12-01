@@ -65,8 +65,9 @@ export function FormularioRegistroLabor({
     }
   }, [voluntarioSeleccionado, alObtenerInsignias])
 
-  const horasNum = parseFloat(horasTrabajadas) || 0
+  const horasNum = Number(horasTrabajadas)
   const excedeMaximoHoras = horasNum > 24
+  const horasNoValidas = !Number.isInteger(horasNum) || horasNum < 1
   const esFechaFutura = fechaLabor > fechaHoy
   const puntosPorHora = laborSeleccionada?.puntosPorHora ?? 1
   const puntosCalculados = Math.round(horasNum * puntosPorHora)
@@ -103,7 +104,7 @@ export function FormularioRegistroLabor({
     !actividadId ||
     excedeMaximoHoras ||
     esFechaFutura ||
-    horasNum < 0.25 ||
+    horasNoValidas ||
     guardando ||
     cargando
 
@@ -117,10 +118,10 @@ export function FormularioRegistroLabor({
     try {
       const respuesta = await alRegistrar({
         miembroId: Number(miembroId),
-        actividadId: Number(actividadId),
+        actividadComunidadId: Number(actividadId),
         horasTrabajadas: horasNum,
-        fechaLabor,
-        observaciones: observaciones.trim() || undefined,
+        fechaActividad: fechaLabor,
+        observacion: observaciones.trim() || undefined,
       })
 
       setResultadoCelebracion(respuesta)
@@ -213,8 +214,8 @@ export function FormularioRegistroLabor({
                 etiqueta="Horas trabajadas"
                 valor={horasTrabajadas}
                 alCambiar={setHorasTrabajadas}
-                step="0.25"
-                min="0.25"
+                step="1"
+                min="1"
                 max="24"
               />
 
@@ -231,6 +232,12 @@ export function FormularioRegistroLabor({
                 ))}
               </div>
 
+              {horasNoValidas && (
+                <div className="alerta-validacion">
+                  <span>⚠️</span>
+                  <span>Las horas deben ser un número entero entre 1 y 24</span>
+                </div>
+              )}
               {excedeMaximoHoras && (
                 <div className="alerta-validacion">
                   <span>⚠️</span>
