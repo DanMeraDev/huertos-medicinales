@@ -56,7 +56,7 @@ Relacionados: [Matriz ISO/IEC 25010 y 25019](matriz-iso-25010-25019.md) · [Uso 
 | RNF-02.1 | Toda respuesta de Nginx incluye `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy`. | `curl -I http://localhost:5173/` y `curl -I http://localhost:5173/api/ping` muestran las 3 cabeceras. | Integridad |
 | RNF-02.2 | `location /api/` define `proxy_read_timeout 30s`. | Revisión de `nginx.conf`; una respuesta del foro de hasta 30 s no devuelve 504. | Tolerancia a fallos |
 | RNF-02.3 | La llamada al servicio de IA corta a los 10 s y devuelve una respuesta de respaldo, sin error 5xx para el usuario. | Prueba automatizada con el `AsistenteIaService` simulado que tarda más de 10 s. | Tolerancia a fallos |
-| RNF-02.4 | Superado el límite de mensajes del foro definido en FO-CU04, la API responde 429 con `ProblemDetail`. | Prueba de integración que envía mensajes hasta superar el límite. | Resistencia |
+| RNF-02.4 | Si un usuario envía más de 10 mensajes al foro en una hora, la API responde 429 con `ProblemDetail`. El valor se puede ajustar al especificar FO-CU04. | Prueba de integración que envía 11 mensajes del mismo usuario en una hora: el 11.º devuelve 429. | Resistencia |
 | RNF-02.5 | El servicio `api` de `docker-compose.yml` tiene healthcheck sobre `/actuator/health` y `web` espera a que esté sano. | `docker compose ps` muestra `api` como `healthy` antes de que arranque `web`. | Disponibilidad |
 | RNF-02.6 | En el perfil `prod`, ninguna respuesta de error incluye stacktrace ni el detalle de health, y Swagger no responde salvo con `SWAGGER_ENABLED=true`. | Con `SPRING_PROFILES_ACTIVE=prod`: `/actuator/health` no muestra `components`, `/swagger-ui.html` responde 404 y un error 500 no muestra `trace`. | Confidencialidad |
 | RNF-02.7 | En el perfil `prod`, la aplicación no arranca si falta `JWT_SECRET`, `DB_URL`, `DB_USER`, `DB_PASSWORD` o `CORS_ORIGINS`. | Arrancar con `prod` sin cada variable: el arranque falla. | Confidencialidad |
@@ -69,7 +69,7 @@ Relacionados: [Matriz ISO/IEC 25010 y 25019](matriz-iso-25010-25019.md) · [Uso 
 - **Iteración:** Iteración C4
 - **Prioridad:** imprescindible
 
-**Línea base:** `ConfiguracionHuertoView.tsx` mide 581 líneas. `ActividadCatalogoService` y `PingService` no tienen Javadoc. `PingController` no tiene `@Tag`. JaCoCo solo genera el reporte (`backend/pom.xml`) y Vitest no define umbrales (`frontend/vite.config.ts`): la cobertura baja no hace fallar el CI.
+**Línea base:** `ConfiguracionHuertoView.tsx` mide 581 líneas. `ActividadCatalogoService` y `PingService` no tienen Javadoc. `PingController` no tiene `@Tag`. JaCoCo solo genera el reporte (`backend/pom.xml`) y Vitest no define umbrales (`frontend/vite.config.ts`): la cobertura baja no hace fallar el CI. `develop` ya trae 3 advertencias de Oxlint `react(set-state-in-effect)` (`features/talentos/CrearTalentoForm.tsx`, `features/miembros/FichaMiembroModal.tsx` y `features/miembros/TablaMiembrosComunidad.tsx`) que se deben limpiar dentro de RNF-03 para cumplir RNF-03.5.
 
 **Archivos / capas:** `frontend/src/features/huerto-configuracion/`, interfaces de `backend/src/main/java/com/huertos/service/`, controllers, `backend/pom.xml` (plugin JaCoCo ya existente) y `frontend/vite.config.ts`.
 
