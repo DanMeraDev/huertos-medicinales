@@ -57,6 +57,13 @@ class SolicitudComunidadControllerTest {
     }
 
     @Test
+    void listarSinElParametroEstadoDevuelve400ConElMensajeDelParametroFaltante() throws Exception {
+        mockMvc.perform(get("/api/solicitudes-comunidad").with(tecnicoMsp()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("El parámetro estado es obligatorio"));
+    }
+
+    @Test
     void apruebaLaSolicitudConElTecnicoAutenticado() throws Exception {
         when(solicitudComunidadService.aprobarSolicitud(12L, CORREO_TECNICO)).thenReturn(
                 new ResolucionSolicitudResponse(12L, EstadoSolicitud.APROBADA, "Solicitud aprobada", 3L, 8L));
