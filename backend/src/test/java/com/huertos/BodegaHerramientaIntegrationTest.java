@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
+import com.huertos.exception.ConflictoException;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.service.BodegaService;
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ class BodegaHerramientaIntegrationTest {
 
     private static final String CORREO = "bodega.herramientas@correo.com";
     private static final int INGRESOS_SIMULTANEOS = 4;
+    private static final int RONDAS_DE_CREACION = 5;
 
     @Autowired
     private BodegaService bodegaService;
@@ -127,6 +129,19 @@ class BodegaHerramientaIntegrationTest {
         assertThat(errores).isEmpty();
         assertThat(cantidadGuardada(id)).isEqualTo(1 + INGRESOS_SIMULTANEOS);
         assertThat(contarRegistros()).isEqualTo(1);
+    }
+
+    @Test
+    void creacionesSimultaneasDelMismoNombreDejanUnRegistroYLasDemasRecibenConflicto() throws Exception {
+        for (int ronda = 1; ronda <= RONDAS_DE_CREACION; ronda++) {
+            List<Throwable> errores = ingresarALaVez("Carretilla " + ronda);
+
+            assertThat(errores).hasSize(INGRESOS_SIMULTANEOS - 1);
+            assertThat(errores).allSatisfy(error -> assertThat(error)
+                    .isInstanceOf(ConflictoException.class)
+                    .hasMessage("Esta herramienta se acaba de registrar. Vuelve a buscarla para sumar el ingreso"));
+            assertThat(contarRegistros()).isEqualTo(ronda);
+        }
     }
 
     private List<Throwable> ingresarALaVez(String nombre) throws InterruptedException {

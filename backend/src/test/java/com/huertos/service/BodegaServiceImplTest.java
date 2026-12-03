@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -411,11 +412,18 @@ class BodegaServiceImplTest {
     }
 
     @Test
-    void registrarIngresoHerramientaSumaAlRegistroExistente() {
+    void registrarIngresoHerramientaSumaAlRegistroExistenteYDevuelveLaFechaDeActualizacionNueva() {
+        LocalDateTime fechaAnterior = LocalDateTime.of(2026, 11, 20, 8, 0);
+        LocalDateTime fechaDelFlush = LocalDateTime.of(2026, 12, 3, 9, 30);
         BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 15);
+        pala.setActualizadoEn(fechaAnterior);
         when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
         when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(1L, CategoriaHerramienta.HERRAMIENTA, "Pala"))
                 .thenReturn(Optional.of(pala));
+        doAnswer(invocacion -> {
+            pala.setActualizadoEn(fechaDelFlush);
+            return null;
+        }).when(bodegaHerramientaRepository).flush();
         mapearHerramientas();
 
         IngresoHerramientaResponse resultado = bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE,
@@ -424,6 +432,7 @@ class BodegaServiceImplTest {
         assertThat(resultado.nueva()).isFalse();
         assertThat(resultado.herramienta().id()).isEqualTo(7L);
         assertThat(resultado.herramienta().cantidad()).isEqualTo(16);
+        assertThat(resultado.herramienta().actualizadoEn()).isEqualTo(fechaDelFlush);
         assertThat(pala.getCantidad()).isEqualTo(16);
         verify(bodegaHerramientaRepository, never()).saveAndFlush(any(BodegaHerramienta.class));
     }

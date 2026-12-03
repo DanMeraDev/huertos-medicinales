@@ -7,15 +7,18 @@ import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.BodegaMapper;
 import com.huertos.model.BajaMaterialVegetal;
+import com.huertos.model.BodegaHerramienta;
 import com.huertos.model.BodegaMaterialVegetal;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.Comunidad;
 import com.huertos.model.Planta;
 import com.huertos.repository.BajaMaterialVegetalRepository;
+import com.huertos.repository.BodegaHerramientaRepository;
 import com.huertos.repository.BodegaMaterialVegetalRepository;
 import com.huertos.repository.ComunidadRepository;
 import com.huertos.repository.PlantaRepository;
@@ -23,15 +26,20 @@ import com.huertos.service.BodegaService;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class BodegaServiceImpl implements BodegaService {
 
+    private static final int LONGITUD_MINIMA_BUSQUEDA = 2;
+
     private final BodegaMaterialVegetalRepository bodegaRepository;
+    private final BodegaHerramientaRepository bodegaHerramientaRepository;
     private final ComunidadRepository comunidadRepository;
     private final PlantaRepository plantaRepository;
     private final BajaMaterialVegetalRepository bajaMaterialVegetalRepository;
@@ -129,12 +137,52 @@ public class BodegaServiceImpl implements BodegaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<HerramientaResponse> buscarCoincidenciasHerramienta(String correo, CategoriaHerramienta categoria, String texto) {
-        throw new UnsupportedOperationException();
+        Long comunidadId = obtenerComunidadIdPorCorreo(correo);
+        String textoNormalizado = normalizarNombre(texto);
+        if (textoNormalizado.length() < LONGITUD_MINIMA_BUSQUEDA) {
+            return List.of();
+        }
+        return bodegaHerramientaRepository
+                .findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(comunidadId, categoria, textoNormalizado)
+                .stream()
+                .map(bodegaMapper::toHerramientaResponse)
+                .toList();
     }
 
     @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request) {
-        throw new UnsupportedOperationException();
+        Long comunidadId = obtenerComunidadIdPorCorreo(correo);
+        String nombre = normalizarNombre(request.nombre());
+        return bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(comunidadId, request.categoria(), nombre)
+                .map(existente -> sumarIngreso(existente, request.cantidadIngreso()))
+                .orElseGet(() -> crearHerramienta(comunidadId, request.categoria(), nombre, request.cantidadIngreso()));
+    }
+
+    private IngresoHerramientaResponse sumarIngreso(BodegaHerramienta herramienta, Integer cantidadIngreso) {
+        herramienta.setCantidad(herramienta.getCantidad() + cantidadIngreso);
+        bodegaHerramientaRepository.flush();
+        return new IngresoHerramientaResponse(bodegaMapper.toHerramientaResponse(herramienta), false);
+    }
+
+    private IngresoHerramientaResponse crearHerramienta(
+            Long comunidadId, CategoriaHerramienta categoria, String nombre, Integer cantidadIngreso) {
+        BodegaHerramienta herramienta = new BodegaHerramienta();
+        herramienta.setComunidad(comunidadRepository.getReferenceById(comunidadId));
+        herramienta.setCategoria(categoria);
+        herramienta.setNombre(nombre);
+        herramienta.setCantidad(cantidadIngreso);
+        try {
+            BodegaHerramienta guardada = bodegaHerramientaRepository.saveAndFlush(herramienta);
+            return new IngresoHerramientaResponse(bodegaMapper.toHerramientaResponse(guardada), true);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictoException("Esta herramienta se acaba de registrar. Vuelve a buscarla para sumar el ingreso");
+        }
+    }
+
+    private String normalizarNombre(String nombre) {
+        return nombre.strip().replaceAll("\\s+", " ");
     }
 }
