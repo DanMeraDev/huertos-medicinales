@@ -132,15 +132,17 @@ class BodegaHerramientaIntegrationTest {
     }
 
     @Test
-    void creacionesSimultaneasDelMismoNombreDejanUnRegistroYLasDemasRecibenConflicto() throws Exception {
+    void creacionesSimultaneasDelMismoNombreDejanUnRegistroYCadaIngresoSumaORecibeConflicto() throws Exception {
         for (int ronda = 1; ronda <= RONDAS_DE_CREACION; ronda++) {
-            List<Throwable> errores = ingresarALaVez("Carretilla " + ronda);
+            String nombre = "Carretilla " + ronda;
 
-            assertThat(errores).hasSize(INGRESOS_SIMULTANEOS - 1);
+            List<Throwable> errores = ingresarALaVez(nombre);
+
             assertThat(errores).allSatisfy(error -> assertThat(error)
                     .isInstanceOf(ConflictoException.class)
                     .hasMessage("Esta herramienta se acaba de registrar. Vuelve a buscarla para sumar el ingreso"));
             assertThat(contarRegistros()).isEqualTo(ronda);
+            assertThat(cantidadGuardadaDe(nombre)).isEqualTo(INGRESOS_SIMULTANEOS - errores.size());
         }
     }
 
@@ -181,5 +183,11 @@ class BodegaHerramientaIntegrationTest {
     private Integer cantidadGuardada(Long id) {
         return jdbcTemplate.queryForObject(
                 "SELECT cantidad FROM bodega_herramientas WHERE id = ?", Integer.class, id);
+    }
+
+    private Integer cantidadGuardadaDe(String nombre) {
+        return jdbcTemplate.queryForObject(
+                "SELECT cantidad FROM bodega_herramientas WHERE comunidad_id = ? AND nombre = ?",
+                Integer.class, comunidadId, nombre);
     }
 }
