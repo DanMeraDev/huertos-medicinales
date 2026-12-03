@@ -9,6 +9,7 @@ import { CatalogoPlantasPage } from './pages/CatalogoPlantasPage'
 import { ConfiguracionHuertoPage } from './pages/ConfiguracionHuertoPage'
 import { DetallePlantaPage } from './pages/DetallePlantaPage'
 import { IngresoMaterialPage } from './pages/IngresoMaterialPage'
+import { IngresoHerramientaPage } from './pages/IngresoHerramientaPage'
 import { InicioPage } from './pages/InicioPage'
 import { InventarioBodegaPage } from './pages/InventarioBodegaPage'
 import { DirectorioComunidadesPage } from './pages/DirectorioComunidadesPage'
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/calendario-lunar" element={<CalendarioLunarPage />} />
         <Route path="/bodega" element={<Navigate to="/bodega/ingreso-material" replace />} />
         <Route path="/bodega/ingreso-material" element={<IngresoMaterialPage />} />
+        <Route path="/bodega/ingreso-herramienta" element={<IngresoHerramientaPage />} />
         <Route path="/bodega/inventario" element={<InventarioBodegaPage />} />
         <Route path="/saberes-ancestrales" element={<SaberesAncestralesPage />} />
         <Route path="/solicitudes" element={<SolicitudesPage />} />
