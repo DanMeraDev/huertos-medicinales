@@ -10,19 +10,19 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
 * **Código:** `US-CU08`
 * **Iteración:** `Iteración C1` (Ola 1)
 * **Actor Principal:** `Visitante (solicitante de comunidad, sin cuenta)` y `Usuario autenticado (Responsable de Comunidad, Técnico MSP, Técnico SIS)`
-* **Descripción:** `Incorpora las 3 aceptaciones legales obligatorias de Hampi Muyu: Términos y Condiciones de uso, Autorización de tratamiento de datos personales (LOPDP del Ecuador) y Reglas de participación del Foro. Cada aceptación queda registrada con su fecha y hora en la base de datos (migración V13) en los dos puntos de entrada al sistema: el registro (formulario público de solicitud de comunidad, US-CU04) y el acceso (inicio de sesión, US-CU01) de los usuarios que aún no las aceptaron. Además agrega un pie de página legal visible en todas las pantallas, desde donde cualquier persona puede leer los 3 documentos en una ventana modal sin iniciar sesión.`
+* **Descripción:** `Incorpora las 3 aceptaciones legales obligatorias de Hampi Muyu: Términos y Condiciones de uso, Autorización de tratamiento de datos personales (LOPDP del Ecuador) y Reglas de participación del Foro. Cada aceptación queda registrada con su fecha y hora en la base de datos (en su propia migración Flyway: V<N>__agregar_aceptacion_legal_usuarios_y_solicitudes.sql, con el siguiente número libre en develop al fusionar) en los dos puntos de entrada al sistema: el registro (formulario público de solicitud de comunidad, US-CU04) y el acceso (inicio de sesión, US-CU01) de los usuarios que aún no las aceptaron. Además agrega un pie de página legal visible en todas las pantallas, desde donde cualquier persona puede leer los 3 documentos en una ventana modal sin iniciar sesión.`
 * **Dependencias:** `Extiende US-CU04 (solicitud pública de comunidad), US-CU06 (aprobación de solicitud, crea al Responsable) y US-CU01 (inicio de sesión), todos de V1. La aceptación del rol USUARIO_FORO queda fuera: se resuelve en FO-CU01 (Iteración C3).`
 
 ### Precondiciones
 1. `Existe el formulario público de solicitud de comunidad en /solicitar-comunidad, que hoy ya exige consentimientoDatos (LOPDP) y guarda consentimiento_datos y consentimiento_en en solicitudes_comunidad.`
 2. `Existe el inicio de sesión POST /api/publico/auth/login, cuyo LoginResponse ya indica requiereCambioClave para redirigir a /cambiar-clave.`
-3. `La migración V13 agrega las columnas de fecha/hora de aceptación legal en usuarios y solicitudes_comunidad (nombres finales en la Sec. 4.3).`
+3. `La migración de este caso de uso agrega las columnas de fecha/hora de aceptación legal en usuarios y solicitudes_comunidad (nombres finales en la Sec. 4.3).`
 4. `Los textos de Términos y Condiciones, Política de Datos (LOPDP) y Reglas del Foro están redactados y aprobados en esta Issue.`
 
 ### Postcondiciones
 1. `Toda solicitud de comunidad nueva queda guardada con las 3 aceptaciones en true y la fecha/hora de cada una tomada del Clock inyectado (la LOPDP sigue usando consentimiento_datos y consentimiento_en; se agregan la de Términos y la de Reglas del Foro).`
 2. `Al aprobar una solicitud (US-CU06), el usuario Responsable creado hereda las 3 fechas de aceptación de su solicitud, por lo que no se le vuelven a pedir en su primer inicio de sesión.`
-3. `Todo usuario que inicia sesión sin alguna de las 3 aceptaciones registradas (cuentas creadas por el Técnico SIS en US-CU03 o existentes antes de V13) no puede continuar a su panel hasta aceptarlas; al aceptarlas, sus 3 fechas quedan guardadas en usuarios con el Clock del sistema.`
+3. `Todo usuario que inicia sesión sin alguna de las 3 aceptaciones registradas (cuentas creadas por el Técnico SIS en US-CU03 o existentes antes de esta migración) no puede continuar a su panel hasta aceptarlas; al aceptarlas, sus 3 fechas quedan guardadas en usuarios con el Clock del sistema.`
 4. `El pie de página legal se muestra en todas las páginas (públicas y privadas) del Layout.`
 5. `Las fechas de aceptación ya registradas nunca se sobrescriben (la primera aceptación es la evidencia legal).`
 
@@ -135,11 +135,11 @@ respetando la estructura del repositorio (docs/backend/estructura.md, docs/front
 - [x] **Mapper (`com.huertos.mapper`):**
   - `SolicitudComunidadMapper.java`: Asignación de `aceptaTerminos` y `aceptaReglasForo` desde el request hacia la entidad `SolicitudComunidad`.
 
-> **Nota QA:** la migración de esta issue comparte el archivo `V13__bodega_avanzada_checklist_fuentes_legal.sql` con otras 3 issues de C1. La numeración final se define con el Gestor antes de programar: cada PR toma el siguiente número libre al fusionarse.
+> **Nota QA:** esta issue tiene su propia migración: `V<N>__agregar_aceptacion_legal_usuarios_y_solicitudes.sql`. Antes de abrir el PR, hacer `git pull origin develop` y reemplazar `<N>` por el siguiente número libre (regla del Gestor: una migración por PR, sin reservar números).
 
 ### 4.3. Objetos Entity y Base de Datos (`backend/src/main/resources/db/migration/` y `com.huertos`)
 
-- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V13__bodega_avanzada_checklist_fuentes_legal.sql`):**
+- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V<N>__agregar_aceptacion_legal_usuarios_y_solicitudes.sql`):**
   - Alteración de tabla `solicitudes_comunidad`:
     ```sql
     ALTER TABLE solicitudes_comunidad
@@ -201,15 +201,16 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-05 Herencia al aprobar:** al aprobar una solicitud (US-CU06), el usuario Responsable creado tiene las 3 fechas iguales a las de su solicitud y en su primer login recibe `requiereAceptacionLegal = false`.
 - [ ] **CA-06 Login sin aceptaciones:** un usuario sin alguna de las 3 fechas (por ejemplo, uno creado por el Técnico SIS) recibe `requiereAceptacionLegal = true`, es llevado a `/aceptacion-legal` **antes** de `/cambiar-clave`, y si intenta abrir otra ruta privada vuelve a `/aceptacion-legal`.
 - [ ] **CA-07 Aceptar tras el login:** al marcar las 3 y pulsar **"Aceptar y continuar"**, se guardan las 3 fechas del usuario del token; el siguiente login trae `requiereAceptacionLegal = false`.
-- [ ] **CA-08 Idempotencia:** aceptar por segunda vez responde `200` y **no cambia** las fechas guardadas.
+- [ ] **CA-08 Idempotencia:** aceptar por segunda vez responde `204` y **no cambia** las fechas guardadas.
 - [ ] **CA-09 Seguridad:** el endpoint de aceptación sin token o con token inválido responde `401`; las fechas de aceptación no aparecen en ninguna respuesta pública.
 - [ ] **CA-10 Cerrar sesión:** en `/aceptacion-legal`, **"Cerrar sesión"** borra el token y vuelve a `/login`.
 
 ### 5.2. Pruebas automatizadas requeridas
-- [ ] **`AuthServiceImplTest`** (JUnit 5 + Mockito, `Clock.fixed(...)`): `requiereAceptacionLegal` en `true` si falta cualquiera de las 3 fechas y en `false` si están las 3; `registrarAceptacionLegal` guarda las 3 fechas con el `Clock`; no sobrescribe fechas existentes (CA-08).
+- [ ] **`AuthServiceImplTest`** (JUnit 5 + Mockito, `Clock.fixed(...)`): `requiereAceptacionLegal` en `true` si falta cualquiera de las 3 fechas y en `false` si están las 3; `requiereAceptacionLegal` llega en el `LoginResponse` (CA-06).
+- [ ] **`UsuarioServiceImplTest`** (JUnit 5 + Mockito, `Clock.fixed(...)`): `registrarAceptacionLegal` guarda las 3 fechas con el `Clock` en el usuario del correo del token; no sobrescribe fechas existentes (CA-07, CA-08).
 - [ ] **`SolicitudComunidadServiceImplTest`:** `registrarSolicitud` guarda las 3 fechas con el `Clock`; `aprobarSolicitud` copia las 3 fechas al Responsable creado (CA-05).
 - [ ] **`SolicitudComunidadPublicoControllerTest`** (`@WebMvcTest`): `201` con las 3 en `true`; `400` con el mensaje exacto por cada una en `false` y por cada una ausente (CA-04).
-- [ ] **`UsuarioControllerTest`** (`@WebMvcTest`): aceptación legal `200` con token válido, `400` con alguna casilla en `false`, `401` sin token (CA-07, CA-09).
+- [ ] **`UsuarioControllerTest`** (`@WebMvcTest`): aceptación legal `204` con token válido, `400` con alguna casilla en `false`, `401` sin token (CA-07, CA-09).
 - [ ] **`AuthControllerTest`:** el login devuelve `requiereAceptacionLegal`.
 - [ ] **Frontend (Vitest + Testing Library + MSW en `src/test/mocks/handlers.ts`):**
   - `PiePaginaLegal.test.tsx`: muestra los 3 enlaces y abre la modal del documento correcto.
@@ -217,3 +218,4 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
   - `ModalConsentimientoLopdp.test.tsx`: botón deshabilitado hasta marcar las 3 casillas y muestra el error por campo que responde el back (CA-03, CA-04).
   - `FormularioAceptacionLegal.test.tsx`: botón deshabilitado hasta marcar las 3; al aceptar llama al endpoint y redirige; **"Cerrar sesión"** vuelve a `/login` (CA-07, CA-10).
   - `LoginForm.test.tsx`: con `requiereAceptacionLegal = true` redirige a `/aceptacion-legal` antes que a `/cambiar-clave` (CA-06).
+

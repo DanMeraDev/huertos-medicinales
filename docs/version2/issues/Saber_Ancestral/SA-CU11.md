@@ -11,12 +11,12 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
 * **Iteración:** `Iteración C1` (Ola 1)
 * **Actor Principal:** `Responsable de Comunidad (responde el checklist al registrar la actividad, SA-CU04)` y `Técnico MSP (ve las respuestas al auditar, SA-CU06)`
 * **Descripción:** `Agrega un checklist educativo con los pasos que el MSP (2017) recomienda para cada saber ancestral. Antes de enviar una actividad ancestral a revisión (SA-CU04), el Responsable de Comunidad ve los pasos del saber elegido y marca cuáles realizó y cuáles no, con una nota opcional. El checklist sigue el principio de confianza: enseña los pasos y nunca bloquea el envío, aunque falten pasos. Las respuestas llegan completas al Técnico MSP en la auditoría (SA-CU06), que decide como hoy si aprueba, observa o rechaza la actividad. Objetivo: que las comunidades aprendan la técnica correcta del saber y que el MSP audite con más información.`
-* **Dependencias:** `Extiende SA-CU04 (registrar actividad ancestral, FormularioActividadAncestral) y SA-CU06 (auditoría MSP, DetalleAuditoriaActividad) de V1. Usa las tablas saber_pasos_checklist y actividad_checklist_respuestas de la migración V13.`
+* **Dependencias:** `Extiende SA-CU04 (registrar actividad ancestral, FormularioActividadAncestral) y SA-CU06 (auditoría MSP, DetalleAuditoriaActividad) de V1. Usa las tablas saber_pasos_checklist y actividad_checklist_respuestas de su propia migración Flyway (V<N>__crear_checklist_saberes_ancestrales.sql, con el siguiente número libre en develop al fusionar).`
 
 ### Precondiciones
 1. `El usuario inició sesión con el rol RESPONSABLE_COMUNIDAD y su comunidad tiene huerto (como hoy en SA-CU04).`
 2. `Existen los 11 saberes ancestrales de la V11 en saberes_ancestrales.`
-3. `La V13 crea saber_pasos_checklist y la llena con los pasos de cada saber tomados del documento MSP (2017), págs. 31-52, en orden, sin citar tablas ni anexos en el texto visible (mismo criterio que la V10).`
+3. `La migración de este caso de uso crea saber_pasos_checklist y la llena con los pasos de cada saber tomados del documento MSP (2017), págs. 31-52, en orden, sin citar tablas ni anexos en el texto visible (mismo criterio que la V10).`
 4. `Para la auditoría, el usuario inició sesión con el rol TECNICO_MSP (como hoy en SA-CU06).`
 
 ### Postcondiciones
@@ -32,7 +32,7 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
 **Flujo A: Responder el checklist al registrar la actividad (Responsable de Comunidad, extiende SA-CU04)**
 1. El **Responsable de Comunidad** abre `/actividades-ancestrales/nueva` y elige el saber ancestral en el formulario, como hoy.
 2. El **Sistema** muestra, debajo del selector de saber, la sección **"`Pasos recomendados por el MSP`"** con los pasos de ese saber en orden. Cada paso tiene:
-   - El texto del paso (`descripcion`, máx. 300 caracteres, de la V13).
+   - El texto del paso (`descripcion`, máx. 300 caracteres, de la migración).
    - Una casilla `"Lo realizamos"` (`realizado`: booleano; desmarcada por defecto).
    - Si la casilla queda desmarcada, el campo opcional `"¿Por qué no se realizó?"` (`observacion`: texto, opcional, máx. 300 caracteres).
 3. Si el Responsable cambia de saber, el **Sistema** reemplaza los pasos por los del nuevo saber y descarta las respuestas anteriores.
@@ -64,7 +64,7 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
   - **Comportamiento:** Error junto al paso con el mensaje exacto *"La observación del paso admite hasta 300 caracteres"*.
 * **Regla de confianza:** Ningún valor del checklist (ni 0 pasos realizados) impide el envío ni cambia `estado_verificacion` o los puntos.
 * **Reenvío de una actividad observada (subsanar, V1):** El reenvío solo corrige las evidencias, como hoy; **no vuelve a pedir el checklist** y el Técnico MSP sigue viendo las respuestas del primer envío.
-* **Actividades registradas antes de la V13:** No tienen respuestas; la auditoría muestra *"Actividad registrada antes del checklist."*
+* **Actividades registradas antes de esta migración:** No tienen respuestas; la auditoría muestra *"Actividad registrada antes del checklist."*
 
 ---
 
@@ -90,7 +90,7 @@ respetando la estructura del repositorio (docs/backend/estructura.md, docs/front
 - [x] **Feature Revisión MSP (`frontend/src/features/msp-revision/`):**
   - `SeccionChecklistAuditoria.tsx`: Componente de solo lectura incrustado en `DetalleAuditoriaActividad.tsx` entre la bitácora y los voluntarios participantes.
     - Presenta cada paso en orden con indicador dual (ícono + texto): `"✓ Realizado"` (verde) o `"✗ No realizado"` (ámbar/neutro), garantizando accesibilidad para usuarios con daltonismo. Muestra la observación del Responsable cuando exista.
-    - Casos borde: Si la actividad fue registrada antes de V13 muestra `"Actividad registrada antes del checklist."`; si el saber no posee pasos muestra `"Este saber no tiene checklist registrado."`.
+    - Casos borde: Si la actividad fue registrada antes de esta migración muestra `"Actividad registrada antes del checklist."`; si el saber no posee pasos muestra `"Este saber no tiene checklist registrado."`.
   - `BandejaRevisionActividades.tsx`: Se agrega en la tabla de actividades pendientes la columna/insignia `"Pasos MSP: {realizados}/{total}"`.
   - `mspRevisionApi.ts`: Se actualiza la interfaz `ActividadRevision` para incluir `pasosRealizados`, `totalPasos` y el arreglo `respuestasChecklist`.
 
@@ -131,11 +131,11 @@ respetando la estructura del repositorio (docs/backend/estructura.md, docs/front
 - [x] **Mapper (`com.huertos.mapper`):**
   - `ActividadChecklistMapper.java`: Mapper MapStruct o manual para convertir entre `ActividadChecklistRespuesta`, `RespuestaChecklistRequest` y `RespuestaChecklistDetalleResponse`.
 
-> **Nota QA:** la migración de esta issue comparte el archivo `V13__bodega_avanzada_checklist_fuentes_legal.sql` con otras 3 issues de C1. La numeración final se define con el Gestor antes de programar: cada PR toma el siguiente número libre al fusionarse.
+> **Nota QA:** esta issue tiene su propia migración: `V<N>__crear_checklist_saberes_ancestrales.sql`. Antes de abrir el PR, hacer `git pull origin develop` y reemplazar `<N>` por el siguiente número libre (regla del Gestor: una migración por PR, sin reservar números).
 
 ### 4.3. Objetos Entity y Base de Datos (`backend/src/main/resources/db/migration/` y `com.huertos`)
 
-- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V13__bodega_avanzada_checklist_fuentes_legal.sql`):**
+- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V<N>__crear_checklist_saberes_ancestrales.sql`):**
   - Creación de tabla `saber_pasos_checklist`:
     ```sql
     CREATE TABLE saber_pasos_checklist (
@@ -187,7 +187,7 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [x] **Seguridad (Confidencialidad / Integridad / Responsabilidad):**
   - Se mantienen `@PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")` en el registro y `hasRole('TECNICO_MSP')` en la auditoría; el Responsable solo registra para su propia comunidad (como hoy); el backend valida que cada paso pertenezca al saber elegido; las respuestas no se editan después del envío (registro de auditoría para el MSP); las observaciones se muestran como texto plano (anti-XSS).
 - [x] **Fiabilidad (Ausencia de fallos / Tolerancia a fallos):**
-  - Actividad y respuestas se guardan en una sola transacción (`@Transactional`): si algo falla, no queda una actividad sin su checklist; errores vía `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`); la auditoría no se rompe con actividades anteriores a la V13 ni con saberes sin pasos.
+  - Actividad y respuestas se guardan en una sola transacción (`@Transactional`): si algo falla, no queda una actividad sin su checklist; errores vía `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`); la auditoría no se rompe con actividades anteriores a la migración ni con saberes sin pasos.
 - [x] **Mantenibilidad:**
   - Javadoc en los métodos de service que validan y guardan el checklist (regla de confianza: no bloquea ni cambia estado o puntos); la sección de pasos como componente propio dentro de `features/actividades-ancestrales/` y la sección de auditoría dentro de `features/msp-revision/` (sin importar una feature desde otra, según `AGENTS.md`); sin comentarios obvios ni código muerto.
 - [x] **Safety / Fuentes (si aplica a plantas, saberes o IA):**
