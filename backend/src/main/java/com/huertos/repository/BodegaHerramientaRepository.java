@@ -14,6 +14,9 @@ public interface BodegaHerramientaRepository extends JpaRepository<BodegaHerrami
     Optional<BodegaHerramienta> findByComunidadIdAndCategoriaAndNombre(
             Long comunidadId, CategoriaHerramienta categoria, String nombre);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<BodegaHerramienta> findByIdAndComunidadId(Long id, Long comunidadId);
+
     List<BodegaHerramienta> findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
             Long comunidadId, CategoriaHerramienta categoria, String texto);
 }

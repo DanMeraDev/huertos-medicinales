@@ -4,6 +4,7 @@ import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
@@ -92,4 +93,16 @@ public interface BodegaService {
      * @return el registro con su cantidad actual y si se creó en este ingreso
      */
     IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request);
+
+    /**
+     * Reduce la cantidad de una herramienta o implemento de la comunidad del usuario. La cantidad nunca
+     * queda por debajo de 0 y el registro nunca se elimina ni se marca como dado de baja; no se guarda motivo ni historial.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param herramientaId identificador de la herramienta o implemento en bodega
+     * @param request cantidad a reducir
+     * @return el registro actualizado con la cantidad restante
+     */
+    HerramientaResponse reducirCantidadHerramienta(
+            String correo, Long herramientaId, ReducirCantidadHerramientaRequest request);
 }

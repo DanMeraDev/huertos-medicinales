@@ -4,6 +4,7 @@ import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
@@ -87,5 +88,15 @@ public class BodegaController {
             Authentication authentication) {
         IngresoHerramientaResponse ingreso = bodegaService.registrarIngresoHerramienta(authentication.getName(), request);
         return ResponseEntity.status(ingreso.nueva() ? HttpStatus.CREATED : HttpStatus.OK).body(ingreso);
+    }
+
+    @Operation(summary = "Reduce la cantidad de una herramienta o implemento en la bodega comunitaria")
+    @PostMapping("/herramientas/{id}/reducciones")
+    @PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")
+    public HerramientaResponse reducirCantidadHerramienta(
+            @PathVariable Long id,
+            @Valid @RequestBody ReducirCantidadHerramientaRequest request,
+            Authentication authentication) {
+        return bodegaService.reducirCantidadHerramienta(authentication.getName(), id, request);
     }
 }
