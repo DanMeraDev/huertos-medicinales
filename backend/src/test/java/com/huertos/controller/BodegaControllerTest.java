@@ -18,9 +18,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.huertos.config.JwtService;
 import com.huertos.config.SecurityConfig;
 import com.huertos.dto.BajaMaterialResponse;
+import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.CausaFracaso;
 import com.huertos.model.TipoMaterialVegetal;
 import com.huertos.model.UnidadMedida;
@@ -29,8 +33,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -43,6 +51,12 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(BodegaController.class)
 @Import(SecurityConfig.class)
 class BodegaControllerTest {
+
+    private static final String RUTA_INGRESOS_HERRAMIENTA = "/api/bodega/herramientas/ingresos";
+    private static final String RUTA_COINCIDENCIAS_HERRAMIENTA = "/api/bodega/herramientas/coincidencias";
+    private static final String INGRESO_HERRAMIENTA_VALIDO = """
+            {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 1}
+            """;
 
     @Autowired
     private MockMvc mockMvc;
@@ -343,5 +357,127 @@ class BodegaControllerTest {
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.causaFracaso").value("Debe seleccionar una causa de fracaso válida para el registro de la baja"));
+    }
+
+    @Test
+    void registrarIngresoHerramientaNuevaDevuelve201() throws Exception {
+        when(bodegaService.registrarIngresoHerramienta(eq("responsable@correo.com"), any(RegistrarIngresoHerramientaRequest.class)))
+                .thenReturn(new IngresoHerramientaResponse(herramientaResponse("Rastrillo", 3), true));
+
+        mockMvc.perform(post(RUTA_INGRESOS_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_HERRAMIENTA_VALIDO))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nueva").value(true))
+                .andExpect(jsonPath("$.herramienta.id").value(7L))
+                .andExpect(jsonPath("$.herramienta.comunidadId").value(10L))
+                .andExpect(jsonPath("$.herramienta.categoria").value("HERRAMIENTA"))
+                .andExpect(jsonPath("$.herramienta.nombre").value("Rastrillo"))
+                .andExpect(jsonPath("$.herramienta.cantidad").value(3))
+                .andExpect(jsonPath("$.herramienta.actualizadoEn").value("2026-12-01T09:30:00"));
+    }
+
+    @Test
+    void registrarIngresoHerramientaExistenteDevuelve200() throws Exception {
+        when(bodegaService.registrarIngresoHerramienta(eq("responsable@correo.com"), any(RegistrarIngresoHerramientaRequest.class)))
+                .thenReturn(new IngresoHerramientaResponse(herramientaResponse("Pala", 16), false));
+
+        mockMvc.perform(post(RUTA_INGRESOS_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_HERRAMIENTA_VALIDO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nueva").value(false))
+                .andExpect(jsonPath("$.herramienta.nombre").value("Pala"))
+                .andExpect(jsonPath("$.herramienta.cantidad").value(16));
+    }
+
+    @ParameterizedTest
+    @MethodSource("ingresosHerramientaInvalidos")
+    void registrarIngresoHerramientaInvalidoDevuelve400ConElMensajeDelCampo(
+            String json, String campo, String mensaje) throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores." + campo).value(mensaje));
+    }
+
+    static Stream<Arguments> ingresosHerramientaInvalidos() {
+        return Stream.of(
+                Arguments.of("""
+                        {"nombre": "Pala", "cantidadIngreso": 1}
+                        """, "categoria", "La categoría es obligatoria"),
+                Arguments.of("""
+                        {"categoria": "HERRAMIENTA", "nombre": "   ", "cantidadIngreso": 1}
+                        """, "nombre", "El nombre de la herramienta o implemento es obligatorio"),
+                Arguments.of("""
+                        {"categoria": "HERRAMIENTA", "nombre": "%s", "cantidadIngreso": 1}
+                        """.formatted("a".repeat(101)), "nombre", "El nombre admite hasta 100 caracteres"),
+                Arguments.of("""
+                        {"categoria": "HERRAMIENTA", "nombre": "Pala"}
+                        """, "cantidadIngreso", "La cantidad de ingreso es obligatoria"),
+                Arguments.of("""
+                        {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 0}
+                        """, "cantidadIngreso", "La cantidad de ingreso debe estar entre 1 y 9999"),
+                Arguments.of("""
+                        {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 10000}
+                        """, "cantidadIngreso", "La cantidad de ingreso debe estar entre 1 y 9999"));
+    }
+
+    @Test
+    void registrarIngresoHerramientaConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_HERRAMIENTA_VALIDO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registrarIngresoHerramientaSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_HERRAMIENTA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_HERRAMIENTA_VALIDO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaDevuelve200ConLasDeLaComunidadDelToken() throws Exception {
+        when(bodegaService.buscarCoincidenciasHerramienta("responsable@correo.com", CategoriaHerramienta.HERRAMIENTA, "pa"))
+                .thenReturn(List.of(herramientaResponse("Pala", 15)));
+
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_HERRAMIENTA)
+                        .param("categoria", "HERRAMIENTA")
+                        .param("texto", "pa")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7L))
+                .andExpect(jsonPath("$[0].nombre").value("Pala"))
+                .andExpect(jsonPath("$[0].cantidad").value(15));
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_HERRAMIENTA)
+                        .param("categoria", "HERRAMIENTA")
+                        .param("texto", "pa")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_HERRAMIENTA)
+                        .param("categoria", "HERRAMIENTA")
+                        .param("texto", "pa"))
+                .andExpect(status().isForbidden());
+    }
+
+    private HerramientaResponse herramientaResponse(String nombre, int cantidad) {
+        return new HerramientaResponse(7L, 10L, CategoriaHerramienta.HERRAMIENTA, nombre, cantidad,
+                LocalDateTime.of(2026, 12, 1, 9, 30));
     }
 }

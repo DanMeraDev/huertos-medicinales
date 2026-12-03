@@ -4,24 +4,33 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.huertos.dto.BajaMaterialResponse;
+import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.BodegaMapper;
 import com.huertos.model.BajaMaterialVegetal;
+import com.huertos.model.BodegaHerramienta;
 import com.huertos.model.BodegaMaterialVegetal;
+import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.CausaFracaso;
 import com.huertos.model.Comunidad;
 import com.huertos.model.Planta;
 import com.huertos.model.TipoMaterialVegetal;
 import com.huertos.model.UnidadMedida;
 import com.huertos.repository.BajaMaterialVegetalRepository;
+import com.huertos.repository.BodegaHerramientaRepository;
 import com.huertos.repository.BodegaMaterialVegetalRepository;
 import com.huertos.repository.ComunidadRepository;
 import com.huertos.repository.PlantaRepository;
@@ -37,10 +46,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
 @ExtendWith(MockitoExtension.class)
 class BodegaServiceImplTest {
+
+    private static final String CORREO_RESPONSABLE = "responsable@correo.com";
 
     @Mock
     private BodegaMaterialVegetalRepository bodegaRepository;
@@ -53,6 +65,9 @@ class BodegaServiceImplTest {
 
     @Mock
     private BajaMaterialVegetalRepository bajaMaterialVegetalRepository;
+
+    @Mock
+    private BodegaHerramientaRepository bodegaHerramientaRepository;
 
     @Mock
     private BodegaMapper bodegaMapper;
@@ -393,5 +408,168 @@ class BodegaServiceImplTest {
         assertThatThrownBy(() -> bodegaService.descontarStockPorSiembra(99L, new BigDecimal("5.00")))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("El material vegetal especificado no existe en la bodega de la comunidad");
+    }
+
+    @Test
+    void registrarIngresoHerramientaSumaAlRegistroExistente() {
+        BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 15);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(1L, CategoriaHerramienta.HERRAMIENTA, "Pala"))
+                .thenReturn(Optional.of(pala));
+        mapearHerramientas();
+
+        IngresoHerramientaResponse resultado = bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE,
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.HERRAMIENTA, "Pala", 1));
+
+        assertThat(resultado.nueva()).isFalse();
+        assertThat(resultado.herramienta().id()).isEqualTo(7L);
+        assertThat(resultado.herramienta().cantidad()).isEqualTo(16);
+        assertThat(pala.getCantidad()).isEqualTo(16);
+        verify(bodegaHerramientaRepository, never()).saveAndFlush(any(BodegaHerramienta.class));
+    }
+
+    @Test
+    void registrarIngresoHerramientaCreaUnRegistroNuevoEnLaComunidadDelResponsable() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(1L, CategoriaHerramienta.HERRAMIENTA, "Rastrillo"))
+                .thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaHerramientaRepository.saveAndFlush(any(BodegaHerramienta.class))).thenAnswer(invocacion -> {
+            BodegaHerramienta nueva = invocacion.getArgument(0);
+            nueva.setId(8L);
+            return nueva;
+        });
+        mapearHerramientas();
+
+        IngresoHerramientaResponse resultado = bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE,
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.HERRAMIENTA, "Rastrillo", 3));
+
+        assertThat(resultado.nueva()).isTrue();
+        assertThat(resultado.herramienta().id()).isEqualTo(8L);
+        assertThat(resultado.herramienta().comunidadId()).isEqualTo(1L);
+        assertThat(resultado.herramienta().categoria()).isEqualTo(CategoriaHerramienta.HERRAMIENTA);
+        assertThat(resultado.herramienta().nombre()).isEqualTo("Rastrillo");
+        assertThat(resultado.herramienta().cantidad()).isEqualTo(3);
+    }
+
+    @Test
+    void registrarIngresoHerramientaNormalizaLosEspaciosDelNombreAntesDeBuscar() {
+        BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala de punta", 15);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaHerramienta.HERRAMIENTA, "Pala de punta"))
+                .thenReturn(Optional.of(pala));
+        mapearHerramientas();
+
+        IngresoHerramientaResponse resultado = bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE,
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.HERRAMIENTA, "  Pala   de  punta ", 2));
+
+        assertThat(resultado.nueva()).isFalse();
+        assertThat(resultado.herramienta().cantidad()).isEqualTo(17);
+    }
+
+    @Test
+    void registrarIngresoHerramientaGuardaElNombreNuevoSinEspaciosSobrantes() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaHerramienta.IMPLEMENTO, "Malla de sombra"))
+                .thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaHerramientaRepository.saveAndFlush(any(BodegaHerramienta.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+        mapearHerramientas();
+
+        IngresoHerramientaResponse resultado = bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE,
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.IMPLEMENTO, " Malla  de   sombra  ", 4));
+
+        assertThat(resultado.nueva()).isTrue();
+        assertThat(resultado.herramienta().nombre()).isEqualTo("Malla de sombra");
+    }
+
+    @Test
+    void registrarIngresoHerramientaConvierteElChoqueConLaRestriccionUnicaEnConflicto() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(1L, CategoriaHerramienta.HERRAMIENTA, "Rastrillo"))
+                .thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaHerramientaRepository.saveAndFlush(any(BodegaHerramienta.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_bodega_herramientas_comunidad_categoria_nombre"));
+
+        RegistrarIngresoHerramientaRequest ingreso =
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.HERRAMIENTA, "Rastrillo", 3);
+
+        assertThatThrownBy(() -> bodegaService.registrarIngresoHerramienta(CORREO_RESPONSABLE, ingreso))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Esta herramienta se acaba de registrar. Vuelve a buscarla para sumar el ingreso");
+    }
+
+    @Test
+    void registrarIngresoHerramientaSinComunidadLanzaRecursoNoEncontrado() {
+        when(comunidadRepository.findByResponsableCorreo("ajeno@correo.com")).thenReturn(Optional.empty());
+
+        RegistrarIngresoHerramientaRequest ingreso =
+                new RegistrarIngresoHerramientaRequest(CategoriaHerramienta.HERRAMIENTA, "Pala", 1);
+
+        assertThatThrownBy(() -> bodegaService.registrarIngresoHerramienta("ajeno@correo.com", ingreso))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("No existe una comunidad asociada al usuario");
+        verifyNoInteractions(bodegaHerramientaRepository);
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaDevuelveListaVaciaConMenosDeDosCaracteres() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+
+        List<HerramientaResponse> resultado =
+                bodegaService.buscarCoincidenciasHerramienta(CORREO_RESPONSABLE, CategoriaHerramienta.HERRAMIENTA, " p ");
+
+        assertThat(resultado).isEmpty();
+        verifyNoInteractions(bodegaHerramientaRepository);
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaFiltraPorLaComunidadDelResponsableYLaCategoria() {
+        BodegaHerramienta tornillo = herramienta(9L, CategoriaHerramienta.IMPLEMENTO, "Tornillo", 40);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
+                1L, CategoriaHerramienta.IMPLEMENTO, "illo"))
+                .thenReturn(List.of(tornillo));
+        mapearHerramientas();
+
+        List<HerramientaResponse> resultado =
+                bodegaService.buscarCoincidenciasHerramienta(CORREO_RESPONSABLE, CategoriaHerramienta.IMPLEMENTO, " illo ");
+
+        assertThat(resultado).extracting(HerramientaResponse::nombre).containsExactly("Tornillo");
+        assertThat(resultado.getFirst().comunidadId()).isEqualTo(1L);
+        assertThat(resultado.getFirst().cantidad()).isEqualTo(40);
+    }
+
+    @Test
+    void buscarCoincidenciasHerramientaSinComunidadLanzaRecursoNoEncontrado() {
+        when(comunidadRepository.findByResponsableCorreo("ajeno@correo.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bodegaService.buscarCoincidenciasHerramienta(
+                "ajeno@correo.com", CategoriaHerramienta.HERRAMIENTA, "pa"))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("No existe una comunidad asociada al usuario");
+    }
+
+    private BodegaHerramienta herramienta(Long id, CategoriaHerramienta categoria, String nombre, int cantidad) {
+        BodegaHerramienta herramienta = new BodegaHerramienta();
+        herramienta.setId(id);
+        herramienta.setComunidad(comunidad);
+        herramienta.setCategoria(categoria);
+        herramienta.setNombre(nombre);
+        herramienta.setCantidad(cantidad);
+        return herramienta;
+    }
+
+    private void mapearHerramientas() {
+        when(bodegaMapper.toHerramientaResponse(any(BodegaHerramienta.class))).thenAnswer(invocacion -> {
+            BodegaHerramienta herramienta = invocacion.getArgument(0);
+            return new HerramientaResponse(herramienta.getId(), herramienta.getComunidad().getId(),
+                    herramienta.getCategoria(), herramienta.getNombre(), herramienta.getCantidad(),
+                    herramienta.getActualizadoEn());
+        });
     }
 }

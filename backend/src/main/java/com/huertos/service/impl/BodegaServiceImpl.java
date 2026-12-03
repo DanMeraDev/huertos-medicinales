@@ -1,14 +1,18 @@
 package com.huertos.service.impl;
 
 import com.huertos.dto.BajaMaterialResponse;
+import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.BodegaMapper;
 import com.huertos.model.BajaMaterialVegetal;
 import com.huertos.model.BodegaMaterialVegetal;
+import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.Comunidad;
 import com.huertos.model.Planta;
 import com.huertos.repository.BajaMaterialVegetalRepository;
@@ -122,5 +126,15 @@ public class BodegaServiceImpl implements BodegaService {
 
         material.setCantidadDisponible(material.getCantidadDisponible().subtract(cantidadSembrada));
         bodegaRepository.save(material);
+    }
+
+    @Override
+    public List<HerramientaResponse> buscarCoincidenciasHerramienta(String correo, CategoriaHerramienta categoria, String texto) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request) {
+        throw new UnsupportedOperationException();
     }
 }
