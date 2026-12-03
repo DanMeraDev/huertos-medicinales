@@ -1,0 +1,96 @@
+.formulario-herramienta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+  box-sizing: border-box;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.formulario-herramienta-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.formulario-herramienta-enlace {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+}
+
+.formulario-herramienta-enlace:hover {
+  color: var(--color-primario-interaccion);
+}
+
+.formulario-herramienta-nombre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.formulario-herramienta-cantidades {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-4);
+}
+
+.formulario-herramienta-actual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.formulario-herramienta-nueva {
+  align-self: flex-start;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-light);
+  color: #8a3f00;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+}
+
+.formulario-herramienta-total {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  color: #244a13;
+  font-weight: var(--peso-seminegrita);
+}
+
+.formulario-herramienta-acciones {
+  display: flex;
+}
+
+.formulario-herramienta-acciones .boton {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .formulario-herramienta {
+    padding: var(--espacio-6);
+  }
+
+  .formulario-herramienta-cantidades {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .formulario-herramienta-acciones {
+    justify-content: flex-end;
+  }
+
+  .formulario-herramienta-acciones .boton {
+    width: auto;
+  }
+}
