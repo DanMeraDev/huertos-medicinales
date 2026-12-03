@@ -1,9 +1,13 @@
 package com.huertos.service;
 
 import com.huertos.dto.BajaMaterialResponse;
+import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.model.CategoriaHerramienta;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -63,4 +67,29 @@ public interface BodegaService {
      * @param cantidadSembrada cantidad de material a descontar del inventario
      */
     void descontarStockPorSiembra(Long bodegaMaterialId, BigDecimal cantidadSembrada);
+
+    /**
+     * Busca las herramientas o implementos de la comunidad del usuario cuyo nombre contiene el texto escrito.
+     * Cada herramienta o implemento tiene un único registro por comunidad, categoría y nombre (sin distinguir
+     * mayúsculas, tildes ni espacios sobrantes): el ingreso suma a ese registro o lo crea; nunca hay dos registros
+     * con el mismo nombre ni se eliminan registros.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param categoria categoría en la que se busca
+     * @param texto texto escrito en el nombre; con menos de 2 caracteres no se busca
+     * @return hasta 10 coincidencias ordenadas por nombre, o una lista vacía
+     */
+    List<HerramientaResponse> buscarCoincidenciasHerramienta(String correo, CategoriaHerramienta categoria, String texto);
+
+    /**
+     * Registra el ingreso de una herramienta o implemento en la bodega de la comunidad del usuario.
+     * Cada herramienta o implemento tiene un único registro por comunidad, categoría y nombre (sin distinguir
+     * mayúsculas, tildes ni espacios sobrantes): el ingreso suma a ese registro o lo crea; nunca hay dos registros
+     * con el mismo nombre ni se eliminan registros.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param request categoría, nombre y cantidad de ingreso
+     * @return el registro con su cantidad actual y si se creó en este ingreso
+     */
+    IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request);
 }
