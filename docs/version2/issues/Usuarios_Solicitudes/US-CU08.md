@@ -202,7 +202,7 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-06 Login sin aceptaciones:** un usuario sin alguna de las 3 fechas (por ejemplo, uno creado por el Técnico SIS) recibe `requiereAceptacionLegal = true`, es llevado a `/aceptacion-legal` **antes** de `/cambiar-clave`, y si intenta abrir otra ruta privada vuelve a `/aceptacion-legal`.
 - [ ] **CA-07 Aceptar tras el login:** al marcar las 3 y pulsar **"Aceptar y continuar"**, se guardan las 3 fechas del usuario del token; el siguiente login trae `requiereAceptacionLegal = false`.
 - [ ] **CA-08 Idempotencia:** aceptar por segunda vez responde `204` y **no cambia** las fechas guardadas.
-- [ ] **CA-09 Seguridad:** el endpoint de aceptación sin token o con token inválido responde `401`; las fechas de aceptación no aparecen en ninguna respuesta pública.
+- [ ] **CA-09 Seguridad:** el endpoint de aceptación sin token o con token inválido responde `403`; las fechas de aceptación no aparecen en ninguna respuesta pública.
 - [ ] **CA-10 Cerrar sesión:** en `/aceptacion-legal`, **"Cerrar sesión"** borra el token y vuelve a `/login`.
 
 ### 5.2. Pruebas automatizadas requeridas
@@ -210,7 +210,7 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **`UsuarioServiceImplTest`** (JUnit 5 + Mockito, `Clock.fixed(...)`): `registrarAceptacionLegal` guarda las 3 fechas con el `Clock` en el usuario del correo del token; no sobrescribe fechas existentes (CA-07, CA-08).
 - [ ] **`SolicitudComunidadServiceImplTest`:** `registrarSolicitud` guarda las 3 fechas con el `Clock`; `aprobarSolicitud` copia las 3 fechas al Responsable creado (CA-05).
 - [ ] **`SolicitudComunidadPublicoControllerTest`** (`@WebMvcTest`): `201` con las 3 en `true`; `400` con el mensaje exacto por cada una en `false` y por cada una ausente (CA-04).
-- [ ] **`UsuarioControllerTest`** (`@WebMvcTest`): aceptación legal `204` con token válido, `400` con alguna casilla en `false`, `401` sin token (CA-07, CA-09).
+- [ ] **`UsuarioControllerTest`** (`@WebMvcTest`): aceptación legal `204` con token válido, `400` con alguna casilla en `false`, `403` sin token (CA-07, CA-09).
 - [ ] **`AuthControllerTest`:** el login devuelve `requiereAceptacionLegal`.
 - [ ] **Frontend (Vitest + Testing Library + MSW en `src/test/mocks/handlers.ts`):**
   - `PiePaginaLegal.test.tsx`: muestra los 3 enlaces y abre la modal del documento correcto.
@@ -218,4 +218,5 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
   - `ModalConsentimientoLopdp.test.tsx`: botón deshabilitado hasta marcar las 3 casillas y muestra el error por campo que responde el back (CA-03, CA-04).
   - `FormularioAceptacionLegal.test.tsx`: botón deshabilitado hasta marcar las 3; al aceptar llama al endpoint y redirige; **"Cerrar sesión"** vuelve a `/login` (CA-07, CA-10).
   - `LoginForm.test.tsx`: con `requiereAceptacionLegal = true` redirige a `/aceptacion-legal` antes que a `/cambiar-clave` (CA-06).
+
 

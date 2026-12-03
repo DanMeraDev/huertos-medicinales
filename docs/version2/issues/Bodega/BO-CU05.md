@@ -153,15 +153,16 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-06 Estados:** sin registros muestra el mensaje de tabla vacía; sin resultados muestra el mensaje con **"Limpiar filtros"**; con la API caída muestra el error con **"Reintentar"** y las otras pestañas siguen funcionando.
 - [ ] **CA-07 Responsable:** ve el botón **"Registrar ingreso"**, que lleva a `/bodega/ingreso-herramienta`.
 - [ ] **CA-08 Técnico MSP:** elige la comunidad en el selector, ve sus herramientas **sin** botones; al cambiar de comunidad, el filtro y la búsqueda se reinician.
-- [ ] **CA-09 Permisos:** un Responsable que pide `GET /api/bodega/comunidades/{otraComunidad}/herramientas` recibe `403` con *"No tiene permisos para consultar el inventario de otra comunidad"*; sin token responde `401`.
+- [ ] **CA-09 Permisos:** un Responsable que pide `GET /api/bodega/comunidades/{otraComunidad}/herramientas` recibe `403` con *"No tiene permisos para consultar el inventario de otra comunidad"*; sin token responde `403`.
 - [ ] **CA-10 Accesibilidad y responsive:** las pestañas se usan con flechas del teclado; filtro, búsqueda y tabla se ven bien desde 360px hasta escritorio.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito): `listarHerramientasPorComunidad` devuelve los registros ordenados e incluye los que están en 0 (CA-03).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` para el Responsable de su comunidad y para el Técnico MSP; `403` para el Responsable con otra comunidad; `401` sin token (CA-08, CA-09).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` para el Responsable de su comunidad y para el Técnico MSP; `403` para el Responsable con otra comunidad; `403` sin token (CA-08, CA-09).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts`):**
   - `filtrarInventario.test.ts`: filtra por categoría, por texto sin mayúsculas ni tildes y por ambos a la vez (CA-04, CA-05).
   - `PestanasBodega.test.tsx`: cambia de pestaña con clic y con flechas; marca `aria-selected` (CA-01, CA-10).
   - `FiltrosInventario.test.tsx`: opciones de categoría, contador y "Limpiar filtros" (CA-05).
   - `InventarioHerramientas.test.tsx`: tabla con "Sin stock", estados vacío, sin resultados y error con "Reintentar"; botón "Registrar ingreso" solo con `esResponsable`; reinicio al cambiar `comunidadId` (CA-03, CA-06, CA-07, CA-08).
   - `InventarioBodegaPage.test.tsx` (nuevo): muestra las 3 pestañas, la de material vegetal sigue funcionando y abre la pestaña indicada por `?pestana=` (CA-01, CA-02).
+

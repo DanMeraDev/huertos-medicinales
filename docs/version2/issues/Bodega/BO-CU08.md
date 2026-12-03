@@ -149,13 +149,14 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-05 Estados:** sin registros muestra el mensaje de tabla vacía; sin resultados, el mensaje con **"Limpiar filtros"**; con la API caída, el error con **"Reintentar"**, y las demás pestañas siguen funcionando.
 - [ ] **CA-06 Responsable:** ve el botón **"Registrar ingreso"**, que lleva a `/bodega/ingreso-abono`.
 - [ ] **CA-07 Técnico MSP:** elige la comunidad y ve sus abonos **sin** botones; al cambiar de comunidad, el filtro y la búsqueda se reinician.
-- [ ] **CA-08 Permisos:** un Responsable que pide `GET /api/bodega/comunidades/{otraComunidad}/abonos` recibe `403` con *"No tiene permisos para consultar el inventario de otra comunidad"*; sin token, `401`.
+- [ ] **CA-08 Permisos:** un Responsable que pide `GET /api/bodega/comunidades/{otraComunidad}/abonos` recibe `403` con *"No tiene permisos para consultar el inventario de otra comunidad"*; sin token, `403`.
 - [ ] **CA-09 Responsive:** la tabla se ve bien desde 360px hasta escritorio, sin desbordar la página.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito): `listarAbonosPorComunidad` devuelve los registros ordenados, con su unidad, e incluye los que están en 0 (CA-02).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` para el Responsable de su comunidad y para el Técnico MSP; `403` para el Responsable con otra comunidad; `401` sin token (CA-07, CA-08).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` para el Responsable de su comunidad y para el Técnico MSP; `403` para el Responsable con otra comunidad; `403` sin token (CA-07, CA-08).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts`):**
   - `TablaAbonos.test.tsx`: cantidad con unidad, "Sin stock", descripción cortada que se expande al tocarla y texto con HTML que no se interpreta (CA-02, CA-03).
   - `InventarioAbonos.test.tsx`: filtro y búsqueda combinados, estados vacío, sin resultados y error con "Reintentar", botón "Registrar ingreso" solo con `esResponsable` y reinicio al cambiar `comunidadId` (CA-04 a CA-07).
   - `InventarioBodegaPage.test.tsx` (de BO-CU05): la pestaña de abonos muestra el inventario y `?pestana=abonos` la abre (CA-01).
+

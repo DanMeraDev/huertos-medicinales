@@ -199,14 +199,15 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-07 Sin duplicados ni cambio de unidad:** enviar "bokashi" o "Bokashí" con otra unidad suma al registro existente en **su** unidad; la unidad y la descripción no cambian.
 - [ ] **CA-08 Decimales:** `0` y `10000` responden `400` con *"La cantidad de ingreso debe ser mayor a 0 y menor o igual a 9999.99"*; `1.234` responde `400` con *"La cantidad admite hasta 2 decimales"*.
 - [ ] **CA-09 Validación:** cada campo vacío o largo responde `400` con el mensaje exacto de la Sec. 3 (9b) junto al campo, sin borrar los demás.
-- [ ] **CA-10 Permisos:** un Técnico MSP recibe `403` en ambos endpoints; sin token `401`; un Responsable nunca ve ni suma abonos de otra comunidad.
+- [ ] **CA-10 Permisos:** un Técnico MSP recibe `403` en ambos endpoints; sin token `403`; un Responsable nunca ve ni suma abonos de otra comunidad.
 - [ ] **CA-11 Concurrencia:** dos ingresos simultáneos al mismo abono suman ambos; dos creaciones simultáneas del mismo nombre dejan un registro y la segunda recibe `409` con el mensaje del caso 9e.
 - [ ] **CA-12 Seguridad y accesibilidad:** una descripción con `<script>` se muestra como texto; el formulario se usa solo con teclado y se ve bien desde 360px.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito): suma en la unidad del registro e ignora unidad y descripción enviadas (`nueva = false`); crea con unidad y descripción (`nueva = true`); descripción vacía se guarda como `null`; normaliza el nombre; `DataIntegrityViolationException` al hacer `saveAndFlush` → `ConflictoException` con el mensaje exacto; coincidencias vacías con menos de 2 caracteres (CA-04, CA-05, CA-07, CA-11).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `201` al crear y `200` al sumar; `400` con los mensajes exactos de cada campo y de los decimales; `403` para `TECNICO_MSP`; `401` sin token (CA-08, CA-09, CA-10).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `201` al crear y `200` al sumar; `400` con los mensajes exactos de cada campo y de los decimales; `403` para `TECNICO_MSP`; `403` sin token (CA-08, CA-09, CA-10).
 - [ ] **`BodegaAbonoIntegrationTest`** (`@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, MariaDB real): la migración crea la tabla; "bokashi", "Bokashi" y "Bokashí" terminan en un solo registro; los decimales se guardan sin perder precisión; `CHECK` rechaza cantidad negativa; dos ingresos concurrentes suman ambos (CA-01, CA-07, CA-11).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts`):**
   - `formatearCantidadAbono.test.ts`: formatea con unidad y hasta 2 decimales; lee coma y punto (CA-04).
   - `FormularioMovimientoAbono.test.tsx`: bloqueo de campos; existente con unidad y descripción solo para leer; nuevo con kg por defecto y ayuda; vista previa con unidad; confirmación de nombre parecido; notificaciones; errores del back junto al campo (CA-02, CA-04 a CA-09).
+

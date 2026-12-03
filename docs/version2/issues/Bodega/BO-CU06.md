@@ -162,13 +162,14 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-07 Cantidad en 0:** al elegir una herramienta en 0, "Cantidad a reducir" queda bloqueado con *"No hay unidades en bodega para reducir"*.
 - [ ] **CA-08 Más de lo que hay:** pedir 20 con 16 responde `400` con *"Solo hay 16 en bodega. No se puede reducir más de esa cantidad"*, la cantidad no cambia y el formulario muestra la cantidad real.
 - [ ] **CA-09 Validación:** `cantidadReducir` vacía o menor a 1 responde `400` con el mensaje exacto de la Sec. 3 (11b).
-- [ ] **CA-10 Permisos:** reducir una herramienta de otra comunidad responde `404` con *"La herramienta o implemento no existe en la bodega de tu comunidad"*; un Técnico MSP recibe `403`; sin token `401`.
+- [ ] **CA-10 Permisos:** reducir una herramienta de otra comunidad responde `404` con *"La herramienta o implemento no existe en la bodega de tu comunidad"*; un Técnico MSP recibe `403`; sin token `403`.
 - [ ] **CA-11 Concurrencia:** dos reducciones simultáneas que juntas superan la cantidad: una se aplica y la otra recibe `400`; la cantidad nunca queda negativa.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito): resta y guarda; deja en 0 sin eliminar; `ReglaNegocioException` con el mensaje exacto al superar la cantidad; `RecursoNoEncontradoException` con herramienta inexistente o de otra comunidad (CA-04, CA-06, CA-08, CA-10).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` al reducir; `400` con los mensajes exactos de cantidad vacía, menor a 1 y mayor a la actual; `404`; `403` para `TECNICO_MSP`; `401` sin token (CA-08, CA-09, CA-10).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` al reducir; `400` con los mensajes exactos de cantidad vacía, menor a 1 y mayor a la actual; `404`; `403` para `TECNICO_MSP`; `403` sin token (CA-08, CA-09, CA-10).
 - [ ] **`BodegaHerramientaIntegrationTest`** (de BO-CU04, `@SpringBootTest` + Testcontainers): dos reducciones concurrentes no dejan la cantidad negativa gracias al bloqueo pesimista (CA-11).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts`):**
   - `FormularioMovimientoHerramienta.test.tsx` (de BO-CU04), casos del modo `REDUCCION`: no ofrece crear; exige elegir de la lista; vista previa con resta; confirmación con "Confirmar" y "Cancelar"; bloqueo con cantidad 0; error 400 actualiza la cantidad actual; notificación final (CA-02 a CA-08).
   - `InventarioHerramientas.test.tsx` (de BO-CU05): el botón "Reducir cantidad" aparece solo con `esResponsable` (CA-01).
+

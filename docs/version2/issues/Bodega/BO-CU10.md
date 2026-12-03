@@ -166,13 +166,14 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-07 Cantidad en 0:** al elegir un abono en 0, "Cantidad a reducir" queda bloqueado con *"No hay cantidad en bodega para reducir"*.
 - [ ] **CA-08 Más de lo que hay:** pedir 40 con 35.5 kg responde `400` con *"Solo hay 35.5 kg en bodega. No se puede reducir más de esa cantidad"*, la cantidad no cambia y el formulario muestra la cantidad real.
 - [ ] **CA-09 Validación:** cantidad vacía, `0` o con más de 2 decimales (`1.234`) responde `400` con el mensaje exacto de la Sec. 3 (11b).
-- [ ] **CA-10 Permisos:** reducir un abono de otra comunidad responde `404` con *"El abono o compost no existe en la bodega de tu comunidad"*; un Técnico MSP recibe `403`; sin token, `401`.
+- [ ] **CA-10 Permisos:** reducir un abono de otra comunidad responde `404` con *"El abono o compost no existe en la bodega de tu comunidad"*; un Técnico MSP recibe `403`; sin token, `403`.
 - [ ] **CA-11 Concurrencia:** dos reducciones simultáneas que juntas superan la cantidad: una se aplica y la otra recibe `400`; la cantidad nunca queda negativa.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito): resta con decimales sin perder precisión; deja en 0 sin eliminar; `ReglaNegocioException` con el mensaje exacto (cantidad sin ceros sobrantes y unidad "kg" o "L"); `RecursoNoEncontradoException` con abono inexistente o de otra comunidad (CA-04, CA-06, CA-08, CA-10).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` al reducir; `400` con los mensajes exactos de cantidad vacía, `0`, más de 2 decimales y mayor a la actual; `404`; `403` para `TECNICO_MSP`; `401` sin token (CA-08, CA-09, CA-10).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `200` al reducir; `400` con los mensajes exactos de cantidad vacía, `0`, más de 2 decimales y mayor a la actual; `404`; `403` para `TECNICO_MSP`; `403` sin token (CA-08, CA-09, CA-10).
 - [ ] **`BodegaAbonoIntegrationTest`** (de BO-CU07, `@SpringBootTest` + Testcontainers): dos reducciones concurrentes no dejan la cantidad negativa gracias al bloqueo pesimista (CA-11).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts`):**
   - `FormularioMovimientoAbono.test.tsx` (de BO-CU07), casos del modo `REDUCCION`: no ofrece crear; exige elegir de la lista; unidad y descripción solo para leer; acepta coma y punto; vista previa con resta y unidad; confirmación con "Confirmar" y "Cancelar"; bloqueo con cantidad 0; error 400 actualiza la cantidad actual; notificación final (CA-02 a CA-08).
   - `InventarioAbonos.test.tsx` (de BO-CU08): el botón "Reducir cantidad" aparece solo con `esResponsable` (CA-01).
+

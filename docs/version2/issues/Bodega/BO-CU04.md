@@ -191,15 +191,16 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [ ] **CA-06 Nombre parecido:** escribir "Palas" con "Pala" existente muestra la confirmación; **"Usar Pala"** vuelve al registro existente y **"Sí, es distinta"** crea el nuevo.
 - [ ] **CA-07 Sin duplicados:** enviar "pala", " Pala " o "Palá" con "Pala" existente suma al mismo registro; nunca aparece un segundo.
 - [ ] **CA-08 Validación:** cada campo vacío o fuera de rango responde `400` con el mensaje exacto de la Sec. 3 (9b) junto al campo, sin borrar los demás datos.
-- [ ] **CA-09 Permisos:** un Técnico MSP recibe `403` en ambos endpoints; sin token responde `401`; un Responsable nunca ve ni suma herramientas de otra comunidad.
+- [ ] **CA-09 Permisos:** un Técnico MSP recibe `403` en ambos endpoints; sin token responde `403`; un Responsable nunca ve ni suma herramientas de otra comunidad.
 - [ ] **CA-10 Concurrencia:** dos ingresos simultáneos a la misma herramienta dejan la suma de ambos; dos creaciones simultáneas del mismo nombre dejan un registro y la segunda recibe `409` con el mensaje del caso 9e.
 - [ ] **CA-11 Accesibilidad y responsive:** el formulario y el buscador se usan solo con teclado y se ven bien desde 360px hasta escritorio.
 
 ### 5.2. Pruebas automatizadas requeridas
 - [ ] **`BodegaServiceImplTest`** (JUnit 5 + Mockito, `@ExtendWith(MockitoExtension.class)`): suma a un registro existente (`nueva = false`); crea uno nuevo (`nueva = true`); normaliza espacios del nombre antes de buscar; `DataIntegrityViolationException` al hacer `saveAndFlush` se convierte en `ConflictoException` con el mensaje exacto; coincidencias vacías con menos de 2 caracteres y filtradas por comunidad y categoría; `RecursoNoEncontradoException` sin comunidad (CA-04, CA-05, CA-07, CA-10).
-- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `201` al crear y `200` al sumar; `400` con el mensaje exacto por cada campo inválido; `403` para `TECNICO_MSP`; `401` sin token; `200` en coincidencias (CA-04, CA-05, CA-08, CA-09).
+- [ ] **`BodegaControllerTest`** (`@WebMvcTest(BodegaController.class)` + `@Import(SecurityConfig.class)`): `201` al crear y `200` al sumar; `400` con el mensaje exacto por cada campo inválido; `403` para `TECNICO_MSP`; `403` sin token; `200` en coincidencias (CA-04, CA-05, CA-08, CA-09).
 - [ ] **`BodegaHerramientaIntegrationTest`** (`@SpringBootTest` + `@Import(TestcontainersConfiguration.class)`, MariaDB real): la migración crea la tabla; "pala", "Pala" y "Palá" terminan en un solo registro; `CHECK` rechaza cantidad negativa; dos ingresos concurrentes suman ambos, como `ResolucionConcurrenteIntegrationTest` (CA-01, CA-07, CA-10).
 - [ ] **Frontend (Vitest + Testing Library + MSW, handlers en `features/bodega/bodegaMockHandlers.ts` registrados en `src/test/mocks/handlers.ts`):**
   - `BuscadorNombreBodega.test.tsx`: no busca con 1 letra; muestra coincidencias desde 2; navegación con flechas, Enter y Esc; mensaje sin coincidencias (CA-03).
   - `FormularioMovimientoHerramienta.test.tsx`: campos bloqueados hasta tener nombre; cambiar categoría limpia; vista previa del total; confirmación de nombre parecido; notificación al sumar y al crear; errores del back junto al campo (CA-02, CA-04, CA-05, CA-06, CA-08).
   - `normalizarTexto.test.ts`: quita tildes, mayúsculas y espacios repetidos.
+
