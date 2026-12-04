@@ -6,6 +6,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -118,4 +119,16 @@ public interface BodegaService {
      * @return el registro con su cantidad actual y si se creó en este ingreso
      */
     IngresoAbonoResponse registrarIngresoAbono(String correo, RegistrarIngresoAbonoRequest request);
+
+    /**
+     * Reduce la cantidad de un abono o compost de la comunidad del usuario, en la unidad fija del
+     * registro. La cantidad nunca queda por debajo de 0 y el registro nunca se elimina ni se marca
+     * como dado de baja; no se guarda motivo ni historial.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param abonoId identificador del abono o compost en bodega
+     * @param request cantidad a reducir
+     * @return el registro actualizado con la cantidad restante
+     */
+    AbonoResponse reducirCantidadAbono(String correo, Long abonoId, ReducirCantidadAbonoRequest request);
 }

@@ -14,6 +14,9 @@ public interface BodegaAbonoRepository extends JpaRepository<BodegaAbono, Long> 
     Optional<BodegaAbono> findByComunidadIdAndCategoriaAndNombre(
             Long comunidadId, CategoriaAbono categoria, String nombre);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<BodegaAbono> findByIdAndComunidadId(Long id, Long comunidadId);
+
     List<BodegaAbono> findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
             Long comunidadId, CategoriaAbono categoria, String texto);
 }

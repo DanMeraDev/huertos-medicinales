@@ -6,6 +6,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -22,6 +23,7 @@ import com.huertos.model.CategoriaAbono;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.Comunidad;
 import com.huertos.model.Planta;
+import com.huertos.model.UnidadAbono;
 import com.huertos.repository.BajaMaterialVegetalRepository;
 import com.huertos.repository.BodegaAbonoRepository;
 import com.huertos.repository.BodegaHerramientaRepository;
@@ -249,5 +251,23 @@ public class BodegaServiceImpl implements BodegaService {
             return null;
         }
         return descripcion.strip();
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public AbonoResponse reducirCantidadAbono(String correo, Long abonoId, ReducirCantidadAbonoRequest request) {
+        Long comunidadId = obtenerComunidadIdPorCorreo(correo);
+        BodegaAbono abono = bodegaAbonoRepository.findByIdAndComunidadId(abonoId, comunidadId)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "El abono o compost no existe en la bodega de tu comunidad"));
+        if (request.cantidadReducir().compareTo(abono.getCantidad()) > 0) {
+            String unidad = abono.getUnidad() == UnidadAbono.KILOGRAMOS ? "kg" : "L";
+            String cantidad = abono.getCantidad().stripTrailingZeros().toPlainString();
+            throw new ReglaNegocioException(
+                    "Solo hay " + cantidad + " " + unidad + " en bodega. No se puede reducir más de esa cantidad");
+        }
+        abono.setCantidad(abono.getCantidad().subtract(request.cantidadReducir()));
+        bodegaAbonoRepository.flush();
+        return bodegaMapper.toAbonoResponse(abono);
     }
 }

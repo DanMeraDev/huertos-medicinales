@@ -6,6 +6,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -111,5 +112,15 @@ public class BodegaController {
             Authentication authentication) {
         IngresoAbonoResponse ingreso = bodegaService.registrarIngresoAbono(authentication.getName(), request);
         return ResponseEntity.status(ingreso.nueva() ? HttpStatus.CREATED : HttpStatus.OK).body(ingreso);
+    }
+
+    @Operation(summary = "Reduce la cantidad de un abono orgánico o compost en la bodega comunitaria")
+    @PostMapping("/abonos/{id}/reducciones")
+    @PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")
+    public AbonoResponse reducirCantidadAbono(
+            @PathVariable Long id,
+            @Valid @RequestBody ReducirCantidadAbonoRequest request,
+            Authentication authentication) {
+        return bodegaService.reducirCantidadAbono(authentication.getName(), id, request);
     }
 }
