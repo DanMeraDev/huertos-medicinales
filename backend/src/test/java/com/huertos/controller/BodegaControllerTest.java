@@ -615,6 +615,50 @@ class BodegaControllerTest {
                 "Fermentado", cantidad, LocalDateTime.of(2026, 12, 3, 19, 0));
     }
 
+    @Test
+    void listarHerramientasPorComunidadConRolResponsableDeSuComunidadDevuelve200() throws Exception {
+        doNothing().when(bodegaService).validarAccesoComunidad(eq(10L), anyString(), eq(false));
+        when(bodegaService.listarHerramientasPorComunidad(10L)).thenReturn(List.of(herramientaResponse("Pala", 15)));
+
+        mockMvc.perform(get("/api/bodega/comunidades/10/herramientas")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7L))
+                .andExpect(jsonPath("$[0].comunidadId").value(10L))
+                .andExpect(jsonPath("$[0].categoria").value("HERRAMIENTA"))
+                .andExpect(jsonPath("$[0].nombre").value("Pala"))
+                .andExpect(jsonPath("$[0].cantidad").value(15))
+                .andExpect(jsonPath("$[0].actualizadoEn").value("2026-12-01T09:30:00"));
+    }
+
+    @Test
+    void listarHerramientasPorComunidadConRolTecnicoMspDevuelve200() throws Exception {
+        doNothing().when(bodegaService).validarAccesoComunidad(eq(10L), anyString(), eq(true));
+        when(bodegaService.listarHerramientasPorComunidad(10L)).thenReturn(List.of(herramientaResponse("Pala", 0)));
+
+        mockMvc.perform(get("/api/bodega/comunidades/10/herramientas")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nombre").value("Pala"))
+                .andExpect(jsonPath("$[0].cantidad").value(0));
+    }
+
+    @Test
+    void listarHerramientasPorComunidadDeOtraComunidadDevuelve403() throws Exception {
+        doThrow(new AccessDeniedException("No tiene permisos para consultar el inventario de otra comunidad"))
+                .when(bodegaService).validarAccesoComunidad(eq(99L), anyString(), eq(false));
+
+        mockMvc.perform(get("/api/bodega/comunidades/99/herramientas")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("No tiene permisos para consultar el inventario de otra comunidad"));
+    }
+
+    @Test
+    void listarHerramientasPorComunidadSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(get("/api/bodega/comunidades/10/herramientas"))
+                .andExpect(status().isForbidden());
+    }
     private HerramientaResponse herramientaResponse(String nombre, int cantidad) {
         return new HerramientaResponse(7L, 10L, CategoriaHerramienta.HERRAMIENTA, nombre, cantidad,
                 LocalDateTime.of(2026, 12, 1, 9, 30));

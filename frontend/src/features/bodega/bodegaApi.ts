@@ -1,9 +1,13 @@
 import { apiGet, apiPost, type PaginaResponse } from '../../api/client'
 import type {
   BajaMaterialResponse,
+  CategoriaHerramienta,
+  HerramientaResponse,
+  IngresoHerramientaResponse,
   MaterialVegetalResponse,
   PlantaResumen,
   RegistrarBajaMaterialRequest,
+  RegistrarIngresoHerramientaRequest,
   RegistrarMaterialVegetalRequest,
 } from './types'
 
@@ -25,4 +29,23 @@ export function registrarBajaMaterial(
   data: RegistrarBajaMaterialRequest,
 ): Promise<BajaMaterialResponse> {
   return apiPost<BajaMaterialResponse>(`/bodega/material-vegetal/${id}/bajas`, data)
+}
+
+export function buscarCoincidenciasHerramienta(
+  categoria: CategoriaHerramienta,
+  texto: string,
+): Promise<HerramientaResponse[]> {
+  return apiGet<HerramientaResponse[]>(
+    `/bodega/herramientas/coincidencias?categoria=${categoria}&texto=${encodeURIComponent(texto)}`,
+  )
+}
+
+export function obtenerHerramientasPorComunidad(comunidadId: number): Promise<HerramientaResponse[]> {
+  return apiGet<HerramientaResponse[]>(`/bodega/comunidades/${comunidadId}/herramientas`)
+}
+
+export function registrarIngresoHerramienta(
+  data: RegistrarIngresoHerramientaRequest,
+): Promise<IngresoHerramientaResponse> {
+  return apiPost<IngresoHerramientaResponse>('/bodega/herramientas/ingresos', data)
 }

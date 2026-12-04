@@ -1,0 +1,69 @@
+.pie-pagina-legal {
+  background-color: var(--color-superficie);
+  border-top: var(--borde-ancho) solid var(--color-borde);
+  padding: var(--espacio-4);
+  margin-top: auto;
+}
+
+.pie-pagina-legal-contenedor {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  text-align: center;
+}
+
+.pie-pagina-legal-texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+}
+
+.pie-pagina-legal-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2) var(--espacio-4);
+}
+
+.pie-pagina-legal-enlace {
+  min-height: 44px;
+  padding: var(--espacio-2) var(--espacio-1);
+  border: none;
+  border-radius: var(--radio-sm);
+  background: none;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pie-pagina-legal-enlace:hover {
+  color: var(--color-primario-interaccion);
+}
+
+.pie-pagina-legal-enlace:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .pie-pagina-legal {
+    padding: var(--espacio-4) var(--espacio-6);
+  }
+
+  .pie-pagina-legal-contenedor {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .pie-pagina-legal-enlaces {
+    justify-content: flex-end;
+  }
+}

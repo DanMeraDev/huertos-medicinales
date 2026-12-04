@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Notificacion } from '../components/Notificacion'
 import { Selector } from '../components/Selector'
 import { ApiError } from '../api/client'
 import { TablaInventarioBodega } from '../features/bodega/TablaInventarioBodega'
 import { ModalBajaMaterial } from '../features/bodega/ModalBajaMaterial'
+import { InventarioHerramientas } from '../features/bodega/InventarioHerramientas'
+import { PestanasBodega, type IdPestana } from '../features/bodega/PestanasBodega'
 import type { MaterialVegetalResponse } from '../features/bodega/types'
 import { obtenerMiComunidad } from '../features/comunidades/comunidadesApi'
 import { obtenerDirectorioComunidades } from '../features/comunidades-publico/comunidadesPublicoApi'
@@ -40,11 +43,19 @@ function obtenerRolDesdeStorage(): RolUsuario | null {
   return null
 }
 
+const PESTANAS_VALIDAS: IdPestana[] = ['material', 'herramientas', 'abonos']
+
+function leerPestana(valor: string | null): IdPestana {
+  return PESTANAS_VALIDAS.find((pestana) => pestana === valor) ?? 'material'
+}
+
 export function InventarioBodegaPage({
   rolInicial,
   comunidadIdInicial,
   comunidadesDisponibles,
 }: InventarioBodegaPageProps) {
+  const [parametros, setParametros] = useSearchParams()
+  const pestanaActiva = leerPestana(parametros.get('pestana'))
   const [rolDetectado, setRolDetectado] = useState<RolUsuario | null>(() => {
     return rolInicial ?? obtenerRolDesdeStorage()
   })
@@ -141,12 +152,18 @@ export function InventarioBodegaPage({
     etiqueta: c.nombre,
   }))
 
+  const sinComunidadSeleccionada = (
+    <p role="status" className="inventario-sin-seleccion">
+      Seleccione una comunidad para consultar su inventario de bodega
+    </p>
+  )
+
   return (
     <div className="pagina-inventario-bodega">
       <div className="inventario-bodega-cabecera">
         <h1 className="inventario-bodega-titulo">Inventario de Bodega</h1>
         <p className="inventario-bodega-descripcion">
-          Consulta y supervisión del material vegetal disponible en las bodegas comunitarias.
+          Consulta y supervisión del inventario de las bodegas comunitarias.
         </p>
       </div>
 
@@ -176,26 +193,55 @@ export function InventarioBodegaPage({
         </div>
       )}
 
-      {comunidadSeleccionadaId ? (
-        <TablaInventarioBodega
-          key={`${comunidadSeleccionadaId}-${versionInventario}`}
-          comunidadId={comunidadSeleccionadaId}
-          alDarDeBaja={handleAbrirBaja}
-        />
-      ) : (
-        <p role="status" className="inventario-sin-seleccion">
-          Seleccione una comunidad para consultar su inventario de bodega
-        </p>
-      )}
+      <PestanasBodega
+        activa={pestanaActiva}
+        onCambiar={(pestana) => setParametros({ pestana })}
+        pestanas={[
+          {
+            id: 'material',
+            etiqueta: 'Material vegetal',
+            contenido: (
+              <>
+                {comunidadSeleccionadaId ? (
+                  <TablaInventarioBodega
+                    key={`${comunidadSeleccionadaId}-${versionInventario}`}
+                    comunidadId={comunidadSeleccionadaId}
+                    alDarDeBaja={handleAbrirBaja}
+                  />
+                ) : (
+                  sinComunidadSeleccionada
+                )}
 
-      <ModalBajaMaterial
-        abierto={modalBajaAbierto}
-        material={materialParaBaja}
-        alCerrar={() => {
-          setModalBajaAbierto(false)
-          setMaterialParaBaja(null)
-        }}
-        alExito={handleBajaExitosa}
+                <ModalBajaMaterial
+                  abierto={modalBajaAbierto}
+                  material={materialParaBaja}
+                  alCerrar={() => {
+                    setModalBajaAbierto(false)
+                    setMaterialParaBaja(null)
+                  }}
+                  alExito={handleBajaExitosa}
+                />
+              </>
+            ),
+          },
+          {
+            id: 'herramientas',
+            etiqueta: 'Herramientas e implementos',
+            contenido: comunidadSeleccionadaId ? (
+              <InventarioHerramientas
+                comunidadId={comunidadSeleccionadaId}
+                esResponsable={rolDetectado === 'RESPONSABLE_COMUNIDAD'}
+              />
+            ) : (
+              sinComunidadSeleccionada
+            ),
+          },
+          {
+            id: 'abonos',
+            etiqueta: 'Abonos y compost',
+            contenido: <p className="inventario-sin-seleccion">Próximamente.</p>,
+          },
+        ]}
       />
     </div>
   )
