@@ -36,6 +36,7 @@ export interface CrearPlantaRequest {
   contraindicaciones: string | null
   categorias: CategoriaUso[]
   fotografiaUrl: string | null
+  fuenteInformacion: string
 }
 
 export type ActualizarPlantaRequest = CrearPlantaRequest

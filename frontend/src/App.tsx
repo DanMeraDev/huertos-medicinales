@@ -9,6 +9,7 @@ import { CatalogoPlantasPage } from './pages/CatalogoPlantasPage'
 import { ConfiguracionHuertoPage } from './pages/ConfiguracionHuertoPage'
 import { DetallePlantaPage } from './pages/DetallePlantaPage'
 import { IngresoMaterialPage } from './pages/IngresoMaterialPage'
+import { IngresoHerramientaPage } from './pages/IngresoHerramientaPage'
 import { InicioPage } from './pages/InicioPage'
 import { InventarioBodegaPage } from './pages/InventarioBodegaPage'
 import { DirectorioComunidadesPage } from './pages/DirectorioComunidadesPage'
@@ -32,6 +33,7 @@ import { RegistroLaborMiembroPage } from './pages/RegistroLaborMiembroPage'
 import { RevisionActividadesPage } from './pages/RevisionActividadesPage'
 import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
+import { ReferenciasPage } from './pages/ReferenciasPage'
 
 export default function App() {
   return (
@@ -56,6 +58,7 @@ export default function App() {
         <Route path="/calendario-lunar" element={<CalendarioLunarPage />} />
         <Route path="/bodega" element={<Navigate to="/bodega/ingreso-material" replace />} />
         <Route path="/bodega/ingreso-material" element={<IngresoMaterialPage />} />
+        <Route path="/bodega/ingreso-herramienta" element={<IngresoHerramientaPage />} />
         <Route path="/bodega/inventario" element={<InventarioBodegaPage />} />
         <Route path="/saberes-ancestrales" element={<SaberesAncestralesPage />} />
         <Route path="/solicitudes" element={<SolicitudesPage />} />
@@ -69,6 +72,7 @@ export default function App() {
         <Route path="/actividades-ancestrales/observadas" element={<BandejaObservadasPage />} />
         <Route path="/actividades-ancestrales/:id/subsanar" element={<SubsanarEvidenciaPage />} />
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
+        <Route path="/referencias" element={<ReferenciasPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>
     </Layout>

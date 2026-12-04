@@ -61,3 +61,24 @@ export interface BajaMaterialResponse {
   fechaBaja: string
 }
 
+export type CategoriaHerramienta = 'HERRAMIENTA' | 'IMPLEMENTO'
+
+export interface HerramientaResponse {
+  id: number
+  comunidadId: number
+  categoria: CategoriaHerramienta
+  nombre: string
+  cantidad: number
+  actualizadoEn: string
+}
+
+export interface RegistrarIngresoHerramientaRequest {
+  categoria: CategoriaHerramienta | null
+  nombre: string
+  cantidadIngreso: number | null
+}
+
+export interface IngresoHerramientaResponse {
+  herramienta: HerramientaResponse
+  nueva: boolean
+}

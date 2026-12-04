@@ -19,4 +19,6 @@ public interface BodegaHerramientaRepository extends JpaRepository<BodegaHerrami
 
     List<BodegaHerramienta> findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
             Long comunidadId, CategoriaHerramienta categoria, String texto);
+
+    List<BodegaHerramienta> findByComunidadIdOrderByNombreAsc(Long comunidadId);
 }

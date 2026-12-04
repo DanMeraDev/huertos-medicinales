@@ -199,4 +199,16 @@ describe('Layout', () => {
 
     expect(screen.getByText('Contenido de prueba')).toBeInTheDocument()
   })
+
+  it('muestra el pie de página legal en la vista', () => {
+    render(
+      <MemoryRouter>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+
+    const pie = screen.getByRole('contentinfo')
+    expect(pie).toHaveTextContent('© Hampi Muyu — Noctua Solutions · EPN')
+    expect(within(pie).getByRole('button', { name: 'Términos y Condiciones' })).toBeInTheDocument()
+  })
 })
