@@ -10,6 +10,7 @@ import {
   type EstadoVerificacion,
   type ResultadoVerificacion,
 } from './mspRevisionApi'
+import { SeccionChecklistAuditoria } from './SeccionChecklistAuditoria'
 import './mspRevision.css'
 
 const OPCIONES_DICTAMEN: OpcionSelector[] = [
@@ -114,6 +115,12 @@ export function DetalleAuditoriaActividad({
               Ver el video de la evidencia
             </a>
           )}
+
+          <SeccionChecklistAuditoria
+            pasosRealizados={actividad.pasosRealizados}
+            totalPasos={actividad.totalPasos}
+            respuestasChecklist={actividad.respuestasChecklist}
+          />
 
           <h3 className="msp-auditoria-subtitulo">Voluntarios participantes</h3>
           <ul className="msp-auditoria-participantes">
