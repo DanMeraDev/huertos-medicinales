@@ -28,6 +28,19 @@ export interface ParticipanteActividad {
   horasTrabajadas: number
 }
 
+export interface PasoChecklistDto {
+  id: number
+  saberAncestralId: number
+  orden: number
+  descripcion: string
+}
+
+export interface RespuestaPasoChecklistDto {
+  pasoId: number
+  realizado: boolean
+  observacion: string | null
+}
+
 export interface RegistrarActividadAncestralRequest {
   saberAncestralId: number
   fechaRealizacion: string
@@ -36,6 +49,7 @@ export interface RegistrarActividadAncestralRequest {
   evidenciaFotoUrl: string
   evidenciaVideoUrl?: string | null
   participantes: ParticipanteActividad[]
+  respuestasChecklist: RespuestaPasoChecklistDto[]
 }
 
 export interface ActividadAncestralResponse {
@@ -71,6 +85,9 @@ export interface FotografiaSubidaResponse {
 
 export const listarSaberesAncestrales = () =>
   apiGet<SaberAncestralOpcion[]>('/publico/saberes-ancestrales')
+
+export const obtenerPasosChecklistSaber = (saberId: number) =>
+  apiGet<PasoChecklistDto[]>(`/publico/saberes-ancestrales/${saberId}/pasos-checklist`)
 
 export const listarMiembrosComunidad = () =>
   apiGet<MiembroComunidadOpcion[]>('/comunidades/mi-comunidad/miembros/activos')

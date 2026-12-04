@@ -33,6 +33,7 @@ import { RegistroLaborMiembroPage } from './pages/RegistroLaborMiembroPage'
 import { RevisionActividadesPage } from './pages/RevisionActividadesPage'
 import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
+import { ReferenciasPage } from './pages/ReferenciasPage'
 
 export default function App() {
   return (
@@ -71,6 +72,7 @@ export default function App() {
         <Route path="/actividades-ancestrales/observadas" element={<BandejaObservadasPage />} />
         <Route path="/actividades-ancestrales/:id/subsanar" element={<SubsanarEvidenciaPage />} />
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
+        <Route path="/referencias" element={<ReferenciasPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>
     </Layout>

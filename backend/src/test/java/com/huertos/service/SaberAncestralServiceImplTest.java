@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import com.huertos.dto.PasoChecklistResponse;
 import com.huertos.dto.SaberAncestralDetalleResponse;
 import com.huertos.dto.SaberAncestralResumenResponse;
 import com.huertos.exception.RecursoNoEncontradoException;
+import com.huertos.mapper.ActividadChecklistMapper;
 import com.huertos.mapper.SaberAncestralMapper;
 import com.huertos.model.CategoriaSaber;
 import com.huertos.model.FaseLunar;
 import com.huertos.model.SaberAncestral;
+import com.huertos.model.SaberPasoChecklist;
 import com.huertos.repository.SaberAncestralRepository;
+import com.huertos.repository.SaberPasoChecklistRepository;
 import com.huertos.service.impl.SaberAncestralServiceImpl;
 import java.util.List;
 import java.util.Optional;
@@ -28,12 +32,18 @@ class SaberAncestralServiceImplTest {
     @Mock
     private SaberAncestralRepository saberAncestralRepository;
 
+    @Mock
+    private SaberPasoChecklistRepository saberPasoChecklistRepository;
+
     private SaberAncestralService servicio;
 
     @BeforeEach
     void crearServicio() {
         servicio = new SaberAncestralServiceImpl(
-                saberAncestralRepository, Mappers.getMapper(SaberAncestralMapper.class));
+                saberAncestralRepository,
+                saberPasoChecklistRepository,
+                Mappers.getMapper(SaberAncestralMapper.class),
+                Mappers.getMapper(ActividadChecklistMapper.class));
     }
 
     @Test
@@ -71,6 +81,38 @@ class SaberAncestralServiceImplTest {
         assertThatThrownBy(() -> servicio.obtenerPorId(99L))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("El saber ancestral solicitado no fue encontrado");
+    }
+
+    @Test
+    void listaLosPasosDelChecklistDeUnSaberEnOrden() {
+        when(saberAncestralRepository.existsById(1L)).thenReturn(true);
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(List.of(pasoChecklist(101L, 1), pasoChecklist(102L, 2)));
+
+        List<PasoChecklistResponse> pasos = servicio.listarPasosChecklist(1L);
+
+        assertThat(pasos).extracting(PasoChecklistResponse::id).containsExactly(101L, 102L);
+        assertThat(pasos).extracting(PasoChecklistResponse::orden).containsExactly(1, 2);
+        assertThat(pasos.get(0).saberAncestralId()).isEqualTo(1L);
+        assertThat(pasos.get(0).descripcion()).isEqualTo("Paso 1");
+    }
+
+    @Test
+    void avisaCuandoElSaberDelChecklistNoExiste() {
+        when(saberAncestralRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> servicio.listarPasosChecklist(99L))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("El saber ancestral solicitado no fue encontrado");
+    }
+
+    private SaberPasoChecklist pasoChecklist(Long id, int orden) {
+        SaberPasoChecklist paso = new SaberPasoChecklist();
+        paso.setId(id);
+        paso.setSaberAncestral(saber(1L, 1));
+        paso.setOrden(orden);
+        paso.setDescripcion("Paso " + orden);
+        return paso;
     }
 
     private SaberAncestral saber(Long id, int ordenPaso) {
