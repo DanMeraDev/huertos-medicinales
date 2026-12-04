@@ -154,4 +154,14 @@ public interface BodegaService {
      * @return herramientas e implementos de la comunidad ordenados por nombre
      */
     List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId);
+
+    /**
+     * Lista el registro general de cada abono o compost de la comunidad con su unidad, ordenado por nombre e
+     * incluyendo los que están en 0 (los registros nunca se eliminan). El control de acceso por comunidad se hace
+     * antes con validarAccesoComunidad.
+     *
+     * @param comunidadId identificador de la comunidad
+     * @return abonos y compost de la comunidad ordenados por nombre
+     */
+    List<AbonoResponse> listarAbonosPorComunidad(Long comunidadId);
 }
