@@ -12,6 +12,7 @@ function arbol(props: InventarioHerramientasProps) {
       <Routes>
         <Route path="/bodega/inventario" element={<InventarioHerramientas {...props} />} />
         <Route path="/bodega/ingreso-herramienta" element={<p>Formulario de ingreso de herramienta</p>} />
+        <Route path="/bodega/reducir-herramienta" element={<p>Formulario de reducción de herramienta</p>} />
       </Routes>
     </MemoryRouter>
   )
@@ -145,6 +146,16 @@ describe('InventarioHerramientas', () => {
 
     expect(await screen.findByRole('table')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Registrar ingreso' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reducir cantidad' })).not.toBeInTheDocument()
+  })
+
+  it('lleva al Responsable al formulario de reducción con Reducir cantidad', async () => {
+    renderizar({ comunidadId: 1, esResponsable: true })
+    await screen.findByRole('table')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir cantidad' }))
+
+    expect(screen.getByText('Formulario de reducción de herramienta')).toBeInTheDocument()
   })
 
   it('reinicia el filtro y la búsqueda y recarga al cambiar de comunidad', async () => {

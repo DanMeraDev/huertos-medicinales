@@ -3,6 +3,7 @@ import { normalizarTexto } from './normalizarTexto'
 import type {
   HerramientaResponse,
   MaterialVegetalResponse,
+  ReducirCantidadHerramientaRequest,
   RegistrarBajaMaterialRequest,
   RegistrarIngresoHerramientaRequest,
   RegistrarMaterialVegetalRequest,
@@ -193,7 +194,7 @@ export const bodegaMockHandlers = [
       return HttpResponse.json([])
     }
     return HttpResponse.json(
-      mockHerramientas
+      mockInventarioHerramientas
         .filter((herramienta) => herramienta.categoria === categoria)
         .filter((herramienta) => normalizarTexto(herramienta.nombre).includes(texto))
         .slice(0, 10),
@@ -233,5 +234,39 @@ export const bodegaMockHandlers = [
       },
       { status: 201 },
     )
+  }),
+
+  http.post('*/api/bodega/herramientas/:id/reducciones', async ({ params, request }) => {
+    const id = Number(params.id)
+    const cuerpo = (await request.json()) as ReducirCantidadHerramientaRequest
+    const herramienta = mockInventarioHerramientas.find((item) => item.id === id)
+    if (!herramienta) {
+      return HttpResponse.json(
+        { detail: 'La herramienta o implemento no existe en la bodega de tu comunidad' },
+        { status: 404 },
+      )
+    }
+    if (!cuerpo.cantidadReducir) {
+      return HttpResponse.json(
+        { detail: 'Datos no válidos', errores: { cantidadReducir: 'La cantidad a reducir es obligatoria' } },
+        { status: 400 },
+      )
+    }
+    if (cuerpo.cantidadReducir < 1) {
+      return HttpResponse.json(
+        { detail: 'Datos no válidos', errores: { cantidadReducir: 'La cantidad a reducir debe ser al menos 1' } },
+        { status: 400 },
+      )
+    }
+    if (cuerpo.cantidadReducir > herramienta.cantidad) {
+      return HttpResponse.json(
+        { detail: `Solo hay ${herramienta.cantidad} en bodega. No se puede reducir más de esa cantidad` },
+        { status: 400 },
+      )
+    }
+    return HttpResponse.json({
+      ...herramienta,
+      cantidad: herramienta.cantidad - cuerpo.cantidadReducir,
+    })
   }),
 ]

@@ -6,6 +6,7 @@ import type {
   IngresoHerramientaResponse,
   MaterialVegetalResponse,
   PlantaResumen,
+  ReducirCantidadHerramientaRequest,
   RegistrarBajaMaterialRequest,
   RegistrarIngresoHerramientaRequest,
   RegistrarMaterialVegetalRequest,
@@ -48,4 +49,11 @@ export function registrarIngresoHerramienta(
   data: RegistrarIngresoHerramientaRequest,
 ): Promise<IngresoHerramientaResponse> {
   return apiPost<IngresoHerramientaResponse>('/bodega/herramientas/ingresos', data)
+}
+
+export function reducirCantidadHerramienta(
+  id: number,
+  data: ReducirCantidadHerramientaRequest,
+): Promise<HerramientaResponse> {
+  return apiPost<HerramientaResponse>(`/bodega/herramientas/${id}/reducciones`, data)
 }
