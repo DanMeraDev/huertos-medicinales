@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
+import com.huertos.dto.PasoChecklistResponse;
 import com.huertos.dto.SaberAncestralDetalleResponse;
 import com.huertos.dto.SaberAncestralResumenResponse;
 import com.huertos.exception.RecursoNoEncontradoException;
@@ -72,6 +73,22 @@ class SaberAncestralPublicoControllerTest {
         mockMvc.perform(get("/api/publico/saberes-ancestrales/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("El saber ancestral solicitado no fue encontrado"));
+    }
+
+    @Test
+    void consultaLosPasosDelChecklistDeUnSaberSinTokenYDevuelve200() throws Exception {
+        when(saberAncestralService.listarPasosChecklist(1L)).thenReturn(List.of(
+                new PasoChecklistResponse(101L, 1L, 1, "Retira la maleza con machete, azadón o pala."),
+                new PasoChecklistResponse(102L, 1L, 2, "Deja reposar la tierra 15 días.")));
+
+        mockMvc.perform(get("/api/publico/saberes-ancestrales/1/pasos-checklist"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(101))
+                .andExpect(jsonPath("$[0].saberAncestralId").value(1))
+                .andExpect(jsonPath("$[0].orden").value(1))
+                .andExpect(jsonPath("$[0].descripcion").value("Retira la maleza con machete, azadón o pala."))
+                .andExpect(jsonPath("$[1].orden").value(2))
+                .andExpect(jsonPath("$[1].descripcion").value("Deja reposar la tierra 15 días."));
     }
 
     private SaberAncestralResumenResponse resumen() {

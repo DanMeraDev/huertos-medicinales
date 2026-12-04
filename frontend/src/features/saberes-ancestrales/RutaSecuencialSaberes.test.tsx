@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../test/mocks/server'
@@ -6,7 +7,7 @@ import { RutaSecuencialSaberes } from './RutaSecuencialSaberes'
 
 describe('RutaSecuencialSaberes', () => {
   it('renderiza la ruta secuencial con los pasos del back en orden', async () => {
-    render(<RutaSecuencialSaberes />)
+    render(<MemoryRouter><RutaSecuencialSaberes /></MemoryRouter>)
 
     const ruta = await screen.findByRole('list', {
       name: 'Ruta secuencial de saberes ancestrales',
@@ -23,7 +24,7 @@ describe('RutaSecuencialSaberes', () => {
   })
 
   it('abre la ficha con el contenido pedagógico del paso elegido', async () => {
-    render(<RutaSecuencialSaberes />)
+    render(<MemoryRouter><RutaSecuencialSaberes /></MemoryRouter>)
 
     const ruta = await screen.findByRole('list', {
       name: 'Ruta secuencial de saberes ancestrales',
@@ -60,7 +61,7 @@ describe('RutaSecuencialSaberes', () => {
         ),
       ),
     )
-    render(<RutaSecuencialSaberes />)
+    render(<MemoryRouter><RutaSecuencialSaberes /></MemoryRouter>)
 
     const botonesPaso = await screen.findAllByRole('button', {
       name: 'Ver contenido del paso',
@@ -78,7 +79,7 @@ describe('RutaSecuencialSaberes', () => {
         HttpResponse.error(),
       ),
     )
-    render(<RutaSecuencialSaberes />)
+    render(<MemoryRouter><RutaSecuencialSaberes /></MemoryRouter>)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No se pudo consultar la biblioteca de saberes ancestrales.',

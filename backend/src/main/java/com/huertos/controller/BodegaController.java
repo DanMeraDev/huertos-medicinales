@@ -1,12 +1,16 @@
 package com.huertos.controller;
 
+import com.huertos.dto.AbonoResponse;
 import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.model.CategoriaAbono;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.service.BodegaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -98,6 +102,26 @@ public class BodegaController {
             @Valid @RequestBody RegistrarIngresoHerramientaRequest request,
             Authentication authentication) {
         IngresoHerramientaResponse ingreso = bodegaService.registrarIngresoHerramienta(authentication.getName(), request);
+        return ResponseEntity.status(ingreso.nueva() ? HttpStatus.CREATED : HttpStatus.OK).body(ingreso);
+    }
+
+    @Operation(summary = "Busca los abonos o compost de la comunidad cuyo nombre contiene el texto escrito")
+    @GetMapping("/abonos/coincidencias")
+    @PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")
+    public List<AbonoResponse> buscarCoincidenciasAbono(
+            @RequestParam CategoriaAbono categoria,
+            @RequestParam String texto,
+            Authentication authentication) {
+        return bodegaService.buscarCoincidenciasAbono(authentication.getName(), categoria, texto);
+    }
+
+    @Operation(summary = "Registra el ingreso de un abono orgánico o compost en la bodega comunitaria")
+    @PostMapping("/abonos/ingresos")
+    @PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")
+    public ResponseEntity<IngresoAbonoResponse> registrarIngresoAbono(
+            @Valid @RequestBody RegistrarIngresoAbonoRequest request,
+            Authentication authentication) {
+        IngresoAbonoResponse ingreso = bodegaService.registrarIngresoAbono(authentication.getName(), request);
         return ResponseEntity.status(ingreso.nueva() ? HttpStatus.CREATED : HttpStatus.OK).body(ingreso);
     }
 }

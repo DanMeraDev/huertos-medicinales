@@ -46,7 +46,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/publico/**", "/api/ping", "/actuator/health/**",
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/cambiar-clave").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/cambiar-clave", "/api/usuarios/aceptacion-legal")
+                                .authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").hasRole(TECNICO_SIS)
                         .requestMatchers("/api/msp/**", "/api/solicitudes-comunidad/**").hasRole(TECNICO_MSP)
                         .requestMatchers(HttpMethod.GET, "/api/bodega/comunidades/*/material-vegetal",

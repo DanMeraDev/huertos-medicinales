@@ -34,6 +34,15 @@ export function BandejaRevisionActividades({
       celda: (fila: ActividadRevision) => <Insignia texto={`Intento ${fila.numeroIntento}`} tono="neutro" />,
     },
     {
+      titulo: 'Pasos MSP',
+      celda: (fila: ActividadRevision) => (
+        <Insignia
+          texto={`Pasos MSP: ${fila.pasosRealizados}/${fila.totalPasos}`}
+          tono={fila.totalPasos > 0 && fila.pasosRealizados === fila.totalPasos ? 'exito' : 'neutro'}
+        />
+      ),
+    },
+    {
       titulo: 'Revisión',
       celda: (fila: ActividadRevision) => (
         <Boton variante="secundario" onClick={() => alAuditar(fila)}>

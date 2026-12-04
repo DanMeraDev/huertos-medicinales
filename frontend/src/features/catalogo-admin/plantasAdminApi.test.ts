@@ -105,6 +105,7 @@ describe('plantasAdminApi', () => {
       contraindicaciones: null,
       categorias: ['SEDANTE'],
       fotografiaUrl: null,
+      fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017).',
     }
 
     await expect(registrarPlanta(datos)).resolves.toEqual({ id: 99, ...datos })

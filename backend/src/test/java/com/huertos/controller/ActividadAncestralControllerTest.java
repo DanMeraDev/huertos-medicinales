@@ -17,8 +17,10 @@ import com.huertos.dto.ActividadParaCorregirResponse;
 import com.huertos.dto.ParticipanteActividadDto;
 import com.huertos.dto.RegistrarActividadAncestralRequest;
 import com.huertos.dto.ReenviarEvidenciasRequest;
+import com.huertos.dto.RespuestaChecklistRequest;
 import com.huertos.exception.ConflictoException;
 import com.huertos.exception.GlobalExceptionHandler;
+import com.huertos.exception.ReglaNegocioException;
 import com.huertos.model.EstadoVerificacion;
 import com.huertos.model.FaseLunar;
 import com.huertos.repository.UsuarioRepository;
@@ -60,7 +62,8 @@ class ActividadAncestralControllerTest {
                 "Ritual de siembra con chicha de jora y sahumerio",
                 "actividades/3f2a9b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.jpg",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
     }
 
@@ -105,6 +108,7 @@ class ActividadAncestralControllerTest {
                 "Ritual de siembra con chicha de jora y sahumerio",
                 "actividades/3f2a9b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.jpg",
                 null,
+                List.of(),
                 List.of()
         );
 
@@ -126,7 +130,8 @@ class ActividadAncestralControllerTest {
                 "Ritual de siembra con chicha de jora y sahumerio",
                 "",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
 
         mockMvc.perform(post("/api/actividades-ancestrales")
@@ -289,7 +294,8 @@ class ActividadAncestralControllerTest {
                 "Ritual de siembra con chicha de jora y sahumerio",
                 "javascript:alert(1)",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
 
         mockMvc.perform(post("/api/actividades-ancestrales")
@@ -298,5 +304,53 @@ class ActividadAncestralControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.evidenciaFotoUrl")
                         .value("La fotografía de evidencia debe subirse desde el formulario de la actividad"));
+    }
+
+    @Test
+    @WithMockUser(username = "responsable@huertos.gob.ec", roles = "RESPONSABLE_COMUNIDAD")
+    void registrarActividadGrandeRetorna400CuandoElChecklistNoCorrespondeAlSaber() throws Exception {
+        RegistrarActividadAncestralRequest request = new RegistrarActividadAncestralRequest(
+                1L,
+                LocalDate.of(2026, 11, 10),
+                FaseLunar.PURA_KILLA_LLENA,
+                "Ritual de siembra con chicha de jora y sahumerio",
+                "actividades/3f2a9b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.jpg",
+                null,
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of(new RespuestaChecklistRequest(999L, true, null))
+        );
+
+        when(actividadAncestralService.registrarActividadGrande(
+                eq("responsable@huertos.gob.ec"), any(RegistrarActividadAncestralRequest.class)))
+                .thenThrow(new ReglaNegocioException(
+                        "El checklist no corresponde al saber ancestral seleccionado"));
+
+        mockMvc.perform(post("/api/actividades-ancestrales")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("El checklist no corresponde al saber ancestral seleccionado"));
+    }
+
+    @Test
+    @WithMockUser(username = "responsable@huertos.gob.ec", roles = "RESPONSABLE_COMUNIDAD")
+    void registrarActividadGrandeRetorna400CuandoLaObservacionDelPasoSupera300Caracteres() throws Exception {
+        RegistrarActividadAncestralRequest request = new RegistrarActividadAncestralRequest(
+                1L,
+                LocalDate.of(2026, 11, 10),
+                FaseLunar.PURA_KILLA_LLENA,
+                "Ritual de siembra con chicha de jora y sahumerio",
+                "actividades/3f2a9b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.jpg",
+                null,
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of(new RespuestaChecklistRequest(101L, false, "x".repeat(301)))
+        );
+
+        mockMvc.perform(post("/api/actividades-ancestrales")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores['respuestasChecklist[0].observacion']")
+                        .value("La observación del paso admite hasta 300 caracteres"));
     }
 }

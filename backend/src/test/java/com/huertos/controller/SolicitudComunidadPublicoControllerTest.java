@@ -35,7 +35,8 @@ class SolicitudComunidadPublicoControllerTest {
              "subtiposSolicitados":"SURCOS_WACHU,TERRAZAS_ANTI","cedulaSolicitante":"1710034065",
              "nombreSolicitante":"Segundo Tránsito Amaguaña","fechaNacimiento":"1990-05-14",
              "generoSolicitante":"MASCULINO","correoSolicitante":"comunidad.allpa@huertos.gob.ec",
-             "celularSolicitante":"0991234567","consentimientoDatos":true}
+             "celularSolicitante":"0991234567","aceptaTerminos":true,"consentimientoDatos":true,
+             "aceptaReglasForo":true}
             """;
 
     @Autowired
@@ -67,7 +68,11 @@ class SolicitudComunidadPublicoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.nombreComunidad").exists())
                 .andExpect(jsonPath("$.errores.fechaNacimiento").exists())
-                .andExpect(jsonPath("$.errores.consentimientoDatos").exists());
+                .andExpect(jsonPath("$.errores.aceptaTerminos").value("Debe aceptar los Términos y Condiciones"))
+                .andExpect(jsonPath("$.errores.consentimientoDatos")
+                        .value("Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP"))
+                .andExpect(jsonPath("$.errores.aceptaReglasForo")
+                        .value("Debe aceptar las Reglas de participación del Foro"));
     }
 
     @Test
@@ -76,6 +81,21 @@ class SolicitudComunidadPublicoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.consentimientoDatos").value(
                         "Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP"));
+    }
+
+    @Test
+    void rechazaTerminosEnFalseConUn400() throws Exception {
+        enviar(CUERPO_VALIDO.replace("\"aceptaTerminos\":true", "\"aceptaTerminos\":false"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.aceptaTerminos").value("Debe aceptar los Términos y Condiciones"));
+    }
+
+    @Test
+    void rechazaReglasDelForoEnFalseConUn400() throws Exception {
+        enviar(CUERPO_VALIDO.replace("\"aceptaReglasForo\":true", "\"aceptaReglasForo\":false"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.aceptaReglasForo")
+                        .value("Debe aceptar las Reglas de participación del Foro"));
     }
 
     @Test

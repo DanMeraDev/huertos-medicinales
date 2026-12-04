@@ -1,5 +1,6 @@
 package com.huertos.service.impl;
 
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
@@ -63,6 +64,29 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setRequiereCambioClave(false);
         usuarioRepository.save(usuario);
         return new CambioClaveResponse("Contraseña actualizada exitosamente", false);
+    }
+
+    @Override
+    public void registrarAceptacionLegal(String correo, AceptarTerminosLegalesRequest request) {
+        Usuario usuario = usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+        LocalDateTime ahora = LocalDateTime.now(clock);
+        boolean cambio = false;
+        if (usuario.getAceptaTerminosEn() == null) {
+            usuario.setAceptaTerminosEn(ahora);
+            cambio = true;
+        }
+        if (usuario.getConsentimientoDatosEn() == null) {
+            usuario.setConsentimientoDatosEn(ahora);
+            cambio = true;
+        }
+        if (usuario.getAceptaReglasForoEn() == null) {
+            usuario.setAceptaReglasForoEn(ahora);
+            cambio = true;
+        }
+        if (cambio) {
+            usuarioRepository.save(usuario);
+        }
     }
 
     private void validarMayoriaDeEdad(LocalDate fechaNacimiento) {

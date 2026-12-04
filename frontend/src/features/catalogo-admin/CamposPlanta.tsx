@@ -218,3 +218,49 @@ export function CampoContraindicaciones({ datos, errores, alCambiar }: CamposPla
     </div>
   )
 }
+
+
+export function CampoFuenteInformacion({
+  datos,
+  errores,
+  alCambiar,
+  sugerencias = [],
+}: CamposPlantaProps & { sugerencias?: string[] }) {
+  const idInput = useId()
+  const idAyuda = useId()
+  const idError = useId()
+  const idDatalist = useId()
+  const tieneError = Boolean(errores.fuenteInformacion)
+
+  return (
+    <div className="campo">
+      <label htmlFor={idInput} className="campo-etiqueta">
+        Fuente de información
+      </label>
+      <input
+        id={idInput}
+        className="campo-control"
+        type="text"
+        maxLength={500}
+        list={idDatalist}
+        value={datos.fuenteInformacion}
+        onChange={(evento) => alCambiar('fuenteInformacion', evento.target.value)}
+        aria-invalid={tieneError}
+        aria-describedby={tieneError ? `${idAyuda} ${idError}` : idAyuda}
+      />
+      <p id={idAyuda} className="campo-ayuda">
+        Escribe la referencia en formato APA: Autor (año). Título. Editorial.
+      </p>
+      <datalist id={idDatalist}>
+        {sugerencias.map((sugerencia) => (
+          <option key={sugerencia} value={sugerencia} />
+        ))}
+      </datalist>
+      {tieneError && (
+        <p id={idError} className="campo-error">
+          {errores.fuenteInformacion}
+        </p>
+      )}
+    </div>
+  )
+}

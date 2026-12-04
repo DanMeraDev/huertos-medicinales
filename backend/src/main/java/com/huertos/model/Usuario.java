@@ -46,5 +46,11 @@ public class Usuario {
 
     private boolean activo;
 
+    private LocalDateTime aceptaTerminosEn;
+
+    private LocalDateTime consentimientoDatosEn;
+
+    private LocalDateTime aceptaReglasForoEn;
+
     private LocalDateTime creadoEn;
 }

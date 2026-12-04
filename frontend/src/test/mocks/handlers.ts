@@ -12,6 +12,7 @@ import { plantasHandlers } from '../../features/catalogo-plantas/plantasMockHand
 import { catalogoAdminHandlers } from '../../features/catalogo-admin/catalogoAdminMockHandlers'
 import { solicitudesMockHandlers } from '../../features/solicitudes/solicitudesMockHandlers'
 import { saberesMockHandlers } from '../../features/saberes-ancestrales/saberesMockHandlers'
+import { referenciasMockHandlers } from '../../features/referencias/referenciasMockHandlers'
 import { actividadesAncestralesMockHandlers } from '../../features/actividades-ancestrales/actividadesAncestralesMockHandlers'
 import { mspRevisionMockHandlers } from '../../features/msp-revision/mspRevisionMockHandlers'
 import type { ActualizarComunidadRequest, ComunidadDetalleResponse } from '../../features/comunidades/comunidadesApi'
@@ -64,6 +65,7 @@ export const handlers = [
   ...miembrosPublicoMockHandlers,
   ...talentosMockHandlers,
   ...saberesMockHandlers,
+  ...referenciasMockHandlers,
   ...actividadesAncestralesMockHandlers,
   ...mspRevisionMockHandlers,
   ...solicitudesMockHandlers,
