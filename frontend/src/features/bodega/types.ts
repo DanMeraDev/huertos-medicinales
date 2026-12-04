@@ -82,3 +82,7 @@ export interface IngresoHerramientaResponse {
   herramienta: HerramientaResponse
   nueva: boolean
 }
+
+export interface ReducirCantidadHerramientaRequest {
+  cantidadReducir: number
+}

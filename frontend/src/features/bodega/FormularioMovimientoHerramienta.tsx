@@ -7,14 +7,18 @@ import { Modal } from '../../components/Modal'
 import { Notificacion } from '../../components/Notificacion'
 import { Selector, type OpcionSelector } from '../../components/Selector'
 import { BuscadorNombreBodega } from './BuscadorNombreBodega'
-import { buscarCoincidenciasHerramienta, registrarIngresoHerramienta } from './bodegaApi'
+import {
+  buscarCoincidenciasHerramienta,
+  reducirCantidadHerramienta,
+  registrarIngresoHerramienta,
+} from './bodegaApi'
 import { normalizarTexto } from './normalizarTexto'
 import { raizNombre } from './raizNombre'
 import type { CategoriaHerramienta, HerramientaResponse, IngresoHerramientaResponse } from './types'
 import './FormularioMovimientoHerramienta.css'
 
 export interface FormularioMovimientoHerramientaProps {
-  modo: 'INGRESO'
+  modo: 'INGRESO' | 'REDUCCION'
 }
 
 type ModoMovimiento = FormularioMovimientoHerramientaProps['modo']
@@ -24,8 +28,14 @@ const OPCIONES_CATEGORIA: OpcionSelector[] = [
   { valor: 'IMPLEMENTO', etiqueta: 'Implemento' },
 ]
 
-const ETIQUETA_CANTIDAD: Record<ModoMovimiento, string> = { INGRESO: 'Cantidad de ingreso' }
-const TEXTO_BOTON: Record<ModoMovimiento, string> = { INGRESO: 'Registrar ingreso' }
+const ETIQUETA_CANTIDAD: Record<ModoMovimiento, string> = {
+  INGRESO: 'Cantidad de ingreso',
+  REDUCCION: 'Cantidad a reducir',
+}
+const TEXTO_BOTON: Record<ModoMovimiento, string> = {
+  INGRESO: 'Registrar ingreso',
+  REDUCCION: 'Reducir cantidad',
+}
 
 interface BusquedaRealizada {
   categoria: CategoriaHerramienta
@@ -57,15 +67,27 @@ export function FormularioMovimientoHerramienta({ modo }: FormularioMovimientoHe
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [parecida, setParecida] = useState<HerramientaResponse | null>(null)
+  const [confirmandoReduccion, setConfirmandoReduccion] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
+  const esReduccion = modo === 'REDUCCION'
   const coincidencias =
     busqueda && busqueda.categoria === categoria && busqueda.texto === nombre ? busqueda.resultado : []
   const existente = elegida ?? coincidencias.find((opcion) => mismoNombre(opcion.nombre, nombre)) ?? null
   const hayNombre = nombre.trim() !== ''
-  const cantidadActual = existente?.cantidad ?? 0
+  const camposHabilitados = esReduccion ? Boolean(elegida) : hayNombre
+  const cantidadActual = (esReduccion ? elegida : existente)?.cantidad ?? 0
   const ingreso = Number(cantidadIngreso)
   const ingresoValido = cantidadIngreso !== '' && Number.isInteger(ingreso) && ingreso > 0
+  const sinStockParaReducir = esReduccion && Boolean(elegida) && cantidadActual === 0
+  const cantidadHabilitada = camposHabilitados && !sinStockParaReducir
+  const vistaPrevia = esReduccion
+    ? elegida && ingresoValido && ingreso <= cantidadActual
+      ? cantidadActual - ingreso
+      : null
+    : hayNombre && ingresoValido
+      ? cantidadActual + ingreso
+      : null
 
   function mostrarError(error: unknown) {
     if (error instanceof ApiError && error.errores) {
@@ -152,12 +174,64 @@ export function FormularioMovimientoHerramienta({ modo }: FormularioMovimientoHe
 
   function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (esReduccion) {
+      const erroresReduccion: Record<string, string> = {}
+      if (!categoria) erroresReduccion.categoria = 'La categoría es obligatoria'
+      if (!elegida) erroresReduccion.nombre = 'Elige una herramienta o implemento de la lista'
+      if (elegida && cantidadActual > 0) {
+        if (cantidadIngreso === '') {
+          erroresReduccion.cantidadReducir = 'La cantidad a reducir es obligatoria'
+        } else if (!Number.isInteger(ingreso) || ingreso < 1) {
+          erroresReduccion.cantidadReducir = 'La cantidad a reducir debe ser al menos 1'
+        }
+      }
+      if (Object.keys(erroresReduccion).length > 0 || sinStockParaReducir) {
+        setErrores(erroresReduccion)
+        return
+      }
+      setErrores({})
+      setAviso(null)
+      setConfirmandoReduccion(true)
+      return
+    }
     void conEnvio(async () => {
       const similar = await buscarParecida()
       if (similar) {
         setParecida(similar)
       } else {
         await registrar()
+      }
+    })
+  }
+
+  async function actualizarCantidadReal(herramienta: HerramientaResponse) {
+    try {
+      const lista = await buscarCoincidenciasHerramienta(herramienta.categoria, herramienta.nombre)
+      const actualizada = lista.find((item) => item.id === herramienta.id)
+      if (actualizada) {
+        setElegida(actualizada)
+      }
+    } catch {
+      return
+    }
+  }
+
+  function confirmarReduccion() {
+    if (!elegida) return
+    const herramienta = elegida
+    setConfirmandoReduccion(false)
+    void conEnvio(async () => {
+      try {
+        const respuesta = await reducirCantidadHerramienta(herramienta.id, { cantidadReducir: ingreso })
+        setAviso({ tipo: 'exito', mensaje: `Cantidad reducida: ${respuesta.nombre}, ${respuesta.cantidad} en bodega` })
+        limpiarFormulario()
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 400 && !error.errores) {
+          setErrores({ cantidadReducir: error.message })
+          await actualizarCantidadReal(herramienta)
+          return
+        }
+        throw error
       }
     })
   }
@@ -208,40 +282,62 @@ export function FormularioMovimientoHerramienta({ modo }: FormularioMovimientoHe
         <div className="formulario-herramienta-actual">
           <CampoTexto
             etiqueta="Cantidad actual"
-            valor={hayNombre ? String(cantidadActual) : ''}
+            valor={camposHabilitados ? String(cantidadActual) : ''}
             alCambiar={() => undefined}
             readOnly
-            disabled={!hayNombre}
+            disabled={!camposHabilitados}
           />
-          {hayNombre && !existente && <span className="formulario-herramienta-nueva">Nueva herramienta</span>}
+          {!esReduccion && hayNombre && !existente && (
+            <span className="formulario-herramienta-nueva">Nueva herramienta</span>
+          )}
         </div>
 
         <CampoTexto
           etiqueta={ETIQUETA_CANTIDAD[modo]}
           type="number"
           min="1"
-          max="9999"
+          max={esReduccion ? String(cantidadActual) : '9999'}
           step="1"
           inputMode="numeric"
           valor={cantidadIngreso}
           alCambiar={(valor) => {
             setCantidadIngreso(valor)
-            setErrores((previos) => ({ ...previos, cantidadIngreso: '' }))
+            setErrores((previos) => ({ ...previos, cantidadIngreso: '', cantidadReducir: '' }))
           }}
-          disabled={!hayNombre}
-          error={errores.cantidadIngreso}
+          disabled={!cantidadHabilitada}
+          error={
+            sinStockParaReducir
+              ? 'No hay unidades en bodega para reducir'
+              : (errores.cantidadReducir ?? errores.cantidadIngreso)
+          }
         />
       </div>
 
-      {hayNombre && ingresoValido && (
-        <p className="formulario-herramienta-total">{`Quedarán ${cantidadActual + ingreso} en bodega`}</p>
+      {vistaPrevia !== null && (
+        <p className="formulario-herramienta-total">{`Quedarán ${vistaPrevia} en bodega`}</p>
       )}
 
       <div className="formulario-herramienta-acciones">
-        <Boton type="submit" disabled={enviando}>
+        <Boton type="submit" disabled={enviando || sinStockParaReducir}>
           {TEXTO_BOTON[modo]}
         </Boton>
       </div>
+
+      {confirmandoReduccion && elegida && (
+        <Modal
+          abierto
+          titulo={`¿Reducir ${ingreso} de ${elegida.nombre}? Quedarán ${cantidadActual - ingreso} en bodega.`}
+          textoCancelar="Cancelar"
+          alCancelar={() => setConfirmandoReduccion(false)}
+          acciones={
+            <Boton onClick={confirmarReduccion} disabled={enviando}>
+              Confirmar
+            </Boton>
+          }
+        >
+          <p>Esta acción actualizará el inventario disponible en bodega.</p>
+        </Modal>
+      )}
 
       {parecida && (
         <Modal
