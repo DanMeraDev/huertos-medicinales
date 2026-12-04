@@ -35,7 +35,8 @@ class SolicitudComunidadPublicoControllerTest {
              "subtiposSolicitados":"SURCOS_WACHU,TERRAZAS_ANTI","cedulaSolicitante":"1710034065",
              "nombreSolicitante":"Segundo Tránsito Amaguaña","fechaNacimiento":"1990-05-14",
              "generoSolicitante":"MASCULINO","correoSolicitante":"comunidad.allpa@huertos.gob.ec",
-             "celularSolicitante":"0991234567","consentimientoDatos":true}
+             "celularSolicitante":"0991234567","aceptaTerminos":true,"consentimientoDatos":true,
+             "aceptaReglasForo":true}
             """;
 
     @Autowired

@@ -40,7 +40,7 @@ class AuthControllerTest {
     void iniciaSesionSinTokenPrevioYDevuelve200() throws Exception {
         when(authService.iniciarSesion(new LoginRequest("rosa@correo.com", "Password123!")))
                 .thenReturn(new LoginResponse("token-jwt", "Bearer", 1L, "rosa@correo.com", "Rosa Quishpe",
-                        Rol.RESPONSABLE_COMUNIDAD, false));
+                        Rol.RESPONSABLE_COMUNIDAD, false, false));
 
         mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"rosa@correo.com\",\"password\":\"Password123!\"}"))

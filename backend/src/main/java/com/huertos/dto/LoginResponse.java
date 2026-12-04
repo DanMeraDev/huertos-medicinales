@@ -9,5 +9,6 @@ public record LoginResponse(
         String correo,
         String nombreCompleto,
         Rol rol,
-        boolean requiereCambioClave) {
+        boolean requiereCambioClave,
+        boolean requiereAceptacionLegal) {
 }

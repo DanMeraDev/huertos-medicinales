@@ -49,7 +49,7 @@ public class AuthServiceImpl implements AuthService {
             throw new CuentaInactivaException(
                     "Esta cuenta se encuentra inactiva. Comuníquese con la administración del sistema");
         }
-        return usuarioMapper.toLoginResponse(usuario, jwtService.generarToken(usuario));
+        return usuarioMapper.toLoginResponse(usuario, jwtService.generarToken(usuario), false);
     }
 
     private void validarQueNoEsteBloqueado(String correo) {

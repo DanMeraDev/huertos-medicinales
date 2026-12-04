@@ -294,6 +294,6 @@ class SolicitudComunidadServiceImplTest {
                 "Calle de las Rosas y Pasaje Los Pinos, lote 14", new BigDecimal("-0.0987123"),
                 new BigDecimal("-78.4321456"), 2650, DisenoPrincipal.EN_TIERRA, "SURCOS_WACHU,TERRAZAS_ANTI",
                 CEDULA, "Segundo Tránsito Amaguaña", fechaNacimiento, Genero.MASCULINO,
-                "comunidad.allpa@huertos.gob.ec", "0991234567", true);
+                "comunidad.allpa@huertos.gob.ec", "0991234567", true, true, true);
     }
 }

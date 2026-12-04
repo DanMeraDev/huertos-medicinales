@@ -1,5 +1,6 @@
 package com.huertos.service.impl;
 
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
@@ -63,6 +64,11 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setRequiereCambioClave(false);
         usuarioRepository.save(usuario);
         return new CambioClaveResponse("Contraseña actualizada exitosamente", false);
+    }
+
+    @Override
+    public void registrarAceptacionLegal(String correo, AceptarTerminosLegalesRequest request) {
+        throw new UnsupportedOperationException();
     }
 
     private void validarMayoriaDeEdad(LocalDate fechaNacimiento) {
