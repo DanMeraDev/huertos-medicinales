@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.exception.ConflictoException;
+import com.huertos.exception.ReglaNegocioException;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.service.BodegaService;
 import java.util.ArrayList;
@@ -144,6 +146,39 @@ class BodegaHerramientaIntegrationTest {
             assertThat(contarRegistros()).isEqualTo(ronda);
             assertThat(cantidadGuardadaDe(nombre)).isEqualTo(INGRESOS_SIMULTANEOS - errores.size());
         }
+    }
+
+    @Test
+    void dosReduccionesSimultaneasQueSuperanElStockNoDejanCantidadNegativa() throws Exception {
+        Long id = registrar("Machete", 5).herramienta().id();
+        CountDownLatch salida = new CountDownLatch(1);
+        Callable<HerramientaResponse> reducir = () -> {
+            salida.await();
+            return bodegaService.reducirCantidadHerramienta(
+                    CORREO, id, new ReducirCantidadHerramientaRequest(3));
+        };
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+        List<Future<HerramientaResponse>> resultados = List.of(hilos.submit(reducir), hilos.submit(reducir));
+        salida.countDown();
+
+        int exitos = 0;
+        List<Throwable> errores = new ArrayList<>();
+        for (Future<HerramientaResponse> resultado : resultados) {
+            try {
+                resultado.get();
+                exitos++;
+            } catch (ExecutionException e) {
+                errores.add(e.getCause());
+            }
+        }
+        hilos.shutdown();
+
+        assertThat(exitos).isEqualTo(1);
+        assertThat(errores).hasSize(1)
+                .allSatisfy(error -> assertThat(error)
+                        .isInstanceOf(ReglaNegocioException.class)
+                        .hasMessage("Solo hay 2 en bodega. No se puede reducir más de esa cantidad"));
+        assertThat(cantidadGuardada(id)).isEqualTo(2);
     }
 
     private List<Throwable> ingresarALaVez(String nombre) throws InterruptedException {

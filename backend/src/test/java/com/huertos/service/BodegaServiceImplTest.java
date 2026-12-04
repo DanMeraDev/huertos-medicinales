@@ -16,6 +16,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -571,6 +572,63 @@ class BodegaServiceImplTest {
                 "ajeno@correo.com", CategoriaHerramienta.HERRAMIENTA, "pa"))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("No existe una comunidad asociada al usuario");
+    }
+
+    @Test
+    void reducirCantidadHerramientaRestaYGuardaSinEliminar() {
+        BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 16);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByIdAndComunidadId(7L, 1L)).thenReturn(Optional.of(pala));
+        mapearHerramientas();
+
+        HerramientaResponse resultado = bodegaService.reducirCantidadHerramienta(
+                CORREO_RESPONSABLE, 7L, new ReducirCantidadHerramientaRequest(3));
+
+        assertThat(pala.getCantidad()).isEqualTo(13);
+        assertThat(resultado.cantidad()).isEqualTo(13);
+        verify(bodegaHerramientaRepository).flush();
+        verify(bodegaHerramientaRepository, never()).delete(any());
+        verify(bodegaHerramientaRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void reducirCantidadHerramientaDejaEnCeroSinEliminar() {
+        BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 5);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByIdAndComunidadId(7L, 1L)).thenReturn(Optional.of(pala));
+        mapearHerramientas();
+
+        HerramientaResponse resultado = bodegaService.reducirCantidadHerramienta(
+                CORREO_RESPONSABLE, 7L, new ReducirCantidadHerramientaRequest(5));
+
+        assertThat(pala.getCantidad()).isZero();
+        assertThat(resultado.cantidad()).isZero();
+        verify(bodegaHerramientaRepository).flush();
+        verify(bodegaHerramientaRepository, never()).delete(any());
+    }
+
+    @Test
+    void reducirCantidadHerramientaLanzaExcepcionCuandoSuperaCantidadActual() {
+        BodegaHerramienta pala = herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 16);
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByIdAndComunidadId(7L, 1L)).thenReturn(Optional.of(pala));
+
+        assertThatThrownBy(() -> bodegaService.reducirCantidadHerramienta(
+                CORREO_RESPONSABLE, 7L, new ReducirCantidadHerramientaRequest(20)))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessage("Solo hay 16 en bodega. No se puede reducir más de esa cantidad");
+        assertThat(pala.getCantidad()).isEqualTo(16);
+    }
+
+    @Test
+    void reducirCantidadHerramientaLanzaExcepcionCuandoNoExisteOEsDeOtraComunidad() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaHerramientaRepository.findByIdAndComunidadId(99L, 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bodegaService.reducirCantidadHerramienta(
+                CORREO_RESPONSABLE, 99L, new ReducirCantidadHerramientaRequest(1)))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("La herramienta o implemento no existe en la bodega de tu comunidad");
     }
 
     @Test
