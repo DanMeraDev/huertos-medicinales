@@ -23,6 +23,7 @@ const SOLICITUD_SIN_CAMBIOS = {
   contraindicaciones: 'No usar en embarazo',
   categorias: ['DIURETICA', 'SEDANTE'],
   fotografiaUrl: 'plantas/hierba-editable.jpg',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
 }
 
 function simularPantalla(esEscritorio: boolean) {

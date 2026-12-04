@@ -24,6 +24,7 @@ export interface SaberAncestralResumenResponse {
   categoria: CategoriaSaber
   faseLunarIdeal: FaseLunar
   nombreInsigniaOficial: string
+  fuenteInformacion?: string | null
 }
 
 export interface SaberAncestralDetalleResponse {
@@ -39,6 +40,7 @@ export interface SaberAncestralDetalleResponse {
   ingredientesHerramientas: string | null
   puntosBaseComunidad: number
   nombreInsigniaOficial: string
+  fuenteInformacion?: string | null
 }
 
 export const obtenerRutaSaberes = () =>
