@@ -298,6 +298,6 @@ public class BodegaServiceImpl implements BodegaService {
     @Override
     @Transactional(readOnly = true)
     public List<AbonoResponse> listarAbonosPorComunidad(Long comunidadId) {
-        return List.of();
+        return bodegaMapper.toAbonoResponseList(bodegaAbonoRepository.findByComunidadIdOrderByNombreAsc(comunidadId));
     }
 }
