@@ -1,12 +1,16 @@
 import { apiGet, apiPost, type PaginaResponse } from '../../api/client'
 import type {
+  AbonoResponse,
   BajaMaterialResponse,
+  CategoriaAbono,
   CategoriaHerramienta,
   HerramientaResponse,
+  IngresoAbonoResponse,
   IngresoHerramientaResponse,
   MaterialVegetalResponse,
   PlantaResumen,
   RegistrarBajaMaterialRequest,
+  RegistrarIngresoAbonoRequest,
   RegistrarIngresoHerramientaRequest,
   RegistrarMaterialVegetalRequest,
 } from './types'
@@ -48,4 +52,19 @@ export function registrarIngresoHerramienta(
   data: RegistrarIngresoHerramientaRequest,
 ): Promise<IngresoHerramientaResponse> {
   return apiPost<IngresoHerramientaResponse>('/bodega/herramientas/ingresos', data)
+}
+
+export function buscarCoincidenciasAbono(
+  categoria: CategoriaAbono,
+  texto: string,
+): Promise<AbonoResponse[]> {
+  return apiGet<AbonoResponse[]>(
+    `/bodega/abonos/coincidencias?categoria=${categoria}&texto=${encodeURIComponent(texto)}`,
+  )
+}
+
+export function registrarIngresoAbono(
+  data: RegistrarIngresoAbonoRequest,
+): Promise<IngresoAbonoResponse> {
+  return apiPost<IngresoAbonoResponse>('/bodega/abonos/ingresos', data)
 }

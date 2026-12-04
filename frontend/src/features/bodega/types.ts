@@ -82,3 +82,30 @@ export interface IngresoHerramientaResponse {
   herramienta: HerramientaResponse
   nueva: boolean
 }
+
+export type CategoriaAbono = 'ABONO_ORGANICO' | 'COMPOST'
+export type UnidadAbono = 'KILOGRAMOS' | 'LITROS'
+
+export interface AbonoResponse {
+  id: number
+  comunidadId: number
+  categoria: CategoriaAbono
+  nombre: string
+  unidad: UnidadAbono
+  descripcion: string | null
+  cantidad: number
+  actualizadoEn: string
+}
+
+export interface RegistrarIngresoAbonoRequest {
+  categoria: CategoriaAbono | null
+  nombre: string
+  unidad: UnidadAbono
+  descripcion: string
+  cantidadIngreso: number | null
+}
+
+export interface IngresoAbonoResponse {
+  abono: AbonoResponse
+  nueva: boolean
+}
