@@ -34,4 +34,6 @@ public interface BodegaMapper {
     AbonoResponse toAbonoResponse(BodegaAbono abono);
 
     List<HerramientaResponse> toHerramientaResponseList(List<BodegaHerramienta> herramientas);
+
+    List<AbonoResponse> toAbonoResponseList(List<BodegaAbono> abonos);
 }

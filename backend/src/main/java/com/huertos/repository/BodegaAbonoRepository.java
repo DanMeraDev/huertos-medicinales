@@ -19,4 +19,6 @@ public interface BodegaAbonoRepository extends JpaRepository<BodegaAbono, Long> 
 
     List<BodegaAbono> findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
             Long comunidadId, CategoriaAbono categoria, String texto);
+
+    List<BodegaAbono> findByComunidadIdOrderByNombreAsc(Long comunidadId);
 }

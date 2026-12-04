@@ -86,6 +86,66 @@ export const mockAbonos: AbonoResponse[] = [
   },
 ]
 
+export const DESCRIPCION_LARGA_ABONO =
+  'Compost maduro de residuos de cocina y hojas secas, tamizado y listo para mezclar con la tierra de las camas de siembra'
+
+export const mockInventarioAbonos: AbonoResponse[] = [
+  {
+    id: 11,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Biol de alfalfa',
+    unidad: 'LITROS',
+    descripcion: 'Abono foliar líquido',
+    cantidad: 20,
+    actualizadoEn: '2026-12-02T08:15:00',
+  },
+  {
+    id: 12,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Bokashi',
+    unidad: 'KILOGRAMOS',
+    descripcion: 'Abono fermentado de uso general',
+    cantidad: 0,
+    actualizadoEn: '2026-11-28T16:45:00',
+  },
+  {
+    id: 13,
+    comunidadId: 1,
+    categoria: 'COMPOST',
+    nombre: 'Compost de cocina',
+    unidad: 'KILOGRAMOS',
+    descripcion: DESCRIPCION_LARGA_ABONO,
+    cantidad: 12.75,
+    actualizadoEn: '2026-12-01T09:30:00',
+  },
+  {
+    id: 14,
+    comunidadId: 1,
+    categoria: 'COMPOST',
+    nombre: 'Compost húmedo',
+    unidad: 'KILOGRAMOS',
+    descripcion: null,
+    cantidad: 8,
+    actualizadoEn: '2026-12-01T09:30:00',
+  },
+  {
+    id: 15,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Humus de lombriz',
+    unidad: 'KILOGRAMOS',
+    descripcion: 'Humus sólido tamizado',
+    cantidad: 35.5,
+    actualizadoEn: '2026-12-03T19:00:00',
+  },
+]
+
+export const abonosConErrorHandler = http.get('*/api/bodega/comunidades/:comunidadId/abonos', () =>
+  HttpResponse.json({ detail: 'Error interno del servidor' }, { status: 500 }),
+)
+
 function validarIngresoAbono(cuerpo: RegistrarIngresoAbonoRequest): Record<string, string> {
   const errores: Record<string, string> = {}
   if (!cuerpo.categoria) {
@@ -245,6 +305,14 @@ export const bodegaMockHandlers = [
       return HttpResponse.json([])
     }
     return HttpResponse.json(mockInventarioHerramientas.map((herramienta) => ({ ...herramienta, comunidadId })))
+  }),
+
+  http.get('*/api/bodega/comunidades/:comunidadId/abonos', ({ params }) => {
+    const comunidadId = Number(params.comunidadId)
+    if (comunidadId === 2) {
+      return HttpResponse.json([])
+    }
+    return HttpResponse.json(mockInventarioAbonos.map((abono) => ({ ...abono, comunidadId })))
   }),
 
   http.get('*/api/bodega/herramientas/coincidencias', ({ request }) => {

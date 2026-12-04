@@ -294,4 +294,10 @@ public class BodegaServiceImpl implements BodegaService {
         bodegaAbonoRepository.flush();
         return bodegaMapper.toAbonoResponse(abono);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AbonoResponse> listarAbonosPorComunidad(Long comunidadId) {
+        return bodegaMapper.toAbonoResponseList(bodegaAbonoRepository.findByComunidadIdOrderByNombreAsc(comunidadId));
+    }
 }

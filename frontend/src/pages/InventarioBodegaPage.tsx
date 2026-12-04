@@ -5,6 +5,7 @@ import { Selector } from '../components/Selector'
 import { ApiError } from '../api/client'
 import { TablaInventarioBodega } from '../features/bodega/TablaInventarioBodega'
 import { ModalBajaMaterial } from '../features/bodega/ModalBajaMaterial'
+import { InventarioAbonos } from '../features/bodega/InventarioAbonos'
 import { InventarioHerramientas } from '../features/bodega/InventarioHerramientas'
 import { PestanasBodega, type IdPestana } from '../features/bodega/PestanasBodega'
 import type { MaterialVegetalResponse } from '../features/bodega/types'
@@ -239,7 +240,14 @@ export function InventarioBodegaPage({
           {
             id: 'abonos',
             etiqueta: 'Abonos y compost',
-            contenido: <p className="inventario-sin-seleccion">Próximamente.</p>,
+            contenido: comunidadSeleccionadaId ? (
+              <InventarioAbonos
+                comunidadId={comunidadSeleccionadaId}
+                esResponsable={rolDetectado === 'RESPONSABLE_COMUNIDAD'}
+              />
+            ) : (
+              sinComunidadSeleccionada
+            ),
           },
         ]}
       />

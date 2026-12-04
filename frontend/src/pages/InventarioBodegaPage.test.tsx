@@ -84,7 +84,20 @@ describe('InventarioBodegaPage', () => {
 
     await userEvent.click(pestana('Abonos y compost'))
     expect(screen.getByRole('status', { name: 'Ubicación actual' })).toHaveTextContent('?pestana=abonos')
-    expect(screen.getByRole('tabpanel', { name: 'Abonos y compost' })).toHaveTextContent('Próximamente.')
+    const panelAbonos = screen.getByRole('tabpanel', { name: 'Abonos y compost' })
+    expect(await within(panelAbonos).findByText('Humus de lombriz')).toBeInTheDocument()
+    expect(panelAbonos).not.toHaveTextContent('Próximamente.')
+  })
+
+  it('abre directo la pestaña de abonos con ?pestana=abonos y muestra su inventario', async () => {
+    renderizar('/bodega/inventario?pestana=abonos')
+
+    expect(pestana('Abonos y compost')).toHaveAttribute('aria-selected', 'true')
+    const panel = screen.getByRole('tabpanel', { name: 'Abonos y compost' })
+    expect(await within(panel).findByText('Humus de lombriz')).toBeInTheDocument()
+    expect(within(panel).getByText('35.5 kg')).toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: 'Registrar ingreso' })).toBeInTheDocument()
+    expect(panel).not.toHaveTextContent('Próximamente.')
   })
 
   it('muestra al Técnico MSP las herramientas sin botones con el selector fuera de las pestañas', async () => {

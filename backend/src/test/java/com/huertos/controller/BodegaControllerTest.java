@@ -845,6 +845,55 @@ class BodegaControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void listarAbonosPorComunidadConRolResponsableDeSuComunidadDevuelve200() throws Exception {
+        doNothing().when(bodegaService).validarAccesoComunidad(eq(10L), anyString(), eq(false));
+        when(bodegaService.listarAbonosPorComunidad(10L))
+                .thenReturn(List.of(abonoResponse("Bokashi", new BigDecimal("35.50"))));
+
+        mockMvc.perform(get("/api/bodega/comunidades/10/abonos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(9L))
+                .andExpect(jsonPath("$[0].comunidadId").value(10L))
+                .andExpect(jsonPath("$[0].categoria").value("ABONO_ORGANICO"))
+                .andExpect(jsonPath("$[0].nombre").value("Bokashi"))
+                .andExpect(jsonPath("$[0].unidad").value("KILOGRAMOS"))
+                .andExpect(jsonPath("$[0].descripcion").value("Fermentado"))
+                .andExpect(jsonPath("$[0].cantidad").value(35.50))
+                .andExpect(jsonPath("$[0].actualizadoEn").value("2026-12-03T19:00:00"));
+    }
+
+    @Test
+    void listarAbonosPorComunidadConRolTecnicoMspDevuelve200() throws Exception {
+        doNothing().when(bodegaService).validarAccesoComunidad(eq(10L), anyString(), eq(true));
+        when(bodegaService.listarAbonosPorComunidad(10L))
+                .thenReturn(List.of(abonoResponse("Bokashi", BigDecimal.ZERO)));
+
+        mockMvc.perform(get("/api/bodega/comunidades/10/abonos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nombre").value("Bokashi"))
+                .andExpect(jsonPath("$[0].cantidad").value(0));
+    }
+
+    @Test
+    void listarAbonosPorComunidadDeOtraComunidadDevuelve403() throws Exception {
+        doThrow(new AccessDeniedException("No tiene permisos para consultar el inventario de otra comunidad"))
+                .when(bodegaService).validarAccesoComunidad(eq(99L), anyString(), eq(false));
+
+        mockMvc.perform(get("/api/bodega/comunidades/99/abonos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("No tiene permisos para consultar el inventario de otra comunidad"));
+    }
+
+    @Test
+    void listarAbonosPorComunidadSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(get("/api/bodega/comunidades/10/abonos"))
+                .andExpect(status().isForbidden());
+    }
+
     private HerramientaResponse herramientaResponse(String nombre, int cantidad) {
         return new HerramientaResponse(7L, 10L, CategoriaHerramienta.HERRAMIENTA, nombre, cantidad,
                 LocalDateTime.of(2026, 12, 1, 9, 30));
