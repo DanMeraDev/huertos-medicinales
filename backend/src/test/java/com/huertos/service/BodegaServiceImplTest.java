@@ -10,11 +10,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.huertos.dto.AbonoResponse;
 import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
 import com.huertos.exception.ConflictoException;
@@ -22,15 +25,19 @@ import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.BodegaMapper;
 import com.huertos.model.BajaMaterialVegetal;
+import com.huertos.model.BodegaAbono;
 import com.huertos.model.BodegaHerramienta;
 import com.huertos.model.BodegaMaterialVegetal;
+import com.huertos.model.CategoriaAbono;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.CausaFracaso;
 import com.huertos.model.Comunidad;
 import com.huertos.model.Planta;
 import com.huertos.model.TipoMaterialVegetal;
+import com.huertos.model.UnidadAbono;
 import com.huertos.model.UnidadMedida;
 import com.huertos.repository.BajaMaterialVegetalRepository;
+import com.huertos.repository.BodegaAbonoRepository;
 import com.huertos.repository.BodegaHerramientaRepository;
 import com.huertos.repository.BodegaMaterialVegetalRepository;
 import com.huertos.repository.ComunidadRepository;
@@ -69,6 +76,9 @@ class BodegaServiceImplTest {
 
     @Mock
     private BodegaHerramientaRepository bodegaHerramientaRepository;
+
+    @Mock
+    private BodegaAbonoRepository bodegaAbonoRepository;
 
     @Mock
     private BodegaMapper bodegaMapper;
@@ -561,6 +571,133 @@ class BodegaServiceImplTest {
                 "ajeno@correo.com", CategoriaHerramienta.HERRAMIENTA, "pa"))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessage("No existe una comunidad asociada al usuario");
+    }
+
+    @Test
+    void registrarIngresoAbonoSumaEnLaUnidadDelRegistroEIgnoraUnidadYDescripcionEnviadas() {
+        BodegaAbono existente = abono(5L, CategoriaAbono.ABONO_ORGANICO, "Bokashi",
+                UnidadAbono.KILOGRAMOS, "Fermentado", new BigDecimal("25.00"));
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaAbono.ABONO_ORGANICO, "Bokashi")).thenReturn(Optional.of(existente));
+        mapearAbonos();
+
+        IngresoAbonoResponse resultado = bodegaService.registrarIngresoAbono(CORREO_RESPONSABLE,
+                new RegistrarIngresoAbonoRequest(CategoriaAbono.ABONO_ORGANICO, "  Bokashi ",
+                        UnidadAbono.LITROS, "Otra descripción", new BigDecimal("10.50")));
+
+        assertThat(resultado.nueva()).isFalse();
+        assertThat(resultado.abono().cantidad()).isEqualByComparingTo("35.50");
+        assertThat(resultado.abono().unidad()).isEqualTo(UnidadAbono.KILOGRAMOS);
+        assertThat(resultado.abono().descripcion()).isEqualTo("Fermentado");
+        verify(bodegaAbonoRepository).flush();
+    }
+
+    @Test
+    void registrarIngresoAbonoCreaNuevoConUnidadYDescripcionYNormalizaNombre() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaAbono.ABONO_ORGANICO, "Biol de alfalfa")).thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaAbonoRepository.saveAndFlush(any(BodegaAbono.class))).thenAnswer(inv -> {
+            BodegaAbono guardado = inv.getArgument(0);
+            guardado.setId(8L);
+            return guardado;
+        });
+        mapearAbonos();
+
+        IngresoAbonoResponse resultado = bodegaService.registrarIngresoAbono(CORREO_RESPONSABLE,
+                new RegistrarIngresoAbonoRequest(CategoriaAbono.ABONO_ORGANICO, " Biol   de  alfalfa ",
+                        UnidadAbono.LITROS, "  Abono foliar  ", new BigDecimal("20.00")));
+
+        assertThat(resultado.nueva()).isTrue();
+        assertThat(resultado.abono().id()).isEqualTo(8L);
+        assertThat(resultado.abono().nombre()).isEqualTo("Biol de alfalfa");
+        assertThat(resultado.abono().unidad()).isEqualTo(UnidadAbono.LITROS);
+        assertThat(resultado.abono().descripcion()).isEqualTo("Abono foliar");
+        assertThat(resultado.abono().cantidad()).isEqualByComparingTo("20.00");
+    }
+
+    @Test
+    void registrarIngresoAbonoConDescripcionVaciaLaGuardaComoNull() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaAbono.COMPOST, "Compost casero")).thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaAbonoRepository.saveAndFlush(any(BodegaAbono.class))).thenAnswer(inv -> inv.getArgument(0));
+        mapearAbonos();
+
+        IngresoAbonoResponse resultado = bodegaService.registrarIngresoAbono(CORREO_RESPONSABLE,
+                new RegistrarIngresoAbonoRequest(CategoriaAbono.COMPOST, "Compost casero",
+                        UnidadAbono.KILOGRAMOS, "   ", new BigDecimal("5.25")));
+
+        assertThat(resultado.nueva()).isTrue();
+        assertThat(resultado.abono().descripcion()).isNull();
+    }
+
+    @Test
+    void registrarIngresoAbonoConvierteChoqueConRestriccionUnicaEnConflicto() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByComunidadIdAndCategoriaAndNombre(
+                1L, CategoriaAbono.ABONO_ORGANICO, "Bokashi")).thenReturn(Optional.empty());
+        when(comunidadRepository.getReferenceById(1L)).thenReturn(comunidad);
+        when(bodegaAbonoRepository.saveAndFlush(any(BodegaAbono.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_bodega_abonos_comunidad_categoria_nombre"));
+
+        RegistrarIngresoAbonoRequest ingreso = new RegistrarIngresoAbonoRequest(
+                CategoriaAbono.ABONO_ORGANICO, "Bokashi", UnidadAbono.KILOGRAMOS, null, new BigDecimal("3.00"));
+
+        assertThatThrownBy(() -> bodegaService.registrarIngresoAbono(CORREO_RESPONSABLE, ingreso))
+                .isInstanceOf(ConflictoException.class)
+                .hasMessage("Este abono se acaba de registrar. Vuelve a buscarlo para sumar el ingreso");
+    }
+
+    @Test
+    void buscarCoincidenciasAbonoDevuelveListaVaciaConMenosDeDosCaracteres() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+
+        List<AbonoResponse> resultado = bodegaService.buscarCoincidenciasAbono(
+                CORREO_RESPONSABLE, CategoriaAbono.ABONO_ORGANICO, " b ");
+
+        assertThat(resultado).isEmpty();
+        verifyNoInteractions(bodegaAbonoRepository);
+    }
+
+    @Test
+    void buscarCoincidenciasAbonoFiltraPorComunidadYCategoria() {
+        BodegaAbono humus = abono(11L, CategoriaAbono.ABONO_ORGANICO, "Humus de lombriz",
+                UnidadAbono.KILOGRAMOS, null, new BigDecimal("12.00"));
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findTop10ByComunidadIdAndCategoriaAndNombreContainingOrderByNombreAsc(
+                1L, CategoriaAbono.ABONO_ORGANICO, "mus")).thenReturn(List.of(humus));
+        mapearAbonos();
+
+        List<AbonoResponse> resultado = bodegaService.buscarCoincidenciasAbono(
+                CORREO_RESPONSABLE, CategoriaAbono.ABONO_ORGANICO, " mus ");
+
+        assertThat(resultado).extracting(AbonoResponse::nombre).containsExactly("Humus de lombriz");
+    }
+
+    private BodegaAbono abono(Long id, CategoriaAbono categoria, String nombre,
+            UnidadAbono unidad, String descripcion, BigDecimal cantidad) {
+        BodegaAbono abono = new BodegaAbono();
+        abono.setId(id);
+        abono.setComunidad(comunidad);
+        abono.setCategoria(categoria);
+        abono.setNombre(nombre);
+        abono.setUnidad(unidad);
+        abono.setDescripcion(descripcion);
+        abono.setCantidad(cantidad);
+        return abono;
+    }
+
+    private void mapearAbonos() {
+        when(bodegaMapper.toAbonoResponse(any(BodegaAbono.class))).thenAnswer(invocacion -> {
+            BodegaAbono abono = invocacion.getArgument(0);
+            return new AbonoResponse(abono.getId(), abono.getComunidad().getId(), abono.getCategoria(),
+                    abono.getNombre(), abono.getUnidad(), abono.getDescripcion(), abono.getCantidad(),
+                    abono.getActualizadoEn());
+        });
     }
 
     private BodegaHerramienta herramienta(Long id, CategoriaHerramienta categoria, String nombre, int cantidad) {

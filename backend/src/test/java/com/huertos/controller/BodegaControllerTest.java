@@ -17,16 +17,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.huertos.config.JwtService;
 import com.huertos.config.SecurityConfig;
+import com.huertos.dto.AbonoResponse;
 import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.model.CategoriaAbono;
 import com.huertos.model.CategoriaHerramienta;
 import com.huertos.model.CausaFracaso;
 import com.huertos.model.TipoMaterialVegetal;
+import com.huertos.model.UnidadAbono;
 import com.huertos.model.UnidadMedida;
 import com.huertos.service.BodegaService;
 import java.math.BigDecimal;
@@ -54,8 +59,13 @@ class BodegaControllerTest {
 
     private static final String RUTA_INGRESOS_HERRAMIENTA = "/api/bodega/herramientas/ingresos";
     private static final String RUTA_COINCIDENCIAS_HERRAMIENTA = "/api/bodega/herramientas/coincidencias";
+    private static final String RUTA_INGRESOS_ABONO = "/api/bodega/abonos/ingresos";
+    private static final String RUTA_COINCIDENCIAS_ABONO = "/api/bodega/abonos/coincidencias";
     private static final String INGRESO_HERRAMIENTA_VALIDO = """
             {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 1}
+            """;
+    private static final String INGRESO_ABONO_VALIDO = """
+            {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 10.5}
             """;
 
     @Autowired
@@ -474,6 +484,135 @@ class BodegaControllerTest {
                         .param("categoria", "HERRAMIENTA")
                         .param("texto", "pa"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registrarIngresoAbonoNuevoDevuelve201() throws Exception {
+        when(bodegaService.registrarIngresoAbono(
+                eq("responsable@correo.com"), any(RegistrarIngresoAbonoRequest.class)))
+                .thenReturn(new IngresoAbonoResponse(abonoResponse("Bokashi", new BigDecimal("10.50")), true));
+
+        mockMvc.perform(post(RUTA_INGRESOS_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_ABONO_VALIDO))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nueva").value(true))
+                .andExpect(jsonPath("$.abono.nombre").value("Bokashi"))
+                .andExpect(jsonPath("$.abono.cantidad").value(10.50));
+    }
+
+    @Test
+    void registrarIngresoAbonoExistenteDevuelve200() throws Exception {
+        when(bodegaService.registrarIngresoAbono(
+                eq("responsable@correo.com"), any(RegistrarIngresoAbonoRequest.class)))
+                .thenReturn(new IngresoAbonoResponse(abonoResponse("Bokashi", new BigDecimal("35.50")), false));
+
+        mockMvc.perform(post(RUTA_INGRESOS_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_ABONO_VALIDO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nueva").value(false))
+                .andExpect(jsonPath("$.abono.cantidad").value(35.50));
+    }
+
+    @ParameterizedTest
+    @MethodSource("ingresosAbonoInvalidos")
+    void registrarIngresoAbonoInvalidoDevuelve400ConElMensajeDelCampo(
+            String json, String campo, String mensaje) throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores." + campo).value(mensaje));
+    }
+
+    static Stream<Arguments> ingresosAbonoInvalidos() {
+        return Stream.of(
+                Arguments.of("""
+                        {"nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 5}
+                        """, "categoria", "La categoría es obligatoria"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "  ", "unidad": "KILOGRAMOS", "cantidadIngreso": 5}
+                        """, "nombre", "El nombre del abono o compost es obligatorio"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "%s", "unidad": "KILOGRAMOS", "cantidadIngreso": 5}
+                        """.formatted("a".repeat(101)), "nombre", "El nombre admite hasta 100 caracteres"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "cantidadIngreso": 5}
+                        """, "unidad", "La unidad es obligatoria"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "descripcion": "%s", "cantidadIngreso": 5}
+                        """.formatted("a".repeat(301)), "descripcion", "La descripción admite hasta 300 caracteres"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS"}
+                        """, "cantidadIngreso", "La cantidad de ingreso es obligatoria"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 0}
+                        """, "cantidadIngreso", "La cantidad de ingreso debe ser mayor a 0 y menor o igual a 9999.99"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 10000}
+                        """, "cantidadIngreso", "La cantidad de ingreso debe ser mayor a 0 y menor o igual a 9999.99"),
+                Arguments.of("""
+                        {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 1.234}
+                        """, "cantidadIngreso", "La cantidad admite hasta 2 decimales"));
+    }
+
+    @Test
+    void registrarIngresoAbonoConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_ABONO_VALIDO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registrarIngresoAbonoSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_INGRESOS_ABONO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INGRESO_ABONO_VALIDO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarCoincidenciasAbonoDevuelve200() throws Exception {
+        when(bodegaService.buscarCoincidenciasAbono(
+                "responsable@correo.com", CategoriaAbono.ABONO_ORGANICO, "bok"))
+                .thenReturn(List.of(abonoResponse("Bokashi", new BigDecimal("25.00"))));
+
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_ABONO)
+                        .param("categoria", "ABONO_ORGANICO")
+                        .param("texto", "bok")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(9L))
+                .andExpect(jsonPath("$[0].nombre").value("Bokashi"))
+                .andExpect(jsonPath("$[0].unidad").value("KILOGRAMOS"));
+    }
+
+    @Test
+    void buscarCoincidenciasAbonoConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_ABONO)
+                        .param("categoria", "ABONO_ORGANICO")
+                        .param("texto", "bok")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarCoincidenciasAbonoSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(get(RUTA_COINCIDENCIAS_ABONO)
+                        .param("categoria", "ABONO_ORGANICO")
+                        .param("texto", "bok"))
+                .andExpect(status().isForbidden());
+    }
+
+    private AbonoResponse abonoResponse(String nombre, BigDecimal cantidad) {
+        return new AbonoResponse(9L, 10L, CategoriaAbono.ABONO_ORGANICO, nombre, UnidadAbono.KILOGRAMOS,
+                "Fermentado", cantidad, LocalDateTime.of(2026, 12, 3, 19, 0));
     }
 
     private HerramientaResponse herramientaResponse(String nombre, int cantidad) {
