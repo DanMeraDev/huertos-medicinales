@@ -71,6 +71,10 @@ export function buscarCoincidenciasAbono(
   )
 }
 
+export function obtenerAbonosPorComunidad(comunidadId: number): Promise<AbonoResponse[]> {
+  return apiGet<AbonoResponse[]>(`/bodega/comunidades/${comunidadId}/abonos`)
+}
+
 export function registrarIngresoAbono(
   data: RegistrarIngresoAbonoRequest,
 ): Promise<IngresoAbonoResponse> {
