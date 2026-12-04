@@ -2,6 +2,7 @@ package com.huertos.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
@@ -46,6 +48,11 @@ class UsuarioControllerTest {
     private static final String CAMBIO_VALIDO = """
             {"passwordActual":"PasswordSegura2026","nuevaPassword":"NuevaClaveSegura2027",
              "confirmarPassword":"NuevaClaveSegura2027"}
+            """;
+
+    private static final String ACEPTACION_LEGAL = "/api/usuarios/aceptacion-legal";
+    private static final String ACEPTACION_VALIDA = """
+            {"aceptaTerminos":true,"consentimientoDatos":true,"aceptaReglasForo":true}
             """;
 
     @Autowired
@@ -136,6 +143,47 @@ class UsuarioControllerTest {
                         .content(CAMBIO_VALIDO.replace("NuevaClaveSegura2027", "corta")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.nuevaPassword").exists());
+    }
+
+    @Test
+    void elUsuarioAutenticadoAceptaLosDocumentosLegalesYRecibe204() throws Exception {
+        mockMvc.perform(put(ACEPTACION_LEGAL).with(user("rosa@huertos.gob.ec").roles("RESPONSABLE_COMUNIDAD"))
+                        .contentType(MediaType.APPLICATION_JSON).content(ACEPTACION_VALIDA))
+                .andExpect(status().isNoContent());
+
+        verify(usuarioService).registrarAceptacionLegal(eq("rosa@huertos.gob.ec"),
+                eq(new AceptarTerminosLegalesRequest(true, true, true)));
+    }
+
+    @Test
+    void rechazaLaAceptacionLegalConAlgunaCasillaEnFalseCon400() throws Exception {
+        mockMvc.perform(put(ACEPTACION_LEGAL).with(user("rosa@huertos.gob.ec").roles("TECNICO_MSP"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"aceptaTerminos\":false,\"consentimientoDatos\":false,\"aceptaReglasForo\":false}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.aceptaTerminos").value("Debe aceptar los Términos y Condiciones"))
+                .andExpect(jsonPath("$.errores.consentimientoDatos")
+                        .value("Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP"))
+                .andExpect(jsonPath("$.errores.aceptaReglasForo")
+                        .value("Debe aceptar las Reglas de participación del Foro"));
+    }
+
+    @Test
+    void rechazaLaAceptacionLegalConCamposAusentesCon400() throws Exception {
+        mockMvc.perform(put(ACEPTACION_LEGAL).with(user("rosa@huertos.gob.ec").roles("TECNICO_SIS"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.aceptaTerminos").value("Debe aceptar los Términos y Condiciones"))
+                .andExpect(jsonPath("$.errores.consentimientoDatos")
+                        .value("Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP"))
+                .andExpect(jsonPath("$.errores.aceptaReglasForo")
+                        .value("Debe aceptar las Reglas de participación del Foro"));
+    }
+
+    @Test
+    void rechazaLaAceptacionLegalSinSesionCon403() throws Exception {
+        mockMvc.perform(put(ACEPTACION_LEGAL).contentType(MediaType.APPLICATION_JSON).content(ACEPTACION_VALIDA))
+                .andExpect(status().isForbidden());
     }
 
     private MockHttpServletRequestBuilder crear(String rol, String cuerpo) {

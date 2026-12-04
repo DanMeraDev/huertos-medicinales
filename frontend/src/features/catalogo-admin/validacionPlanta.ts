@@ -23,6 +23,7 @@ export interface DatosPlanta {
   preparacionDosificacion: string
   contraindicaciones: string
   categorias: CategoriaUso[]
+  fuenteInformacion: string
 }
 
 export type ErroresPlanta = Partial<Record<keyof CrearPlantaRequest | 'rangoAltitud', string>>
@@ -42,6 +43,7 @@ export const DATOS_INICIALES: DatosPlanta = {
   preparacionDosificacion: '',
   contraindicaciones: '',
   categorias: [],
+  fuenteInformacion: '',
 }
 
 function validarTexto(texto: string, maximo: number, mensajeMaximo: string, mensajeObligatorio?: string) {
@@ -76,6 +78,8 @@ export function validarPlanta(datos: DatosPlanta): ErroresPlanta {
     rangoAltitud: validarRangoAltitud(datos),
     usosMedicinales: datos.usosMedicinales.trim() ? undefined : 'Los usos medicinales son obligatorios',
     categorias: datos.categorias.length > 0 ? undefined : 'Seleccione al menos una categoría de uso',
+    fuenteInformacion: validarTexto(datos.fuenteInformacion, 500,
+      'La fuente de información admite hasta 500 caracteres', 'La fuente de información es obligatoria'),
   }
   return Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje !== undefined))
 }
@@ -115,6 +119,7 @@ export function construirSolicitud(
     contraindicaciones: textoOpcional(datos.contraindicaciones),
     categorias: enOrdenDeOpciones(OPCIONES_CATEGORIA, datos.categorias),
     fotografiaUrl,
+    fuenteInformacion: datos.fuenteInformacion.trim(),
   }
 }
 
@@ -143,5 +148,6 @@ export function datosDesdePlanta(planta: PlantaDetalleResponse): DatosPlanta {
     preparacionDosificacion: planta.preparacionDosificacion ?? '',
     contraindicaciones: planta.contraindicaciones ?? '',
     categorias: enOrdenDeOpciones(OPCIONES_CATEGORIA, planta.categorias),
+    fuenteInformacion: planta.fuenteInformacion ?? '',
   }
 }

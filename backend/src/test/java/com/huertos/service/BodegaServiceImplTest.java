@@ -761,6 +761,21 @@ class BodegaServiceImplTest {
         });
     }
 
+    @Test
+    void listarHerramientasPorComunidadDevuelveLosRegistrosOrdenadosIncluyendoLosQueEstanEnCero() {
+        List<BodegaHerramienta> herramientas = List.of(
+                herramienta(8L, CategoriaHerramienta.IMPLEMENTO, "Malla de sombra", 0),
+                herramienta(7L, CategoriaHerramienta.HERRAMIENTA, "Pala", 15));
+        when(bodegaHerramientaRepository.findByComunidadIdOrderByNombreAsc(1L)).thenReturn(herramientas);
+        when(bodegaMapper.toHerramientaResponseList(herramientas))
+                .thenReturn(herramientas.stream().map(this::respuestaDe).toList());
+
+        List<HerramientaResponse> resultado = bodegaService.listarHerramientasPorComunidad(1L);
+
+        assertThat(resultado).extracting(HerramientaResponse::nombre).containsExactly("Malla de sombra", "Pala");
+        assertThat(resultado).extracting(HerramientaResponse::cantidad).containsExactly(0, 15);
+    }
+
     private BodegaHerramienta herramienta(Long id, CategoriaHerramienta categoria, String nombre, int cantidad) {
         BodegaHerramienta herramienta = new BodegaHerramienta();
         herramienta.setId(id);
@@ -772,11 +787,13 @@ class BodegaServiceImplTest {
     }
 
     private void mapearHerramientas() {
-        when(bodegaMapper.toHerramientaResponse(any(BodegaHerramienta.class))).thenAnswer(invocacion -> {
-            BodegaHerramienta herramienta = invocacion.getArgument(0);
-            return new HerramientaResponse(herramienta.getId(), herramienta.getComunidad().getId(),
-                    herramienta.getCategoria(), herramienta.getNombre(), herramienta.getCantidad(),
-                    herramienta.getActualizadoEn());
-        });
+        when(bodegaMapper.toHerramientaResponse(any(BodegaHerramienta.class)))
+                .thenAnswer(invocacion -> respuestaDe(invocacion.getArgument(0)));
+    }
+
+    private HerramientaResponse respuestaDe(BodegaHerramienta herramienta) {
+        return new HerramientaResponse(herramienta.getId(), herramienta.getComunidad().getId(),
+                herramienta.getCategoria(), herramienta.getNombre(), herramienta.getCantidad(),
+                herramienta.getActualizadoEn());
     }
 }

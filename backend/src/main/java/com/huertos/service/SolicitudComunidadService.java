@@ -12,7 +12,8 @@ import java.util.List;
 public interface SolicitudComunidadService {
 
     /**
-     * Registra una solicitud pública en estado PENDIENTE y guarda la fecha y hora del consentimiento LOPDP.
+     * Registra una solicitud pública en estado PENDIENTE y guarda las fechas y horas de aceptación
+     * de Términos y Condiciones, consentimiento LOPDP y Reglas del Foro.
      *
      * @throws com.huertos.exception.ReglaNegocioException si el solicitante es menor de 18 años
      * @throws com.huertos.exception.ConflictoException si el nombre o la cédula ya tienen una solicitud pendiente
@@ -34,8 +35,9 @@ public interface SolicitudComunidadService {
 
     /**
      * Aprueba una solicitud pendiente en una sola transacción: crea la cuenta del responsable con una
-     * contraseña temporal aleatoria (US-CU03), la comunidad con su huerto base (US-CU06) y registra al técnico
-     * que la revisó. Si alguna parte falla, no se guarda nada. Al confirmarse, envía las credenciales por correo (US-CU07).
+     * contraseña temporal aleatoria (US-CU03), hereda las tres fechas de aceptación legal de la solicitud,
+     * crea la comunidad con su huerto base (US-CU06) y registra al técnico que la revisó. Si alguna parte falla,
+     * no se guarda nada. Al confirmarse, envía las credenciales por correo (US-CU07).
      *
      * @throws com.huertos.exception.RecursoNoEncontradoException si la solicitud o el técnico no existen
      * @throws com.huertos.exception.ConflictoException si la solicitud ya fue resuelta

@@ -18,6 +18,7 @@ describe('datosDesdePlanta', () => {
       preparacionDosificacion: 'Infusión de 5 g en una taza',
       contraindicaciones: 'No usar en embarazo',
       categorias: ['DIURETICA', 'SEDANTE'],
+      fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
     })
   })
 
@@ -70,6 +71,7 @@ describe('datosDesdePlanta', () => {
       ...plantaEditableMock,
       regionesDistribucion: 'Costa, Sierra',
       categorias: ['DIURETICA', 'SEDANTE'],
+      fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
     })
   })
 })

@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Boton } from '../../components/Boton'
 import { CargadorImagen } from '../../components/CargadorImagen'
 import {
   CampoContraindicaciones,
+  CampoFuenteInformacion,
   CampoPreparacion,
   CamposCultivo,
   CamposIdentificacion,
@@ -20,7 +21,7 @@ import {
   type Aviso,
 } from './envioPlanta'
 import { AvisoFormulario, TarjetaFormulario } from './PartesFormularioPlanta'
-import { registrarPlanta } from './plantasAdminApi'
+import { listarSugerenciasFuentes, registrarPlanta } from './plantasAdminApi'
 import type { CualidadTermica } from './types'
 import { useEsEscritorio } from './useEsEscritorio'
 import {
@@ -53,6 +54,19 @@ export function FormularioCrearPlanta() {
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [paso, setPaso] = useState(0)
   const [enviando, setEnviando] = useState(false)
+  const [sugerenciasFuentes, setSugerenciasFuentes] = useState<string[]>([])
+
+  useEffect(() => {
+    let vigente = true
+    listarSugerenciasFuentes()
+      .then((lista) => {
+        if (vigente) setSugerenciasFuentes(lista)
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [])
   const esUltimoPaso = paso === TITULOS_PASOS.length - 1
 
   function actualizar<K extends keyof DatosPlanta>(campo: K, valor: DatosPlanta[K]) {
@@ -133,6 +147,9 @@ export function FormularioCrearPlanta() {
             <TarjetaFormulario titulo="Contraindicaciones">
               <CampoContraindicaciones {...campos} />
             </TarjetaFormulario>
+            <TarjetaFormulario titulo="Fuente de información">
+              <CampoFuenteInformacion {...campos} sugerencias={sugerenciasFuentes} />
+            </TarjetaFormulario>
           </div>
         </div>
         <AvisoFormulario aviso={aviso} />
@@ -163,6 +180,7 @@ export function FormularioCrearPlanta() {
         <CamposUsos {...campos} />
         <CampoPreparacion {...campos} />
         <CampoContraindicaciones {...campos} />
+        <CampoFuenteInformacion {...campos} sugerencias={sugerenciasFuentes} />
       </>
     )
   }

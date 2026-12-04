@@ -131,4 +131,14 @@ public interface BodegaService {
      * @return el registro actualizado con la cantidad restante
      */
     AbonoResponse reducirCantidadAbono(String correo, Long abonoId, ReducirCantidadAbonoRequest request);
+
+    /**
+     * Lista el registro general de cada herramienta o implemento de la comunidad, ordenado por nombre e incluyendo
+     * los que están en 0 (los registros nunca se eliminan). El control de acceso por comunidad se hace antes con
+     * validarAccesoComunidad.
+     *
+     * @param comunidadId identificador de la comunidad
+     * @return herramientas e implementos de la comunidad ordenados por nombre
+     */
+    List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId);
 }

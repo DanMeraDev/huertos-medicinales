@@ -170,6 +170,13 @@ public class BodegaServiceImpl implements BodegaService {
                 .orElseGet(() -> crearHerramienta(comunidadId, request.categoria(), nombre, request.cantidadIngreso()));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId) {
+        return bodegaMapper.toHerramientaResponseList(
+                bodegaHerramientaRepository.findByComunidadIdOrderByNombreAsc(comunidadId));
+    }
+
     private IngresoHerramientaResponse sumarIngreso(BodegaHerramienta herramienta, Integer cantidadIngreso) {
         herramienta.setCantidad(herramienta.getCantidad() + cantidadIngreso);
         bodegaHerramientaRepository.flush();
@@ -252,7 +259,6 @@ public class BodegaServiceImpl implements BodegaService {
         }
         return descripcion.strip();
     }
-
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public AbonoResponse reducirCantidadAbono(String correo, Long abonoId, ReducirCantidadAbonoRequest request) {
