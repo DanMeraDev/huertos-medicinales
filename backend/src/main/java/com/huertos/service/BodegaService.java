@@ -92,4 +92,14 @@ public interface BodegaService {
      * @return el registro con su cantidad actual y si se creó en este ingreso
      */
     IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request);
+
+    /**
+     * Lista el registro general de cada herramienta o implemento de la comunidad, ordenado por nombre e incluyendo
+     * los que están en 0 (los registros nunca se eliminan). El control de acceso por comunidad se hace antes con
+     * validarAccesoComunidad.
+     *
+     * @param comunidadId identificador de la comunidad
+     * @return herramientas e implementos de la comunidad ordenados por nombre
+     */
+    List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId);
 }

@@ -15,6 +15,23 @@ export const mockHerramientas: HerramientaResponse[] = [
   { id: 4, comunidadId: 1, categoria: 'IMPLEMENTO', nombre: 'Manguera', cantidad: 2, actualizadoEn: '2026-12-01T09:30:00' },
 ]
 
+const herramientaSinStock: HerramientaResponse = {
+  id: 5,
+  comunidadId: 1,
+  categoria: 'HERRAMIENTA',
+  nombre: 'Machete',
+  cantidad: 0,
+  actualizadoEn: '2026-11-28T16:45:00',
+}
+
+export const mockInventarioHerramientas: HerramientaResponse[] = [...mockHerramientas, herramientaSinStock].sort(
+  (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+)
+
+export const herramientasConErrorHandler = http.get('*/api/bodega/comunidades/:comunidadId/herramientas', () =>
+  HttpResponse.json({ detail: 'Error interno del servidor' }, { status: 500 }),
+)
+
 function validarIngresoHerramienta(cuerpo: RegistrarIngresoHerramientaRequest): Record<string, string> {
   const errores: Record<string, string> = {}
   if (!cuerpo.categoria) {
@@ -158,6 +175,14 @@ export const bodegaMockHandlers = [
       },
       { status: 201 },
     )
+  }),
+
+  http.get('*/api/bodega/comunidades/:comunidadId/herramientas', ({ params }) => {
+    const comunidadId = Number(params.comunidadId)
+    if (comunidadId === 2) {
+      return HttpResponse.json([])
+    }
+    return HttpResponse.json(mockInventarioHerramientas.map((herramienta) => ({ ...herramienta, comunidadId })))
   }),
 
   http.get('*/api/bodega/herramientas/coincidencias', ({ request }) => {

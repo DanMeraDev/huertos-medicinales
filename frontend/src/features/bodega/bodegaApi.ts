@@ -40,6 +40,10 @@ export function buscarCoincidenciasHerramienta(
   )
 }
 
+export function obtenerHerramientasPorComunidad(comunidadId: number): Promise<HerramientaResponse[]> {
+  return apiGet<HerramientaResponse[]>(`/bodega/comunidades/${comunidadId}/herramientas`)
+}
+
 export function registrarIngresoHerramienta(
   data: RegistrarIngresoHerramientaRequest,
 ): Promise<IngresoHerramientaResponse> {

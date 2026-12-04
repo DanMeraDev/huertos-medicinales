@@ -161,6 +161,13 @@ public class BodegaServiceImpl implements BodegaService {
                 .orElseGet(() -> crearHerramienta(comunidadId, request.categoria(), nombre, request.cantidadIngreso()));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId) {
+        return bodegaMapper.toHerramientaResponseList(
+                bodegaHerramientaRepository.findByComunidadIdOrderByNombreAsc(comunidadId));
+    }
+
     private IngresoHerramientaResponse sumarIngreso(BodegaHerramienta herramienta, Integer cantidadIngreso) {
         herramienta.setCantidad(herramienta.getCantidad() + cantidadIngreso);
         bodegaHerramientaRepository.flush();
