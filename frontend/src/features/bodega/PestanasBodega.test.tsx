@@ -44,6 +44,18 @@ describe('PestanasBodega', () => {
     expect(screen.queryByText('Contenido de herramientas')).not.toBeInTheDocument()
   })
 
+  it('dibuja los 3 paneles y oculta los inactivos para que aria-controls apunte a elementos existentes', () => {
+    render(<PestanasDePrueba />)
+
+    for (const tab of screen.getAllByRole('tab')) {
+      const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '')
+      expect(panel).toHaveAttribute('role', 'tabpanel')
+      expect(panel).toHaveAttribute('aria-labelledby', tab.id)
+    }
+    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(3)
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+  })
+
   it('cambia de pestaña con clic', async () => {
     const alCambiar = vi.fn()
     render(<PestanasDePrueba alCambiar={alCambiar} />)

@@ -27,7 +27,7 @@ function nombresEnTabla() {
 }
 
 function buscador() {
-  return screen.getByRole('textbox', { name: 'Buscar herramienta por nombre' })
+  return screen.getByRole('textbox', { name: 'Buscar por nombre de herramienta' })
 }
 
 describe('InventarioHerramientas', () => {

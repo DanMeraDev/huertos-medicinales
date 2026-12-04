@@ -67,6 +67,14 @@ describe('InventarioBodegaPage', () => {
     expect(within(panel).getByRole('button', { name: 'Registrar ingreso' })).toBeInTheDocument()
   })
 
+  it('abre Material vegetal si ?pestana= tiene un valor inválido', async () => {
+    renderizar('/bodega/inventario?pestana=desconocida')
+
+    expect(pestana('Material vegetal')).toHaveAttribute('aria-selected', 'true')
+    const panel = screen.getByRole('tabpanel', { name: 'Material vegetal' })
+    expect(await within(panel).findAllByText('Manzanilla')).toHaveLength(2)
+  })
+
   it('actualiza la dirección al cambiar de pestaña', async () => {
     renderizar('/bodega/inventario')
 

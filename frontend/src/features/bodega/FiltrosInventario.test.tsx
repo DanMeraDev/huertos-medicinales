@@ -22,7 +22,7 @@ function renderizar(props: Partial<FiltrosInventarioProps> = {}) {
       texto=""
       mostrando={5}
       total={5}
-      etiquetaBusqueda="Buscar herramienta por nombre"
+      etiquetaBusqueda="Buscar por nombre de herramienta"
       {...manejadores}
       {...props}
     />,
@@ -52,7 +52,7 @@ describe('FiltrosInventario', () => {
   it('muestra la barra de búsqueda con su etiqueta accesible y máximo 100 caracteres', async () => {
     const { onCambiarTexto } = renderizar()
 
-    const buscador = screen.getByRole('textbox', { name: 'Buscar herramienta por nombre' })
+    const buscador = screen.getByRole('textbox', { name: 'Buscar por nombre de herramienta' })
     expect(buscador).toHaveAttribute('maxLength', '100')
     expect(screen.getByText('Buscar por nombre')).toBeInTheDocument()
 
