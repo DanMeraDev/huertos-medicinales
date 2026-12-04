@@ -69,6 +69,18 @@ public class BodegaController {
         return bodegaService.listarMaterialPorComunidad(comunidadId);
     }
 
+    @Operation(summary = "Consulta el inventario de herramientas e implementos de la bodega de una comunidad")
+    @GetMapping("/comunidades/{comunidadId}/herramientas")
+    @PreAuthorize("hasAnyRole('RESPONSABLE_COMUNIDAD', 'TECNICO_MSP')")
+    public List<HerramientaResponse> listarHerramientasPorComunidad(
+            @PathVariable Long comunidadId,
+            Authentication authentication) {
+        boolean esTecnico = authentication.getAuthorities().stream()
+                .anyMatch(autoridad -> autoridad.getAuthority().equals("ROLE_TECNICO_MSP"));
+        bodegaService.validarAccesoComunidad(comunidadId, authentication.getName(), esTecnico);
+        return bodegaService.listarHerramientasPorComunidad(comunidadId);
+    }
+
     @Operation(summary = "Busca las herramientas o implementos de la comunidad cuyo nombre contiene el texto escrito")
     @GetMapping("/herramientas/coincidencias")
     @PreAuthorize("hasRole('RESPONSABLE_COMUNIDAD')")

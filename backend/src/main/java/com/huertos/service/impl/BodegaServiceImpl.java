@@ -162,8 +162,10 @@ public class BodegaServiceImpl implements BodegaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<HerramientaResponse> listarHerramientasPorComunidad(Long comunidadId) {
-        return List.of();
+        return bodegaMapper.toHerramientaResponseList(
+                bodegaHerramientaRepository.findByComunidadIdOrderByNombreAsc(comunidadId));
     }
 
     private IngresoHerramientaResponse sumarIngreso(BodegaHerramienta herramienta, Integer cantidadIngreso) {
