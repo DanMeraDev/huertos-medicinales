@@ -104,8 +104,12 @@ class SolicitudComunidadServiceImplTest {
         assertThat(respuesta.estado()).isEqualTo(EstadoSolicitud.PENDIENTE);
         assertThat(respuesta.creadoEn()).isEqualTo(AHORA);
         verify(solicitudRepository).save(argThat(guardada ->
-                guardada.isConsentimientoDatos()
+                guardada.isAceptaTerminos()
+                        && AHORA.equals(guardada.getAceptaTerminosEn())
+                        && guardada.isConsentimientoDatos()
                         && AHORA.equals(guardada.getConsentimientoEn())
+                        && guardada.isAceptaReglasForo()
+                        && AHORA.equals(guardada.getAceptaReglasForoEn())
                         && LocalDate.of(1990, 5, 14).equals(guardada.getFechaNacimientoSolicitante())
                         && guardada.getRevisadoPor() == null
                         && guardada.getMotivoRechazo() == null));
@@ -232,6 +236,28 @@ class SolicitudComunidadServiceImplTest {
         verify(eventos).publishEvent(evento.capture());
         assertThat(evento.getValue()).isEqualTo(new CredencialesEmailDto("comunidad.allpa@huertos.gob.ec",
                 "Segundo Tránsito Amaguaña", NOMBRE, cuenta.getValue().password()));
+    }
+
+    @Test
+    void heredaLasTresFechasDeAceptacionLegalAlResponsableAlAprobar() {
+        LocalDateTime fechaSolicitud = LocalDateTime.of(2026, 11, 10, 11, 0);
+        SolicitudComunidad solicitud = solicitudGuardada(EstadoSolicitud.PENDIENTE);
+        solicitud.setAceptaTerminosEn(fechaSolicitud);
+        solicitud.setConsentimientoEn(fechaSolicitud);
+        solicitud.setAceptaReglasForoEn(fechaSolicitud);
+        Usuario responsable = new Usuario();
+        responsable.setId(8L);
+        when(solicitudRepository.findParaResolverById(12L)).thenReturn(Optional.of(solicitud));
+        when(usuarioRepository.findByCorreo(CORREO_TECNICO)).thenReturn(Optional.of(new Usuario()));
+        when(usuarioService.crearUsuarioInterno(any())).thenReturn(responsable);
+        when(comunidadService.registrarComunidadDesdeSolicitud(solicitud, responsable)).thenReturn(comunidadCreada());
+
+        servicio.aprobarSolicitud(12L, CORREO_TECNICO);
+
+        assertThat(responsable.getAceptaTerminosEn()).isEqualTo(fechaSolicitud);
+        assertThat(responsable.getConsentimientoDatosEn()).isEqualTo(fechaSolicitud);
+        assertThat(responsable.getAceptaReglasForoEn()).isEqualTo(fechaSolicitud);
+        verify(usuarioRepository).save(responsable);
     }
 
     @Test

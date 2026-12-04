@@ -18,6 +18,7 @@ import com.huertos.service.impl.AuthServiceImpl;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +124,42 @@ class AuthServiceImplTest {
         when(reloj.instant()).thenReturn(inicio.plus(Duration.ofMinutes(15)));
 
         assertThat(servicio.iniciarSesion(new LoginRequest(CORREO, CLAVE)).correo()).isEqualTo(CORREO);
+    }
+
+    @Test
+    void indicaRequiereAceptacionLegalCuandoFaltaAlgunaFecha() {
+        LocalDateTime fecha = LocalDateTime.of(2026, 11, 10, 10, 0);
+
+        Usuario sinTerminos = usuarioConAceptaciones(null, fecha, fecha);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(sinTerminos));
+        assertThat(servicio.iniciarSesion(new LoginRequest(CORREO, CLAVE)).requiereAceptacionLegal()).isTrue();
+
+        Usuario sinLopdp = usuarioConAceptaciones(fecha, null, fecha);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(sinLopdp));
+        assertThat(servicio.iniciarSesion(new LoginRequest(CORREO, CLAVE)).requiereAceptacionLegal()).isTrue();
+
+        Usuario sinReglas = usuarioConAceptaciones(fecha, fecha, null);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(sinReglas));
+        assertThat(servicio.iniciarSesion(new LoginRequest(CORREO, CLAVE)).requiereAceptacionLegal()).isTrue();
+    }
+
+    @Test
+    void noRequiereAceptacionLegalCuandoTieneLasTresFechasRegistradas() {
+        LocalDateTime fecha = LocalDateTime.of(2026, 11, 10, 10, 0);
+        when(usuarioRepository.findByCorreo(CORREO))
+                .thenReturn(Optional.of(usuarioConAceptaciones(fecha, fecha, fecha)));
+
+        LoginResponse respuesta = servicio.iniciarSesion(new LoginRequest(CORREO, CLAVE));
+
+        assertThat(respuesta.requiereAceptacionLegal()).isFalse();
+    }
+
+    private Usuario usuarioConAceptaciones(LocalDateTime terminos, LocalDateTime lopdp, LocalDateTime reglas) {
+        Usuario usuario = usuario(true);
+        usuario.setAceptaTerminosEn(terminos);
+        usuario.setConsentimientoDatosEn(lopdp);
+        usuario.setAceptaReglasForoEn(reglas);
+        return usuario;
     }
 
     private void fallarCincoVeces() {
