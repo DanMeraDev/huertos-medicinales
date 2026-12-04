@@ -24,6 +24,7 @@ import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.ReducirCantidadAbonoRequest;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -62,11 +63,15 @@ class BodegaControllerTest {
 
     private static final String RUTA_INGRESOS_HERRAMIENTA = "/api/bodega/herramientas/ingresos";
     private static final String RUTA_COINCIDENCIAS_HERRAMIENTA = "/api/bodega/herramientas/coincidencias";
+    private static final String RUTA_REDUCIR_HERRAMIENTA = "/api/bodega/herramientas/7/reducciones";
     private static final String RUTA_INGRESOS_ABONO = "/api/bodega/abonos/ingresos";
     private static final String RUTA_COINCIDENCIAS_ABONO = "/api/bodega/abonos/coincidencias";
     private static final String RUTA_REDUCIR_ABONO = "/api/bodega/abonos/9/reducciones";
     private static final String INGRESO_HERRAMIENTA_VALIDO = """
             {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 1}
+            """;
+    private static final String REDUCCION_HERRAMIENTA_VALIDA = """
+            {"cantidadReducir": 3}
             """;
     private static final String INGRESO_ABONO_VALIDO = """
             {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 10.5}
@@ -490,6 +495,93 @@ class BodegaControllerTest {
         mockMvc.perform(get(RUTA_COINCIDENCIAS_HERRAMIENTA)
                         .param("categoria", "HERRAMIENTA")
                         .param("texto", "pa"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reducirCantidadHerramientaDevuelve200ConRegistroActualizado() throws Exception {
+        when(bodegaService.reducirCantidadHerramienta(
+                eq("responsable@correo.com"), eq(7L), eq(new ReducirCantidadHerramientaRequest(3))))
+                .thenReturn(herramientaResponse("Pala", 13));
+
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_HERRAMIENTA_VALIDA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7L))
+                .andExpect(jsonPath("$.nombre").value("Pala"))
+                .andExpect(jsonPath("$.cantidad").value(13));
+    }
+
+    @ParameterizedTest
+    @MethodSource("reduccionesHerramientaInvalidas")
+    void reducirCantidadHerramientaInvalidaDevuelve400ConElMensajeDelCampo(String json, String mensaje) throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.cantidadReducir").value(mensaje));
+    }
+
+    static Stream<Arguments> reduccionesHerramientaInvalidas() {
+        return Stream.of(
+                Arguments.of("{}", "La cantidad a reducir es obligatoria"),
+                Arguments.of("""
+                        {"cantidadReducir": 0}
+                        """, "La cantidad a reducir debe ser al menos 1"),
+                Arguments.of("""
+                        {"cantidadReducir": -2}
+                        """, "La cantidad a reducir debe ser al menos 1"));
+    }
+
+    @Test
+    void reducirCantidadHerramientaQueSuperaStockDevuelve400ConDetalle() throws Exception {
+        when(bodegaService.reducirCantidadHerramienta(
+                eq("responsable@correo.com"), eq(7L), eq(new ReducirCantidadHerramientaRequest(20))))
+                .thenThrow(new ReglaNegocioException("Solo hay 16 en bodega. No se puede reducir más de esa cantidad"));
+
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"cantidadReducir": 20}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Solo hay 16 en bodega. No se puede reducir más de esa cantidad"));
+    }
+
+    @Test
+    void reducirCantidadHerramientaInexistenteDevuelve404ConDetalle() throws Exception {
+        when(bodegaService.reducirCantidadHerramienta(
+                eq("responsable@correo.com"), eq(7L), eq(new ReducirCantidadHerramientaRequest(3))))
+                .thenThrow(new RecursoNoEncontradoException(
+                        "La herramienta o implemento no existe en la bodega de tu comunidad"));
+
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_HERRAMIENTA_VALIDA))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail")
+                        .value("La herramienta o implemento no existe en la bodega de tu comunidad"));
+    }
+
+    @Test
+    void reducirCantidadHerramientaConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_HERRAMIENTA_VALIDA))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reducirCantidadHerramientaSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_HERRAMIENTA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_HERRAMIENTA_VALIDA))
                 .andExpect(status().isForbidden());
     }
 

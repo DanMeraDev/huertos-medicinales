@@ -7,6 +7,7 @@ import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
 import com.huertos.dto.ReducirCantidadAbonoRequest;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
@@ -168,6 +169,23 @@ public class BodegaServiceImpl implements BodegaService {
         return bodegaHerramientaRepository.findByComunidadIdAndCategoriaAndNombre(comunidadId, request.categoria(), nombre)
                 .map(existente -> sumarIngreso(existente, request.cantidadIngreso()))
                 .orElseGet(() -> crearHerramienta(comunidadId, request.categoria(), nombre, request.cantidadIngreso()));
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public HerramientaResponse reducirCantidadHerramienta(
+            String correo, Long herramientaId, ReducirCantidadHerramientaRequest request) {
+        Long comunidadId = obtenerComunidadIdPorCorreo(correo);
+        BodegaHerramienta herramienta = bodegaHerramientaRepository.findByIdAndComunidadId(herramientaId, comunidadId)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "La herramienta o implemento no existe en la bodega de tu comunidad"));
+        if (request.cantidadReducir() > herramienta.getCantidad()) {
+            throw new ReglaNegocioException(
+                    "Solo hay " + herramienta.getCantidad() + " en bodega. No se puede reducir más de esa cantidad");
+        }
+        herramienta.setCantidad(herramienta.getCantidad() - request.cantidadReducir());
+        bodegaHerramientaRepository.flush();
+        return bodegaMapper.toHerramientaResponse(herramienta);
     }
 
     @Override
