@@ -14,6 +14,14 @@ export const mockActividadesPendientes: ActividadRevision[] = [
     evidenciaVideoUrl: 'https://evidencias.gob.ec/video-ritual.mp4',
     numeroIntento: 1,
     estado: 'PENDIENTE',
+    pasosRealizados: 2,
+    totalPasos: 4,
+    respuestasChecklist: [
+      { pasoId: 101, orden: 1, descripcionPaso: 'Retira la maleza con machete, azadón o pala.', realizado: true, observacion: null },
+      { pasoId: 102, orden: 2, descripcionPaso: 'Añade abono orgánico seco al suelo pobre.', realizado: true, observacion: null },
+      { pasoId: 103, orden: 3, descripcionPaso: 'Remueve la tierra a mano con azadón o pala.', realizado: false, observacion: 'No había azadón disponible' },
+      { pasoId: 104, orden: 4, descripcionPaso: 'Deja reposar la tierra 15 días.', realizado: false, observacion: null },
+    ],
     participantes: [
       { miembroId: 7, nombreCompleto: 'María Tránsito Amaguaña Alba', horasTrabajadas: 4 },
     ],

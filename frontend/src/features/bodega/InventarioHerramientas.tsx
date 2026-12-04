@@ -124,6 +124,9 @@ export function InventarioHerramientas({ comunidadId, esResponsable }: Inventari
       {esResponsable && (
         <div className="inventario-herramientas-acciones">
           <Boton onClick={() => navigate('/bodega/ingreso-herramienta')}>Registrar ingreso</Boton>
+          <Boton variante="secundario" onClick={() => navigate('/bodega/reducir-herramienta')}>
+            Reducir cantidad
+          </Boton>
         </div>
       )}
       {renderizarContenido()}

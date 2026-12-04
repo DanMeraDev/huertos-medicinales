@@ -1,12 +1,18 @@
 package com.huertos.service;
 
+import com.huertos.dto.AbonoResponse;
 import com.huertos.dto.BajaMaterialResponse;
 import com.huertos.dto.HerramientaResponse;
+import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
+import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
+import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.dto.RegistrarIngresoHerramientaRequest;
 import com.huertos.dto.RegistrarMaterialVegetalRequest;
+import com.huertos.model.CategoriaAbono;
 import com.huertos.model.CategoriaHerramienta;
 import java.math.BigDecimal;
 import java.util.List;
@@ -92,6 +98,52 @@ public interface BodegaService {
      * @return el registro con su cantidad actual y si se creó en este ingreso
      */
     IngresoHerramientaResponse registrarIngresoHerramienta(String correo, RegistrarIngresoHerramientaRequest request);
+
+    /**
+     * Reduce la cantidad de una herramienta o implemento de la comunidad del usuario. La cantidad nunca
+     * queda por debajo de 0 y el registro nunca se elimina ni se marca como dado de baja; no se guarda motivo ni historial.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param herramientaId identificador de la herramienta o implemento en bodega
+     * @param request cantidad a reducir
+     * @return el registro actualizado con la cantidad restante
+     */
+    HerramientaResponse reducirCantidadHerramienta(
+            String correo, Long herramientaId, ReducirCantidadHerramientaRequest request);
+
+    /**
+     * Busca los abonos o compost de la comunidad del usuario cuyo nombre contiene el texto escrito.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param categoria categoría en la que se busca
+     * @param texto texto escrito en el nombre; con menos de 2 caracteres no se busca
+     * @return hasta 10 coincidencias ordenadas por nombre, o una lista vacía
+     */
+    List<AbonoResponse> buscarCoincidenciasAbono(String correo, CategoriaAbono categoria, String texto);
+
+    /**
+     * Cada abono o compost tiene un único registro por comunidad, categoría y nombre (sin distinguir
+     * mayúsculas, tildes ni espacios sobrantes), con una unidad fija elegida al crearlo: el ingreso suma
+     * en esa unidad o crea el registro; la unidad y la descripción no cambian después y los registros
+     * nunca se eliminan.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param request categoría, nombre, unidad, descripción opcional y cantidad de ingreso
+     * @return el registro con su cantidad actual y si se creó en este ingreso
+     */
+    IngresoAbonoResponse registrarIngresoAbono(String correo, RegistrarIngresoAbonoRequest request);
+
+    /**
+     * Reduce la cantidad de un abono o compost de la comunidad del usuario, en la unidad fija del
+     * registro. La cantidad nunca queda por debajo de 0 y el registro nunca se elimina ni se marca
+     * como dado de baja; no se guarda motivo ni historial.
+     *
+     * @param correo correo del responsable autenticado, del que se obtiene su comunidad
+     * @param abonoId identificador del abono o compost en bodega
+     * @param request cantidad a reducir
+     * @return el registro actualizado con la cantidad restante
+     */
+    AbonoResponse reducirCantidadAbono(String correo, Long abonoId, ReducirCantidadAbonoRequest request);
 
     /**
      * Lista el registro general de cada herramienta o implemento de la comunidad, ordenado por nombre e incluyendo

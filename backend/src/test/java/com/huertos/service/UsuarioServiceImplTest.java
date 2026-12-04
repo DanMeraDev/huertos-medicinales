@@ -8,11 +8,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
 import com.huertos.dto.UsuarioDetalleResponse;
 import com.huertos.exception.ConflictoException;
+import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.UsuarioMapper;
 import com.huertos.model.Genero;
@@ -156,6 +158,64 @@ class UsuarioServiceImplTest {
         assertThatThrownBy(() -> servicio.cambiarClave(CORREO, new CambiarClaveRequest(CLAVE, CLAVE, CLAVE)))
                 .isInstanceOf(ConflictoException.class)
                 .hasMessage("La nueva contraseña no puede ser idéntica a la contraseña actual");
+    }
+
+    @Test
+    void registraLasTresFechasDeAceptacionLegalConElReloj() {
+        Usuario usuario = usuarioConClave(CLAVE);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(usuario));
+
+        servicio.registrarAceptacionLegal(CORREO, new AceptarTerminosLegalesRequest(true, true, true));
+
+        LocalDateTime ahora = LocalDateTime.of(2026, 11, 11, 15, 0);
+        assertThat(usuario.getAceptaTerminosEn()).isEqualTo(ahora);
+        assertThat(usuario.getConsentimientoDatosEn()).isEqualTo(ahora);
+        assertThat(usuario.getAceptaReglasForoEn()).isEqualTo(ahora);
+        verify(usuarioRepository).save(usuario);
+    }
+
+    @Test
+    void noSobrescribeFechasDeAceptacionLegalYaRegistradas() {
+        LocalDateTime fechaOriginal = LocalDateTime.of(2026, 10, 1, 9, 30);
+        Usuario usuario = usuarioConClave(CLAVE);
+        usuario.setAceptaTerminosEn(fechaOriginal);
+        usuario.setConsentimientoDatosEn(fechaOriginal);
+        usuario.setAceptaReglasForoEn(fechaOriginal);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(usuario));
+
+        servicio.registrarAceptacionLegal(CORREO, new AceptarTerminosLegalesRequest(true, true, true));
+
+        assertThat(usuario.getAceptaTerminosEn()).isEqualTo(fechaOriginal);
+        assertThat(usuario.getConsentimientoDatosEn()).isEqualTo(fechaOriginal);
+        assertThat(usuario.getAceptaReglasForoEn()).isEqualTo(fechaOriginal);
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
+    void completaSoloLasFechasDeAceptacionFaltantesSinAlterarLasExistentes() {
+        LocalDateTime fechaPrevia = LocalDateTime.of(2026, 10, 1, 9, 30);
+        LocalDateTime ahora = LocalDateTime.of(2026, 11, 11, 15, 0);
+        Usuario usuario = usuarioConClave(CLAVE);
+        usuario.setConsentimientoDatosEn(fechaPrevia);
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.of(usuario));
+
+        servicio.registrarAceptacionLegal(CORREO, new AceptarTerminosLegalesRequest(true, true, true));
+
+        assertThat(usuario.getAceptaTerminosEn()).isEqualTo(ahora);
+        assertThat(usuario.getConsentimientoDatosEn()).isEqualTo(fechaPrevia);
+        assertThat(usuario.getAceptaReglasForoEn()).isEqualTo(ahora);
+        verify(usuarioRepository).save(usuario);
+    }
+
+    @Test
+    void rechazaAceptacionLegalSiElUsuarioNoExiste() {
+        when(usuarioRepository.findByCorreo(CORREO)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servicio.registrarAceptacionLegal(CORREO,
+                new AceptarTerminosLegalesRequest(true, true, true)))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("Usuario no encontrado");
+        verify(usuarioRepository, never()).save(any());
     }
 
     private Usuario usuarioConClave(String clave) {

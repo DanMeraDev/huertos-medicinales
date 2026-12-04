@@ -25,7 +25,9 @@ export interface CrearSolicitudComunidadRequest {
   generoSolicitante: Genero
   correoSolicitante: string
   celularSolicitante: string
+  aceptaTerminos: boolean
   consentimientoDatos: boolean
+  aceptaReglasForo: boolean
 }
 
 export interface SolicitudComunidadResponse {

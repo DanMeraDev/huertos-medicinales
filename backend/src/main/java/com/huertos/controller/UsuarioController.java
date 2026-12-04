@@ -1,5 +1,6 @@
 package com.huertos.controller;
 
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
@@ -40,5 +41,13 @@ public class UsuarioController {
     public CambioClaveResponse cambiarClave(@Valid @RequestBody CambiarClaveRequest request,
             Authentication authentication) {
         return usuarioService.cambiarClave(authentication.getName(), request);
+    }
+
+    @PutMapping("/aceptacion-legal")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Registra la aceptación legal del usuario autenticado")
+    public void registrarAceptacionLegal(@Valid @RequestBody AceptarTerminosLegalesRequest request,
+            Authentication authentication) {
+        usuarioService.registrarAceptacionLegal(authentication.getName(), request);
     }
 }

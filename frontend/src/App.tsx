@@ -1,5 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { useSesion } from './api/sesion'
 import { Layout } from './components/Layout'
+import { AceptacionLegalPage } from './pages/AceptacionLegalPage'
 import { CambiarClavePage } from './pages/CambiarClavePage'
 import { CrearUsuarioPage } from './pages/CrearUsuarioPage'
 import { CalendarioLunarPage } from './pages/CalendarioLunarPage'
@@ -11,6 +13,7 @@ import { DetallePlantaPage } from './pages/DetallePlantaPage'
 import { IngresoMaterialPage } from './pages/IngresoMaterialPage'
 import { IngresoAbonoPage } from './pages/IngresoAbonoPage'
 import { IngresoHerramientaPage } from './pages/IngresoHerramientaPage'
+import { ReducirHerramientaPage } from './pages/ReducirHerramientaPage'
 import { InicioPage } from './pages/InicioPage'
 import { InventarioBodegaPage } from './pages/InventarioBodegaPage'
 import { DirectorioComunidadesPage } from './pages/DirectorioComunidadesPage'
@@ -34,8 +37,37 @@ import { RegistroLaborMiembroPage } from './pages/RegistroLaborMiembroPage'
 import { RevisionActividadesPage } from './pages/RevisionActividadesPage'
 import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
+import { ReferenciasPage } from './pages/ReferenciasPage'
+
+const RUTAS_PUBLICAS = [
+  '/',
+  '/comunidades',
+  '/catalogo-plantas',
+  '/saberes-ancestrales',
+  '/calendario-lunar',
+  '/ranking/comunidades',
+  '/ranking/voluntarios',
+  '/consulta-miembro',
+  '/solicitar-comunidad',
+  '/referencias',
+  '/login',
+  '/aceptacion-legal',
+]
+
+function esRutaPublicaOExenta(pathname: string): boolean {
+  return RUTAS_PUBLICAS.some((ruta) =>
+    ruta === '/' ? pathname === '/' : pathname === ruta || pathname.startsWith(`${ruta}/`),
+  )
+}
 
 export default function App() {
+  const sesion = useSesion()
+  const ubicacion = useLocation()
+
+  if (sesion?.requiereAceptacionLegal && !esRutaPublicaOExenta(ubicacion.pathname)) {
+    return <Navigate to="/aceptacion-legal" replace />
+  }
+
   return (
     <Layout>
       <Routes>
@@ -46,6 +78,7 @@ export default function App() {
         <Route path="/admin/plantas/nueva" element={<AdminCrearPlantaPage />} />
         <Route path="/admin/plantas/:id/editar" element={<AdminEditarPlantaPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/aceptacion-legal" element={<AceptacionLegalPage />} />
         <Route path="/cambiar-clave" element={<CambiarClavePage />} />
         <Route path="/mi-comunidad" element={<MiComunidadPage />} />
         <Route path="/huerto/configuracion" element={<ConfiguracionHuertoPage />} />
@@ -59,6 +92,7 @@ export default function App() {
         <Route path="/bodega" element={<Navigate to="/bodega/ingreso-material" replace />} />
         <Route path="/bodega/ingreso-material" element={<IngresoMaterialPage />} />
         <Route path="/bodega/ingreso-herramienta" element={<IngresoHerramientaPage />} />
+        <Route path="/bodega/reducir-herramienta" element={<ReducirHerramientaPage />} />
         <Route path="/bodega/ingreso-abono" element={<IngresoAbonoPage />} />
         <Route path="/bodega/inventario" element={<InventarioBodegaPage />} />
         <Route path="/saberes-ancestrales" element={<SaberesAncestralesPage />} />
@@ -73,6 +107,7 @@ export default function App() {
         <Route path="/actividades-ancestrales/observadas" element={<BandejaObservadasPage />} />
         <Route path="/actividades-ancestrales/:id/subsanar" element={<SubsanarEvidenciaPage />} />
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
+        <Route path="/referencias" element={<ReferenciasPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>
     </Layout>

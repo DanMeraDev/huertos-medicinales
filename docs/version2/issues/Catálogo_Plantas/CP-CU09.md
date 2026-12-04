@@ -10,17 +10,17 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
 * **Código:** `CP-CU09`
 * **Iteración:** `Iteración C1` (Ola 1)
 * **Actor Principal:** `Técnico MSP (registra y edita la fuente de cada planta)` y `Visitante o cualquier usuario (consulta las fuentes y la vista de Referencias, sin iniciar sesión)`
-* **Descripción:** `Devuelve a Hampi Muyu la trazabilidad bibliográfica que se perdió con la V10 (que borró las citas al documento del MSP). Cada planta y cada saber ancestral guarda su fuente de información (columna fuente_informacion, migración V13), que se muestra al pie de su ficha junto con un aviso de precaución médica; el calendario lunar muestra también sus fuentes. El Técnico MSP registra y edita la fuente de las plantas desde los formularios que ya existen (CP-CU05 y CP-CU06). Además se agrega la vista pública de Referencias, que reúne todas las fuentes usadas en el sistema en formato APA. Objetivo: que las comunidades sepan de dónde viene cada conocimiento y que el contenido de salud tenga respaldo oficial (Safety, ISO 25010).`
+* **Descripción:** `Devuelve a Hampi Muyu la trazabilidad bibliográfica que se perdió con la V10 (que borró las citas al documento del MSP). Cada planta y cada saber ancestral guarda su fuente de información (columna fuente_informacion, en su propia migración Flyway: V<N>__agregar_fuentes_informacion_plantas_y_saberes.sql, con el siguiente número libre en develop al fusionar), que se muestra al pie de su ficha junto con un aviso de precaución médica; el calendario lunar muestra también sus fuentes. El Técnico MSP registra y edita la fuente de las plantas desde los formularios que ya existen (CP-CU05 y CP-CU06). Además se agrega la vista pública de Referencias, que reúne todas las fuentes usadas en el sistema en formato APA. Objetivo: que las comunidades sepan de dónde viene cada conocimiento y que el contenido de salud tenga respaldo oficial (Safety, ISO 25010).`
 * **Dependencias:** `Extiende CP-CU04 (ficha técnica de planta), CP-CU05 (registrar planta) y CP-CU06 (editar ficha) de V1, y la consulta de saberes ancestrales y del calendario lunar (SA, V1). El enlace "Referencias" se suma al pie de página legal de US-CU08 (#162).`
 
 ### Precondiciones
 1. `Existen las tablas plantas (20 plantas del MSP cargadas por la V8, sin citas desde la V10), saberes_ancestrales (cargados por la V11) y calendario_lunar (cargado por la V9).`
 2. `Existen las vistas públicas de ficha de planta (/catalogo-plantas/:id), ruta de saberes (/saberes-ancestrales) y calendario lunar (/calendario-lunar).`
 3. `Existen los formularios del Técnico MSP para registrar (/admin/plantas/nueva) y editar (/admin/plantas/:id/editar) plantas, protegidos para el rol TECNICO_MSP.`
-4. `La migración V13 agrega fuente_informacion a plantas y saberes_ancestrales y la llena para todos los registros existentes con su fuente real (nombres finales en la Sec. 4.3).`
+4. `La migración de este caso de uso agrega fuente_informacion a plantas y saberes_ancestrales y la llena para todos los registros existentes con su fuente real (nombres finales en la Sec. 4.3).`
 
 ### Postcondiciones
-1. `Toda planta y todo saber ancestral tiene fuente_informacion con valor (los existentes desde la V13; las plantas nuevas desde CP-CU05).`
+1. `Toda planta y todo saber ancestral tiene fuente_informacion con valor (los existentes desde la migración de este caso de uso; las plantas nuevas desde CP-CU05).`
 2. `Las fichas de planta y de saber muestran al pie el bloque de fuente y el aviso de precaución médica; el calendario lunar muestra sus fuentes.`
 3. `Al registrar o editar una planta, la fuente queda guardada junto con los demás datos, con actualizado_por_id y actualizado_en como hoy.`
 4. `La vista /referencias lista todas las fuentes distintas usadas en plantas, saberes y calendario lunar, sin requerir sesión.`
@@ -63,13 +63,13 @@ labels: ["caso-de-uso", "back", "front", "db", "imprescindible"]
 * **9b. Usuario sin rol TECNICO_MSP intenta registrar o editar (HTTP 403 Forbidden):**
   - **Comportamiento:** Igual que hoy en CP-CU05 y CP-CU06: el Sistema rechaza la petición; la fuente no se modifica.
 * **5a. No hay fuentes registradas:**
-  - **Comportamiento:** `/referencias` muestra el mensaje *"Aún no hay referencias registradas."* (no debería ocurrir después de la V13, pero la vista no debe romperse).
+  - **Comportamiento:** `/referencias` muestra el mensaje *"Aún no hay referencias registradas."* (no debería ocurrir después de la migración, pero la vista no debe romperse).
 * **5b. Falla la carga de las referencias (error de red o del servidor):**
   - **Comportamiento:** La vista muestra *"No se pudieron cargar las referencias. Intenta de nuevo."* con el botón **"`Reintentar`"**; el resto del sitio sigue funcionando.
 * **2a. Planta o saber sin fuente (dato inconsistente):**
   - **Comportamiento:** El bloque muestra *"Fuente en revisión por el MSP"* en lugar de dejar el espacio vacío, y el aviso médico se muestra igual.
-* **Regla de negocio (V13):** La V13 llena fuente_informacion de los registros existentes **sin borrar ni reescribir** usos, preparación ni contraindicaciones (mismo criterio que la V10), y nunca se edita una migración anterior.
-* **Fuera de alcance:** editar la fuente de los saberes ancestrales y del calendario lunar desde la interfaz (hoy no existe administración de esos catálogos; sus fuentes se cargan solo con la V13).
+* **Regla de negocio (migración):** La migración de este caso de uso llena fuente_informacion de los registros existentes **sin borrar ni reescribir** usos, preparación ni contraindicaciones (mismo criterio que la V10), y nunca se edita una migración anterior.
+* **Fuera de alcance:** editar la fuente de los saberes ancestrales y del calendario lunar desde la interfaz (hoy no existe administración de esos catálogos; sus fuentes se cargan solo con la migración).
 
 ---
 
@@ -137,11 +137,11 @@ respetando la estructura del repositorio (docs/backend/estructura.md, docs/front
   - `PlantaMapper.java`: Mapeo bidireccional del atributo `fuenteInformacion` entre `Planta`, `CrearPlantaRequest` y `PlantaDetalleResponse`.
   - `SaberAncestralMapper.java`: Mapeo de `fuenteInformacion` hacia `SaberAncestralDetalleResponse`.
 
-> **Nota QA:** la migración de esta issue comparte el archivo `V13__bodega_avanzada_checklist_fuentes_legal.sql` con otras 3 issues de C1. La numeración final se define con el Gestor antes de programar: cada PR toma el siguiente número libre al fusionarse.
+> **Nota QA:** esta issue tiene su propia migración: `V<N>__agregar_fuentes_informacion_plantas_y_saberes.sql`. Antes de abrir el PR, hacer `git pull origin develop` y reemplazar `<N>` por el siguiente número libre (regla del Gestor: una migración por PR, sin reservar números).
 
 ### 4.3. Objetos Entity y Base de Datos (`backend/src/main/resources/db/migration/` y `com.huertos`)
 
-- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V13__bodega_avanzada_checklist_fuentes_legal.sql`):**
+- [x] **Migración Flyway (`backend/src/main/resources/db/migration/V<N>__agregar_fuentes_informacion_plantas_y_saberes.sql`):**
   - Alteración de tablas `plantas` y `saberes_ancestrales`:
     ```sql
     ALTER TABLE plantas
@@ -179,7 +179,7 @@ Los requisitos transversales que no pertenecen a un solo CU van en una Issue
 - [x] **Seguridad (Confidencialidad / Integridad / Autenticidad):**
   - Solo `TECNICO_MSP` registra o edita la fuente (se mantiene el `@PreAuthorize` de `/api/msp/plantas`); `/referencias` es pública y de solo lectura, sin datos personales; la fuente se muestra como texto plano (nunca como HTML) para evitar XSS.
 - [x] **Fiabilidad (Ausencia de fallos / Tolerancia a fallos):**
-  - `@Transactional` en el service; errores vía `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`); V13 incremental que no toca V1–V11 y llena todas las fuentes existentes; la ficha no se rompe si una fuente faltara (caso 2a).
+  - `@Transactional` en el service; errores vía `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`); migración incremental que no edita las anteriores y llena todas las fuentes existentes; la ficha no se rompe si una fuente faltara (caso 2a).
 - [x] **Mantenibilidad:**
   - Un solo componente reutilizable para el bloque de fuente y el aviso médico en `components/` (las features no pueden importarse entre sí, según `AGENTS.md`), usado por plantas, saberes y calendario; texto del aviso médico en un único lugar; Javadoc en el método de service que arma las referencias; sin comentarios obvios ni código muerto.
 - [x] **Safety / Fuentes (si aplica a plantas, saberes o IA):**

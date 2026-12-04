@@ -12,12 +12,16 @@ public interface UsuarioMapper {
 
     @Mapping(target = "token", source = "token")
     @Mapping(target = "tipoToken", constant = "Bearer")
-    LoginResponse toLoginResponse(Usuario usuario, String token);
+    @Mapping(target = "requiereAceptacionLegal", source = "requiereAceptacionLegal")
+    LoginResponse toLoginResponse(Usuario usuario, String token, boolean requiereAceptacionLegal);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "passwordHash", source = "passwordHash")
     @Mapping(target = "activo", constant = "true")
     @Mapping(target = "requiereCambioClave", constant = "true")
+    @Mapping(target = "aceptaTerminosEn", ignore = true)
+    @Mapping(target = "consentimientoDatosEn", ignore = true)
+    @Mapping(target = "aceptaReglasForoEn", ignore = true)
     @Mapping(target = "creadoEn", ignore = true)
     Usuario toUsuario(CrearUsuarioRequest request, String passwordHash);
 

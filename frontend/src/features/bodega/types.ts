@@ -83,6 +83,10 @@ export interface IngresoHerramientaResponse {
   nueva: boolean
 }
 
+export interface ReducirCantidadHerramientaRequest {
+  cantidadReducir: number
+}
+
 export type CategoriaAbono = 'ABONO_ORGANICO' | 'COMPOST'
 export type UnidadAbono = 'KILOGRAMOS' | 'LITROS'
 

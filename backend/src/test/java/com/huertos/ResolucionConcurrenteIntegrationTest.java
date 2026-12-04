@@ -101,6 +101,6 @@ class ResolucionConcurrenteIntegrationTest {
         return new CrearSolicitudComunidadRequest("Huerto Killa Sumak", TipoOrganizacion.BARRIO, "Imbabura",
                 "Otavalo", "Calle Bolívar y Sucre", new BigDecimal("0.2341000"), new BigDecimal("-78.2610000"),
                 2550, DisenoPrincipal.EN_TIERRA, "SURCOS_WACHU", "1003004015", "Killa Sumak",
-                LocalDate.of(1988, 7, 21), Genero.FEMENINO, "killa.sumak@huertos.gob.ec", "0998877665", true);
+                LocalDate.of(1988, 7, 21), Genero.FEMENINO, "killa.sumak@huertos.gob.ec", "0998877665", true, true, true);
     }
 }

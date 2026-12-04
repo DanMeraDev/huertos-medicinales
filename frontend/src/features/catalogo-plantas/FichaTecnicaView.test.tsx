@@ -158,18 +158,14 @@ describe('FichaTecnicaView', () => {
       renderizar(colaDeCaballoDetalle, <p>Pie de la ficha</p>)
 
       const pie = screen.getByText('Pie de la ficha')
-      expect(pie.previousElementSibling).toBe(
-        screen.getByRole('complementary', { name: 'Contraindicaciones y precauciones' }),
-      )
+      expect(pie.previousElementSibling).toBe(screen.getByRole('region', { name: 'Fuente de información' }))
       expect(pie.nextElementSibling).toHaveClass('ficha-tecnica-volver-inferior')
     })
 
     it('sin pie deja las contraindicaciones justo antes del botón inferior de volver', () => {
       renderizar(colaDeCaballoDetalle)
 
-      expect(
-        screen.getByRole('complementary', { name: 'Contraindicaciones y precauciones' }).nextElementSibling,
-      ).toHaveClass('ficha-tecnica-volver-inferior')
+      expect(screen.getByRole('region', { name: 'Fuente de información' }).nextElementSibling).toHaveClass('ficha-tecnica-volver-inferior')
     })
   })
 
@@ -216,13 +212,22 @@ describe('FichaTecnicaView', () => {
       expect(derecha.lastElementChild).toBe(screen.getByText('Pie de la ficha'))
     })
 
-    it('sin pie termina la columna derecha con las contraindicaciones', () => {
+    it('sin pie termina la columna derecha con la fuente de información después de las contraindicaciones', () => {
       const { container } = renderizar(colaDeCaballoDetalle)
 
       const derecha = container.querySelectorAll<HTMLElement>('.ficha-tecnica-columna')[1]
-      expect(derecha.lastElementChild).toBe(
-        screen.getByRole('complementary', { name: 'Contraindicaciones y precauciones' }),
-      )
+      const contraindicaciones = screen.getByRole('complementary', { name: 'Contraindicaciones y precauciones' })
+      const fuente = screen.getByRole('region', { name: 'Fuente de información' })
+      expect(contraindicaciones.compareDocumentPosition(fuente) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(derecha.lastElementChild).toBe(fuente)
+      expect(
+        screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.'),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'Esta información es educativa y no reemplaza la consulta médica. Ante síntomas graves, acuda al establecimiento de salud del MSP más cercano.',
+        ),
+      ).toBeInTheDocument()
     })
   })
 })

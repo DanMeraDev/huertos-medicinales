@@ -18,6 +18,7 @@ const PASO_PREPARACION: SaberAncestralDetalleResponse = {
   ingredientesHerramientas: 'Chaquetaclla, chakana, compost de la comunidad',
   puntosBaseComunidad: 20,
   nombreInsigniaOficial: 'Guardián de la tierra',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.',
 }
 
 const PASO_ABONO: SaberAncestralDetalleResponse = {
@@ -34,6 +35,7 @@ const PASO_ABONO: SaberAncestralDetalleResponse = {
   ingredientesHerramientas: 'Ortiga, consuema, bidón de fermentación',
   puntosBaseComunidad: 20,
   nombreInsigniaOficial: 'Manos que abonan',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.',
 }
 
 const PASO_SIEMBRA: SaberAncestralDetalleResponse = {
@@ -50,6 +52,7 @@ const PASO_SIEMBRA: SaberAncestralDetalleResponse = {
   ingredientesHerramientas: 'Semillas de la bodega, chicha de jora, sahumerio',
   puntosBaseComunidad: 20,
   nombreInsigniaOficial: 'Sembrador de la Killa',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.',
 }
 
 const DETALLES = [PASO_PREPARACION, PASO_ABONO, PASO_SIEMBRA]

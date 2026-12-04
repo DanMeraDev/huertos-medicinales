@@ -221,3 +221,115 @@ describe('FormularioMovimientoHerramienta', () => {
     expect(campoCantidadIngreso()).toHaveValue(3)
   })
 })
+
+describe('FormularioMovimientoHerramienta en modo REDUCCION', () => {
+  function renderizarReduccion() {
+    render(
+      <MemoryRouter>
+        <FormularioMovimientoHerramienta modo="REDUCCION" />
+      </MemoryRouter>,
+    )
+  }
+
+  function campoCantidadReducir() {
+    return screen.getByLabelText('Cantidad a reducir')
+  }
+
+  async function pulsarReducir() {
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir cantidad' }))
+  }
+
+  it('mantiene cantidades bloqueadas hasta elegir de la lista y no muestra "Nueva herramienta"', async () => {
+    renderizarReduccion()
+
+    expect(campoCantidadActual()).toBeDisabled()
+    expect(campoCantidadReducir()).toBeDisabled()
+
+    await escribirHerramienta('Rastrillo')
+
+    expect(screen.queryByText('Nueva herramienta')).not.toBeInTheDocument()
+    expect(campoCantidadActual()).toBeDisabled()
+    expect(campoCantidadReducir()).toBeDisabled()
+
+    await userEvent.selectOptions(campoCategoria(), 'IMPLEMENTO')
+    expect(campoNombre()).toHaveValue('')
+    expect(campoCantidadActual()).toBeDisabled()
+  })
+
+  it('exige elegir una herramienta de la lista al enviar', async () => {
+    renderizarReduccion()
+
+    await escribirHerramienta('Pala')
+    await pulsarReducir()
+
+    expect(await screen.findByText('Elige una herramienta o implemento de la lista')).toBeInTheDocument()
+  })
+
+  it('bloquea la cantidad a reducir si la herramienta tiene cantidad 0', async () => {
+    renderizarReduccion()
+
+    await userEvent.selectOptions(campoCategoria(), 'HERRAMIENTA')
+    await userEvent.type(campoNombre(), 'ma')
+    await userEvent.click(await screen.findByRole('option', { name: 'Machete' }))
+
+    expect(campoCantidadActual()).toHaveValue('0')
+    expect(campoCantidadReducir()).toBeDisabled()
+    expect(screen.getByText('No hay unidades en bodega para reducir')).toBeInTheDocument()
+  })
+
+  it('muestra vista previa con resta, confirmación con Cancelar y confirma la reducción', async () => {
+    renderizarReduccion()
+    await elegirPala()
+
+    await userEvent.type(campoCantidadReducir(), '3')
+    expect(screen.getByText('Quedarán 12 en bodega')).toBeInTheDocument()
+
+    await pulsarReducir()
+    expect(screen.getByRole('dialog')).toHaveTextContent('¿Reducir 3 de Pala? Quedarán 12 en bodega.')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(campoNombre()).toHaveValue('Pala')
+    expect(campoCantidadReducir()).toHaveValue(3)
+
+    await pulsarReducir()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(await screen.findByText('Cantidad reducida: Pala, 12 en bodega')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver inventario' })).toHaveAttribute(
+      'href',
+      '/bodega/inventario?pestana=herramientas',
+    )
+    expect(campoCategoria()).toHaveValue('')
+    expect(campoNombre()).toHaveValue('')
+  })
+
+  it('si el back responde 400 por superar la cantidad actual muestra el error y actualiza la cantidad', async () => {
+    server.use(
+      http.get('*/api/bodega/herramientas/coincidencias', ({ request }) => {
+        const texto = new URL(request.url).searchParams.get('texto') ?? ''
+        const cantidad = texto === 'Pala' ? 10 : 15
+        return HttpResponse.json([
+          { id: 1, comunidadId: 1, categoria: 'HERRAMIENTA', nombre: 'Pala', cantidad, actualizadoEn: '2026-12-01T09:30:00' },
+        ])
+      }),
+      http.post('*/api/bodega/herramientas/:id/reducciones', () =>
+        HttpResponse.json(
+          { detail: 'Solo hay 10 en bodega. No se puede reducir más de esa cantidad' },
+          { status: 400 },
+        ),
+      ),
+    )
+
+    renderizarReduccion()
+    await elegirPala()
+    await userEvent.type(campoCantidadReducir(), '12')
+    await pulsarReducir()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(
+      await screen.findByText('Solo hay 10 en bodega. No se puede reducir más de esa cantidad'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(campoCantidadActual()).toHaveValue('10'))
+  })
+})

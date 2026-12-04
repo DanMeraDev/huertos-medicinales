@@ -10,6 +10,7 @@ function renderizarLogin() {
     <MemoryRouter initialEntries={['/login']}>
       <Routes>
         <Route path="/login" element={<LoginForm />} />
+        <Route path="/aceptacion-legal" element={<p>Aceptación legal</p>} />
         <Route path="/mi-comunidad" element={<p>Panel de la comunidad</p>} />
         <Route path="/cambiar-clave" element={<p>Cambio de clave</p>} />
       </Routes>
@@ -81,6 +82,28 @@ describe('LoginForm', () => {
     await ingresarCredenciales('rosa@correo.com', 'Password123!')
 
     expect(await screen.findByText('Cambio de clave')).toBeInTheDocument()
+  })
+
+  it('lleva a aceptación legal antes que a cambiar-clave cuando requiereAceptacionLegal es true', async () => {
+    server.use(
+      http.post('*/api/publico/auth/login', () =>
+        HttpResponse.json({
+          token: 'token-jwt',
+          tipoToken: 'Bearer',
+          id: 1,
+          correo: 'rosa@correo.com',
+          nombreCompleto: 'Rosa Quishpe',
+          rol: 'RESPONSABLE_COMUNIDAD',
+          requiereCambioClave: true,
+          requiereAceptacionLegal: true,
+        }),
+      ),
+    )
+    renderizarLogin()
+
+    await ingresarCredenciales('rosa@correo.com', 'Password123!')
+
+    expect(await screen.findByText('Aceptación legal')).toBeInTheDocument()
   })
 
   it('muestra el error y vacía la contraseña con credenciales incorrectas', async () => {
