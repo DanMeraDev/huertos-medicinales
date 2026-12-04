@@ -23,6 +23,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
@@ -65,6 +66,7 @@ class BodegaControllerTest {
     private static final String RUTA_REDUCIR_HERRAMIENTA = "/api/bodega/herramientas/7/reducciones";
     private static final String RUTA_INGRESOS_ABONO = "/api/bodega/abonos/ingresos";
     private static final String RUTA_COINCIDENCIAS_ABONO = "/api/bodega/abonos/coincidencias";
+    private static final String RUTA_REDUCIR_ABONO = "/api/bodega/abonos/9/reducciones";
     private static final String INGRESO_HERRAMIENTA_VALIDO = """
             {"categoria": "HERRAMIENTA", "nombre": "Pala", "cantidadIngreso": 1}
             """;
@@ -73,6 +75,9 @@ class BodegaControllerTest {
             """;
     private static final String INGRESO_ABONO_VALIDO = """
             {"categoria": "ABONO_ORGANICO", "nombre": "Bokashi", "unidad": "KILOGRAMOS", "cantidadIngreso": 10.5}
+            """;
+    private static final String REDUCCION_ABONO_VALIDA = """
+            {"cantidadReducir": 5.25}
             """;
 
     @Autowired
@@ -701,6 +706,92 @@ class BodegaControllerTest {
         mockMvc.perform(get(RUTA_COINCIDENCIAS_ABONO)
                         .param("categoria", "ABONO_ORGANICO")
                         .param("texto", "bok"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reducirCantidadAbonoDevuelve200ConRegistroActualizado() throws Exception {
+        when(bodegaService.reducirCantidadAbono(
+                eq("responsable@correo.com"), eq(9L), eq(new ReducirCantidadAbonoRequest(new BigDecimal("5.25")))))
+                .thenReturn(abonoResponse("Bokashi", new BigDecimal("30.25")));
+
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_ABONO_VALIDA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(9L))
+                .andExpect(jsonPath("$.nombre").value("Bokashi"))
+                .andExpect(jsonPath("$.cantidad").value(30.25));
+    }
+
+    @ParameterizedTest
+    @MethodSource("reduccionesAbonoInvalidas")
+    void reducirCantidadAbonoInvalidaDevuelve400ConElMensajeDelCampo(String json, String mensaje) throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.cantidadReducir").value(mensaje));
+    }
+
+    static Stream<Arguments> reduccionesAbonoInvalidas() {
+        return Stream.of(
+                Arguments.of("{}", "La cantidad a reducir es obligatoria"),
+                Arguments.of("""
+                        {"cantidadReducir": 0}
+                        """, "La cantidad a reducir debe ser mayor a 0"),
+                Arguments.of("""
+                        {"cantidadReducir": 1.234}
+                        """, "La cantidad admite hasta 2 decimales"));
+    }
+
+    @Test
+    void reducirCantidadAbonoQueSuperaStockDevuelve400ConDetalle() throws Exception {
+        when(bodegaService.reducirCantidadAbono(
+                eq("responsable@correo.com"), eq(9L), eq(new ReducirCantidadAbonoRequest(new BigDecimal("40")))))
+                .thenThrow(new ReglaNegocioException("Solo hay 35.5 kg en bodega. No se puede reducir más de esa cantidad"));
+
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"cantidadReducir": 40}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Solo hay 35.5 kg en bodega. No se puede reducir más de esa cantidad"));
+    }
+
+    @Test
+    void reducirCantidadAbonoInexistenteDevuelve404ConDetalle() throws Exception {
+        when(bodegaService.reducirCantidadAbono(
+                eq("responsable@correo.com"), eq(9L), eq(new ReducirCantidadAbonoRequest(new BigDecimal("5.25")))))
+                .thenThrow(new RecursoNoEncontradoException(
+                        "El abono o compost no existe en la bodega de tu comunidad"));
+
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponsable)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_ABONO_VALIDA))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("El abono o compost no existe en la bodega de tu comunidad"));
+    }
+
+    @Test
+    void reducirCantidadAbonoConRolTecnicoMspDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenTecnico)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_ABONO_VALIDA))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reducirCantidadAbonoSinTokenDevuelve403() throws Exception {
+        mockMvc.perform(post(RUTA_REDUCIR_ABONO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REDUCCION_ABONO_VALIDA))
                 .andExpect(status().isForbidden());
     }
 

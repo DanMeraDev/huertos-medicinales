@@ -16,6 +16,7 @@ import com.huertos.dto.HerramientaResponse;
 import com.huertos.dto.IngresoAbonoResponse;
 import com.huertos.dto.IngresoHerramientaResponse;
 import com.huertos.dto.MaterialVegetalResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.ReducirCantidadHerramientaRequest;
 import com.huertos.dto.RegistrarBajaMaterialRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
@@ -734,6 +735,66 @@ class BodegaServiceImplTest {
                 CORREO_RESPONSABLE, CategoriaAbono.ABONO_ORGANICO, " mus ");
 
         assertThat(resultado).extracting(AbonoResponse::nombre).containsExactly("Humus de lombriz");
+    }
+
+    @Test
+    void reducirCantidadAbonoRestaConDecimalesYGuardaSinEliminar() {
+        BodegaAbono bokashi = abono(5L, CategoriaAbono.ABONO_ORGANICO, "Bokashi",
+                UnidadAbono.KILOGRAMOS, "Fermentado", new BigDecimal("35.50"));
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByIdAndComunidadId(5L, 1L)).thenReturn(Optional.of(bokashi));
+        mapearAbonos();
+
+        AbonoResponse resultado = bodegaService.reducirCantidadAbono(
+                CORREO_RESPONSABLE, 5L, new ReducirCantidadAbonoRequest(new BigDecimal("5.25")));
+
+        assertThat(bokashi.getCantidad()).isEqualByComparingTo("30.25");
+        assertThat(resultado.cantidad()).isEqualByComparingTo("30.25");
+        verify(bodegaAbonoRepository).flush();
+        verify(bodegaAbonoRepository, never()).delete(any());
+        verify(bodegaAbonoRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void reducirCantidadAbonoDejaEnCeroSinEliminar() {
+        BodegaAbono biol = abono(6L, CategoriaAbono.ABONO_ORGANICO, "Biol",
+                UnidadAbono.LITROS, null, new BigDecimal("10.00"));
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByIdAndComunidadId(6L, 1L)).thenReturn(Optional.of(biol));
+        mapearAbonos();
+
+        AbonoResponse resultado = bodegaService.reducirCantidadAbono(
+                CORREO_RESPONSABLE, 6L, new ReducirCantidadAbonoRequest(new BigDecimal("10.00")));
+
+        assertThat(biol.getCantidad()).isEqualByComparingTo("0.00");
+        assertThat(resultado.cantidad()).isEqualByComparingTo("0.00");
+        verify(bodegaAbonoRepository).flush();
+        verify(bodegaAbonoRepository, never()).delete(any());
+    }
+
+    @Test
+    void reducirCantidadAbonoLanzaExcepcionCuandoSuperaCantidadActualSinCerosSobrantes() {
+        BodegaAbono bokashi = abono(5L, CategoriaAbono.ABONO_ORGANICO, "Bokashi",
+                UnidadAbono.KILOGRAMOS, null, new BigDecimal("35.50"));
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByIdAndComunidadId(5L, 1L)).thenReturn(Optional.of(bokashi));
+
+        assertThatThrownBy(() -> bodegaService.reducirCantidadAbono(
+                CORREO_RESPONSABLE, 5L, new ReducirCantidadAbonoRequest(new BigDecimal("40.00"))))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessage("Solo hay 35.5 kg en bodega. No se puede reducir más de esa cantidad");
+        assertThat(bokashi.getCantidad()).isEqualByComparingTo("35.50");
+    }
+
+    @Test
+    void reducirCantidadAbonoLanzaExcepcionCuandoNoExisteOEsDeOtraComunidad() {
+        when(comunidadRepository.findByResponsableCorreo(CORREO_RESPONSABLE)).thenReturn(Optional.of(comunidad));
+        when(bodegaAbonoRepository.findByIdAndComunidadId(99L, 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bodegaService.reducirCantidadAbono(
+                CORREO_RESPONSABLE, 99L, new ReducirCantidadAbonoRequest(new BigDecimal("1.00"))))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("El abono o compost no existe en la bodega de tu comunidad");
     }
 
     private BodegaAbono abono(Long id, CategoriaAbono categoria, String nombre,

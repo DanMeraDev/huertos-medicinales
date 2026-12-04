@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.huertos.dto.AbonoResponse;
 import com.huertos.dto.IngresoAbonoResponse;
+import com.huertos.dto.ReducirCantidadAbonoRequest;
 import com.huertos.dto.RegistrarIngresoAbonoRequest;
 import com.huertos.exception.ConflictoException;
+import com.huertos.exception.ReglaNegocioException;
 import com.huertos.model.CategoriaAbono;
 import com.huertos.model.UnidadAbono;
 import com.huertos.service.BodegaService;
@@ -137,6 +139,39 @@ class BodegaAbonoIntegrationTest {
                 .isInstanceOf(ConflictoException.class)
                 .hasMessage("Este abono se acaba de registrar. Vuelve a buscarlo para sumar el ingreso"));
         assertThat(contarRegistros()).isEqualTo(1);
+    }
+
+    @Test
+    void dosReduccionesSimultaneasQueSuperanElStockNoDejanCantidadNegativa() throws Exception {
+        Long id = registrar("Compost concurrencia", new BigDecimal("5.50")).abono().id();
+        CountDownLatch salida = new CountDownLatch(1);
+        Callable<AbonoResponse> reducir = () -> {
+            salida.await();
+            return bodegaService.reducirCantidadAbono(
+                    CORREO, id, new ReducirCantidadAbonoRequest(new BigDecimal("3.25")));
+        };
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+        List<Future<AbonoResponse>> resultados = List.of(hilos.submit(reducir), hilos.submit(reducir));
+        salida.countDown();
+
+        int exitos = 0;
+        List<Throwable> errores = new ArrayList<>();
+        for (Future<AbonoResponse> resultado : resultados) {
+            try {
+                resultado.get();
+                exitos++;
+            } catch (ExecutionException e) {
+                errores.add(e.getCause());
+            }
+        }
+        hilos.shutdown();
+
+        assertThat(exitos).isEqualTo(1);
+        assertThat(errores).hasSize(1)
+                .allSatisfy(error -> assertThat(error)
+                        .isInstanceOf(ReglaNegocioException.class)
+                        .hasMessage("Solo hay 2.25 kg en bodega. No se puede reducir más de esa cantidad"));
+        assertThat(cantidadGuardada(id)).isEqualByComparingTo("2.25");
     }
 
     private List<Throwable> ingresarALaVez(String nombre, BigDecimal cantidad) throws InterruptedException {
