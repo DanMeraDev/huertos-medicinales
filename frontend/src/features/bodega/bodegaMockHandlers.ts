@@ -1,10 +1,12 @@
 import { http, HttpResponse } from 'msw'
 import { normalizarTexto } from './normalizarTexto'
 import type {
+  AbonoResponse,
   HerramientaResponse,
   MaterialVegetalResponse,
   ReducirCantidadHerramientaRequest,
   RegistrarBajaMaterialRequest,
+  RegistrarIngresoAbonoRequest,
   RegistrarIngresoHerramientaRequest,
   RegistrarMaterialVegetalRequest,
 } from './types'
@@ -47,6 +49,65 @@ function validarIngresoHerramienta(cuerpo: RegistrarIngresoHerramientaRequest): 
     errores.cantidadIngreso = 'La cantidad de ingreso es obligatoria'
   } else if (cuerpo.cantidadIngreso < 1 || cuerpo.cantidadIngreso > 9999) {
     errores.cantidadIngreso = 'La cantidad de ingreso debe estar entre 1 y 9999'
+  }
+  return errores
+}
+
+export const mockAbonos: AbonoResponse[] = [
+  {
+    id: 1,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Bokashi',
+    unidad: 'KILOGRAMOS',
+    descripcion: 'Abono fermentado de uso general',
+    cantidad: 25,
+    actualizadoEn: '2026-12-01T09:30:00',
+  },
+  {
+    id: 2,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Biol',
+    unidad: 'LITROS',
+    descripcion: 'Fertilizante foliar líquido',
+    cantidad: 12,
+    actualizadoEn: '2026-12-01T09:30:00',
+  },
+  {
+    id: 3,
+    comunidadId: 1,
+    categoria: 'COMPOST',
+    nombre: 'Compost de cocina',
+    unidad: 'KILOGRAMOS',
+    descripcion: 'Compost maduro tamizado',
+    cantidad: 40,
+    actualizadoEn: '2026-12-01T09:30:00',
+  },
+]
+
+function validarIngresoAbono(cuerpo: RegistrarIngresoAbonoRequest): Record<string, string> {
+  const errores: Record<string, string> = {}
+  if (!cuerpo.categoria) {
+    errores.categoria = 'La categoría es obligatoria'
+  }
+  if (!cuerpo.nombre.trim()) {
+    errores.nombre = 'El nombre del abono o compost es obligatorio'
+  } else if (cuerpo.nombre.length > 100) {
+    errores.nombre = 'El nombre admite hasta 100 caracteres'
+  }
+  if (!cuerpo.unidad) {
+    errores.unidad = 'La unidad es obligatoria'
+  }
+  if (cuerpo.descripcion && cuerpo.descripcion.length > 300) {
+    errores.descripcion = 'La descripción admite hasta 300 caracteres'
+  }
+  if (cuerpo.cantidadIngreso === null) {
+    errores.cantidadIngreso = 'La cantidad de ingreso es obligatoria'
+  } else if (cuerpo.cantidadIngreso <= 0 || cuerpo.cantidadIngreso > 9999.99) {
+    errores.cantidadIngreso = 'La cantidad de ingreso debe ser mayor a 0 y menor o igual a 9999.99'
+  } else if (Math.round(cuerpo.cantidadIngreso * 100) !== cuerpo.cantidadIngreso * 100) {
+    errores.cantidadIngreso = 'La cantidad admite hasta 2 decimales'
   }
   return errores
 }
@@ -227,6 +288,61 @@ export const bodegaMockHandlers = [
           comunidadId: 1,
           categoria: cuerpo.categoria,
           nombre: cuerpo.nombre.trim().replace(/\s+/g, ' '),
+          cantidad: cuerpo.cantidadIngreso,
+          actualizadoEn: '2026-12-03T10:00:00',
+        },
+        nueva: true,
+      },
+      { status: 201 },
+    )
+  }),
+
+  http.get('*/api/bodega/abonos/coincidencias', ({ request }) => {
+    const parametros = new URL(request.url).searchParams
+    const categoria = parametros.get('categoria')
+    const texto = normalizarTexto(parametros.get('texto') ?? '')
+    if (texto.length < 2) {
+      return HttpResponse.json([])
+    }
+    return HttpResponse.json(
+      mockAbonos
+        .filter((abono) => abono.categoria === categoria)
+        .filter((abono) => normalizarTexto(abono.nombre).includes(texto))
+        .slice(0, 10),
+    )
+  }),
+
+  http.post('*/api/bodega/abonos/ingresos', async ({ request }) => {
+    const cuerpo = (await request.json()) as RegistrarIngresoAbonoRequest
+    const errores = validarIngresoAbono(cuerpo)
+    if (Object.keys(errores).length > 0) {
+      return HttpResponse.json({ detail: 'Datos no válidos', errores }, { status: 400 })
+    }
+
+    const existente = mockAbonos.find(
+      (abono) =>
+        abono.categoria === cuerpo.categoria &&
+        normalizarTexto(abono.nombre) === normalizarTexto(cuerpo.nombre),
+    )
+    if (existente) {
+      return HttpResponse.json({
+        abono: {
+          ...existente,
+          cantidad: Number((existente.cantidad + Number(cuerpo.cantidadIngreso)).toFixed(2)),
+        },
+        nueva: false,
+      })
+    }
+
+    return HttpResponse.json(
+      {
+        abono: {
+          id: 200,
+          comunidadId: 1,
+          categoria: cuerpo.categoria,
+          nombre: cuerpo.nombre.trim().replace(/\s+/g, ' '),
+          unidad: cuerpo.unidad,
+          descripcion: cuerpo.descripcion.trim() || null,
           cantidad: cuerpo.cantidadIngreso,
           actualizadoEn: '2026-12-03T10:00:00',
         },
