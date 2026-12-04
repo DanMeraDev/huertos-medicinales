@@ -82,17 +82,20 @@ export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionCheckl
           const respuesta = respuestas[indice]
           if (!respuesta) return null
 
+          const idDescripcion = `checklist-descripcion-${paso.id}`
           const idObservacion = `checklist-observacion-${paso.id}`
 
           return (
             <li key={paso.id} className="checklist-paso">
-              <p className="checklist-paso-descripcion">{paso.descripcion}</p>
+              <p id={idDescripcion} className="checklist-paso-descripcion">
+                {paso.descripcion}
+              </p>
 
               <label className="checklist-paso-marca">
                 <input
                   type="checkbox"
                   checked={respuesta.realizado}
-                  aria-describedby={respuesta.realizado ? undefined : idObservacion}
+                  aria-describedby={idDescripcion}
                   onChange={(evento) =>
                     responder(indice, {
                       pasoId: paso.id,
@@ -114,6 +117,7 @@ export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionCheckl
                     className="campo-control"
                     type="text"
                     maxLength={300}
+                    aria-describedby={idDescripcion}
                     value={respuesta.observacion ?? ''}
                     placeholder="Opcional: cuenta qué impidió realizar este paso"
                     onChange={(evento) =>
@@ -130,6 +134,11 @@ export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionCheckl
           )
         })}
       </ol>
+
+      <p className="checklist-pasos-fuente">
+        Fuente: MSP (2017). Implementación de huertos medicinales en los establecimientos de salud del
+        primer nivel de atención. Lineamientos.
+      </p>
     </section>
   )
 }

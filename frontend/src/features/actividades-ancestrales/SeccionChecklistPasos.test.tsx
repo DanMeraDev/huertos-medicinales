@@ -104,6 +104,26 @@ describe('SeccionChecklistPasos', () => {
     expect(alCambiar).toHaveBeenLastCalledWith([{ pasoId: 201, realizado: false, observacion: null }])
   })
 
+  it('muestra la fuente del MSP debajo de los pasos', async () => {
+    mockObtenerPasos.mockResolvedValue(pasosSaberTres)
+
+    render(<SeccionChecklistPasos saberId={3} alCambiar={vi.fn()} />)
+
+    await screen.findByText('Retira la maleza con machete.')
+    expect(screen.getByText(/fuente: msp \(2017\)/i)).toBeInTheDocument()
+  })
+
+  it('asocia cada casilla con el texto del paso para lectores de pantalla', async () => {
+    mockObtenerPasos.mockResolvedValue(pasosSaberTres)
+
+    render(<SeccionChecklistPasos saberId={3} alCambiar={vi.fn()} />)
+
+    await screen.findByText('Retira la maleza con machete.')
+    const casillas = screen.getAllByRole('checkbox')
+    expect(casillas[0]).toHaveAccessibleDescription('Retira la maleza con machete.')
+    expect(casillas[1]).toHaveAccessibleDescription('Deja reposar la tierra 15 días.')
+  })
+
   it('no renderiza nada cuando el saber aún no tiene pasos', async () => {
     mockObtenerPasos.mockResolvedValue([])
 

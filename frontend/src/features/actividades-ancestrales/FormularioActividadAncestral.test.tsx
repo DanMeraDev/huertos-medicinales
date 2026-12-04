@@ -234,6 +234,23 @@ describe('FormularioActividadAncestral', () => {
     )
   })
 
+  it('envía directo sin checklist cuando el saber no tiene pasos registrados', async () => {
+    const user = userEvent.setup()
+    mockObtenerPasos.mockResolvedValue([])
+    render(<FormularioActividadAncestral />)
+
+    await llenarFormulario(user)
+    await user.click(screen.getByRole('button', { name: /enviar a revisión msp/i }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /¡actividad ancestral registrada! quedó en revisión del técnico msp/i,
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(mockRegistrarActividad).toHaveBeenCalledWith(
+      expect.objectContaining({ respuestasChecklist: [] }),
+    )
+  })
+
   it('envía directo cuando todos los pasos del checklist están marcados', async () => {
     const user = userEvent.setup()
     mockObtenerPasos.mockResolvedValue(pasosChecklist)

@@ -74,3 +74,11 @@
   accent-color: #466927;
   cursor: pointer;
 }
+
+.checklist-pasos-fuente {
+  margin: 0;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid #dce6d5;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
