@@ -1,5 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { useSesion } from './api/sesion'
 import { Layout } from './components/Layout'
+import { AceptacionLegalPage } from './pages/AceptacionLegalPage'
 import { CambiarClavePage } from './pages/CambiarClavePage'
 import { CrearUsuarioPage } from './pages/CrearUsuarioPage'
 import { CalendarioLunarPage } from './pages/CalendarioLunarPage'
@@ -34,7 +36,35 @@ import { RevisionActividadesPage } from './pages/RevisionActividadesPage'
 import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
 
+const RUTAS_PUBLICAS = [
+  '/',
+  '/comunidades',
+  '/catalogo-plantas',
+  '/saberes-ancestrales',
+  '/calendario-lunar',
+  '/ranking/comunidades',
+  '/ranking/voluntarios',
+  '/consulta-miembro',
+  '/solicitar-comunidad',
+  '/referencias',
+  '/login',
+  '/aceptacion-legal',
+]
+
+function esRutaPublicaOExenta(pathname: string): boolean {
+  return RUTAS_PUBLICAS.some((ruta) =>
+    ruta === '/' ? pathname === '/' : pathname === ruta || pathname.startsWith(`${ruta}/`),
+  )
+}
+
 export default function App() {
+  const sesion = useSesion()
+  const ubicacion = useLocation()
+
+  if (sesion?.requiereAceptacionLegal && !esRutaPublicaOExenta(ubicacion.pathname)) {
+    return <Navigate to="/aceptacion-legal" replace />
+  }
+
   return (
     <Layout>
       <Routes>
@@ -45,6 +75,7 @@ export default function App() {
         <Route path="/admin/plantas/nueva" element={<AdminCrearPlantaPage />} />
         <Route path="/admin/plantas/:id/editar" element={<AdminEditarPlantaPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/aceptacion-legal" element={<AceptacionLegalPage />} />
         <Route path="/cambiar-clave" element={<CambiarClavePage />} />
         <Route path="/mi-comunidad" element={<MiComunidadPage />} />
         <Route path="/huerto/configuracion" element={<ConfiguracionHuertoPage />} />
