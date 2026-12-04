@@ -27,4 +27,6 @@ public interface BodegaMapper {
 
     @Mapping(source = "comunidad.id", target = "comunidadId")
     HerramientaResponse toHerramientaResponse(BodegaHerramienta herramienta);
+
+    List<HerramientaResponse> toHerramientaResponseList(List<BodegaHerramienta> herramientas);
 }
