@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { cerrarSesion, useSesion, type RolUsuario } from '../api/sesion'
 import { KintiGuia } from './KintiGuia'
+import { PiePaginaLegal } from './PiePaginaLegal'
 import './Layout.css'
 
 interface LayoutProps {
@@ -242,6 +243,7 @@ export function Layout({ children }: LayoutProps) {
       )}
 
       <main className="layout-contenido">{children}</main>
+      <PiePaginaLegal />
     </div>
   )
 }
