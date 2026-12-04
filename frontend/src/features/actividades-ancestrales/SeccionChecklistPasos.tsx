@@ -1,0 +1,135 @@
+import { useEffect, useEffectEvent, useState, type Ref } from 'react'
+import {
+  obtenerPasosChecklistSaber,
+  type PasoChecklistDto,
+  type RespuestaPasoChecklistDto,
+} from './actividadesAncestralesApi'
+import './SeccionChecklistPasos.css'
+
+export interface SeccionChecklistPasosProps {
+  saberId: number | null
+  alCambiar: (respuestas: RespuestaPasoChecklistDto[]) => void
+  ref?: Ref<HTMLElement>
+}
+
+export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionChecklistPasosProps) {
+  const [pasos, setPasos] = useState<PasoChecklistDto[]>([])
+  const [respuestas, setRespuestas] = useState<RespuestaPasoChecklistDto[]>([])
+  const publicarRespuestas = useEffectEvent((siguientes: RespuestaPasoChecklistDto[]) => {
+    alCambiar(siguientes)
+  })
+
+  useEffect(() => {
+    if (saberId === null) {
+      setPasos([])
+      setRespuestas([])
+      publicarRespuestas([])
+      return
+    }
+
+    let vigente = true
+    setPasos([])
+    setRespuestas([])
+    publicarRespuestas([])
+
+    obtenerPasosChecklistSaber(saberId)
+      .then((lista) => {
+        if (!vigente) return
+        const nuevas = lista.map((paso) => ({
+          pasoId: paso.id,
+          realizado: false,
+          observacion: null,
+        }))
+        setPasos(lista)
+        setRespuestas(nuevas)
+        publicarRespuestas(nuevas)
+      })
+      .catch(() => {
+        if (!vigente) return
+        setPasos([])
+        setRespuestas([])
+      })
+
+    return () => {
+      vigente = false
+    }
+  }, [saberId])
+
+  if (pasos.length === 0) return null
+
+  function responder(indice: number, siguiente: RespuestaPasoChecklistDto) {
+    const nuevas = respuestas.map((respuesta, posicion) =>
+      posicion === indice ? siguiente : respuesta,
+    )
+    setRespuestas(nuevas)
+    alCambiar(nuevas)
+  }
+
+  return (
+    <section
+      className="checklist-pasos"
+      aria-label="Pasos recomendados por el MSP"
+      tabIndex={-1}
+      ref={ref}
+    >
+      <h3 className="checklist-pasos-titulo">Pasos recomendados por el MSP</h3>
+      <p className="checklist-pasos-ayuda">
+        Marca los pasos que tu comunidad realizó. Puedes enviar aunque falte alguno.
+      </p>
+
+      <ol className="checklist-pasos-lista">
+        {pasos.map((paso, indice) => {
+          const respuesta = respuestas[indice]
+          if (!respuesta) return null
+
+          const idObservacion = `checklist-observacion-${paso.id}`
+
+          return (
+            <li key={paso.id} className="checklist-paso">
+              <p className="checklist-paso-descripcion">{paso.descripcion}</p>
+
+              <label className="checklist-paso-marca">
+                <input
+                  type="checkbox"
+                  checked={respuesta.realizado}
+                  aria-describedby={respuesta.realizado ? undefined : idObservacion}
+                  onChange={(evento) =>
+                    responder(indice, {
+                      pasoId: paso.id,
+                      realizado: evento.target.checked,
+                      observacion: evento.target.checked ? null : respuesta.observacion,
+                    })
+                  }
+                />
+                Lo realizamos
+              </label>
+
+              {!respuesta.realizado && (
+                <div className="campo">
+                  <label className="campo-etiqueta" htmlFor={idObservacion}>
+                    ¿Por qué no se realizó?
+                  </label>
+                  <input
+                    id={idObservacion}
+                    className="campo-control"
+                    type="text"
+                    maxLength={300}
+                    value={respuesta.observacion ?? ''}
+                    placeholder="Opcional: cuenta qué impidió realizar este paso"
+                    onChange={(evento) =>
+                      responder(indice, {
+                        pasoId: paso.id,
+                        realizado: false,
+                        observacion: evento.target.value || null,
+                      })
+                    }
+                  />
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
