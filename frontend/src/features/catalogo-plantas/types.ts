@@ -30,6 +30,7 @@ export interface PlantaResumen {
   cualidadTermica: CualidadTermica
   categorias: CategoriaUso[]
   fotografiaUrl: string | null
+  fuenteInformacion?: string | null
 }
 
 export interface PlantaDetalle {
@@ -49,6 +50,7 @@ export interface PlantaDetalle {
   contraindicaciones: string | null
   categorias: CategoriaUso[]
   fotografiaUrl: string | null
+  fuenteInformacion?: string | null
 }
 
 export const INSIGNIAS_TERMICAS: Record<CualidadTermica, InsigniaProps> = {
