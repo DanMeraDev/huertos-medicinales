@@ -4,6 +4,7 @@ import type {
   AbonoResponse,
   HerramientaResponse,
   MaterialVegetalResponse,
+  ReducirCantidadAbonoRequest,
   ReducirCantidadHerramientaRequest,
   RegistrarBajaMaterialRequest,
   RegistrarIngresoAbonoRequest,
@@ -83,6 +84,16 @@ export const mockAbonos: AbonoResponse[] = [
     descripcion: 'Compost maduro tamizado',
     cantidad: 40,
     actualizadoEn: '2026-12-01T09:30:00',
+  },
+  {
+    id: 4,
+    comunidadId: 1,
+    categoria: 'ABONO_ORGANICO',
+    nombre: 'Estiércol seco',
+    unidad: 'KILOGRAMOS',
+    descripcion: 'Abono sólido en espera de reposición',
+    cantidad: 0,
+    actualizadoEn: '2026-11-28T16:45:00',
   },
 ]
 
@@ -451,6 +462,48 @@ export const bodegaMockHandlers = [
     return HttpResponse.json({
       ...herramienta,
       cantidad: herramienta.cantidad - cuerpo.cantidadReducir,
+    })
+  }),
+
+  http.post('*/api/bodega/abonos/:id/reducciones', async ({ params, request }) => {
+    const id = Number(params.id)
+    const cuerpo = (await request.json()) as ReducirCantidadAbonoRequest
+    const abono = mockAbonos.find((item) => item.id === id)
+    if (!abono) {
+      return HttpResponse.json(
+        { detail: 'El abono o compost no existe en la bodega de tu comunidad' },
+        { status: 404 },
+      )
+    }
+    if (cuerpo.cantidadReducir === null || cuerpo.cantidadReducir === undefined) {
+      return HttpResponse.json(
+        { detail: 'Datos no válidos', errores: { cantidadReducir: 'La cantidad a reducir es obligatoria' } },
+        { status: 400 },
+      )
+    }
+    if (cuerpo.cantidadReducir <= 0) {
+      return HttpResponse.json(
+        { detail: 'Datos no válidos', errores: { cantidadReducir: 'La cantidad a reducir debe ser mayor a 0' } },
+        { status: 400 },
+      )
+    }
+    if (Math.round(cuerpo.cantidadReducir * 100) !== cuerpo.cantidadReducir * 100) {
+      return HttpResponse.json(
+        { detail: 'Datos no válidos', errores: { cantidadReducir: 'La cantidad admite hasta 2 decimales' } },
+        { status: 400 },
+      )
+    }
+    if (cuerpo.cantidadReducir > abono.cantidad) {
+      const unidad = abono.unidad === 'KILOGRAMOS' ? 'kg' : 'L'
+      const cantidad = Number(abono.cantidad.toFixed(2))
+      return HttpResponse.json(
+        { detail: `Solo hay ${cantidad} ${unidad} en bodega. No se puede reducir más de esa cantidad` },
+        { status: 400 },
+      )
+    }
+    return HttpResponse.json({
+      ...abono,
+      cantidad: Number((abono.cantidad - cuerpo.cantidadReducir).toFixed(2)),
     })
   }),
 ]

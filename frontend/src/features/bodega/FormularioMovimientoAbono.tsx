@@ -7,7 +7,7 @@ import { Modal } from '../../components/Modal'
 import { Notificacion } from '../../components/Notificacion'
 import { Selector, type OpcionSelector } from '../../components/Selector'
 import { BuscadorNombreBodega } from './BuscadorNombreBodega'
-import { buscarCoincidenciasAbono, registrarIngresoAbono } from './bodegaApi'
+import { buscarCoincidenciasAbono, reducirCantidadAbono, registrarIngresoAbono } from './bodegaApi'
 import { formatearCantidadAbono, leerCantidadDecimal } from './formatearCantidadAbono'
 import { normalizarTexto } from './normalizarTexto'
 import { raizNombre } from './raizNombre'
@@ -20,7 +20,7 @@ import type {
 import './FormularioMovimientoAbono.css'
 
 export interface FormularioMovimientoAbonoProps {
-  modo: 'INGRESO'
+  modo: 'INGRESO' | 'REDUCCION'
 }
 
 type ModoMovimiento = FormularioMovimientoAbonoProps['modo']
@@ -37,10 +37,12 @@ const OPCIONES_UNIDAD: OpcionSelector[] = [
 
 const ETIQUETA_CANTIDAD: Record<ModoMovimiento, string> = {
   INGRESO: 'Cantidad de ingreso',
+  REDUCCION: 'Cantidad a reducir',
 }
 
 const TEXTO_BOTON: Record<ModoMovimiento, string> = {
   INGRESO: 'Registrar ingreso',
+  REDUCCION: 'Reducir cantidad',
 }
 
 interface BusquedaRealizada {
@@ -79,18 +81,31 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [parecido, setParecido] = useState<AbonoResponse | null>(null)
+  const [confirmandoReduccion, setConfirmandoReduccion] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
+  const esReduccion = modo === 'REDUCCION'
   const coincidencias =
     busqueda && busqueda.categoria === categoria && busqueda.texto === nombre ? busqueda.resultado : []
   const existente = elegido ?? coincidencias.find((opcion) => mismoNombre(opcion.nombre, nombre)) ?? null
   const hayNombre = nombre.trim() !== ''
-  const esExistente = Boolean(existente)
-  const unidadEfectiva: UnidadAbono = existente ? existente.unidad : unidad
-  const descripcionEfectiva = existente ? (existente.descripcion ?? '') : descripcion
-  const cantidadActual = existente?.cantidad ?? 0
+  const camposHabilitados = esReduccion ? Boolean(elegido) : hayNombre
+  const esExistente = esReduccion || Boolean(existente)
+  const abonoActivo = esReduccion ? elegido : existente
+  const unidadEfectiva: UnidadAbono = abonoActivo ? abonoActivo.unidad : unidad
+  const descripcionEfectiva = abonoActivo ? (abonoActivo.descripcion ?? '') : descripcion
+  const cantidadActual = abonoActivo?.cantidad ?? 0
   const ingreso = leerCantidadDecimal(cantidadIngreso)
   const ingresoValido = ingreso !== null && ingreso > 0
+  const sinStockParaReducir = esReduccion && Boolean(elegido) && cantidadActual <= 0
+  const cantidadHabilitada = camposHabilitados && !sinStockParaReducir
+  const vistaPrevia = esReduccion
+    ? elegido && ingresoValido && ingreso <= cantidadActual
+      ? cantidadActual - ingreso
+      : null
+    : hayNombre && ingresoValido
+      ? cantidadActual + ingreso
+      : null
 
   function mostrarError(error: unknown) {
     if (error instanceof ApiError && error.errores) {
@@ -185,12 +200,68 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
 
   function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (esReduccion) {
+      const erroresReduccion: Record<string, string> = {}
+      if (!categoria) erroresReduccion.categoria = 'La categoría es obligatoria'
+      if (!elegido) erroresReduccion.nombre = 'Elige un abono o compost de la lista'
+      if (elegido && cantidadActual > 0) {
+        if (!cantidadIngreso.trim()) {
+          erroresReduccion.cantidadReducir = 'La cantidad a reducir es obligatoria'
+        } else if (ingreso === null || ingreso <= 0) {
+          erroresReduccion.cantidadReducir = 'La cantidad a reducir debe ser mayor a 0'
+        } else if (Math.round(ingreso * 100) !== ingreso * 100) {
+          erroresReduccion.cantidadReducir = 'La cantidad admite hasta 2 decimales'
+        }
+      }
+      if (Object.keys(erroresReduccion).length > 0 || sinStockParaReducir) {
+        setErrores(erroresReduccion)
+        return
+      }
+      setErrores({})
+      setAviso(null)
+      setConfirmandoReduccion(true)
+      return
+    }
     void conEnvio(async () => {
       const similar = await buscarParecido()
       if (similar) {
         setParecido(similar)
       } else {
         await registrar()
+      }
+    })
+  }
+
+  async function actualizarCantidadReal(abono: AbonoResponse) {
+    try {
+      const lista = await buscarCoincidenciasAbono(abono.categoria, abono.nombre)
+      const actualizado = lista.find((item) => item.id === abono.id)
+      if (actualizado) {
+        setElegido(actualizado)
+      }
+    } catch {
+      return
+    }
+  }
+
+  function confirmarReduccion() {
+    if (!elegido || ingreso === null) return
+    const abono = elegido
+    const cantidadAReducir = ingreso
+    setConfirmandoReduccion(false)
+    void conEnvio(async () => {
+      try {
+        const respuesta = await reducirCantidadAbono(abono.id, { cantidadReducir: cantidadAReducir })
+        const textoTotal = formatearCantidadAbono(respuesta.cantidad, respuesta.unidad)
+        setAviso({ tipo: 'exito', mensaje: `Cantidad reducida: ${respuesta.nombre}, ${textoTotal} en bodega` })
+        limpiarFormulario()
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 400 && !error.errores) {
+          setErrores({ cantidadReducir: error.message })
+          await actualizarCantidadReal(abono)
+          return
+        }
+        throw error
       }
     })
   }
@@ -246,10 +317,10 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
             setUnidad(valor as UnidadAbono)
             setErrores((previos) => ({ ...previos, unidad: '' }))
           }}
-          disabled={!hayNombre || esExistente}
+          disabled={!camposHabilitados || esExistente}
           error={errores.unidad}
         />
-        {hayNombre && !esExistente && (
+        {!esReduccion && hayNombre && !esExistente && (
           <p className="formulario-abono-ayuda">
             La unidad se define al crear el registro y no cambia después (kg para sólidos, L para líquidos)
           </p>
@@ -271,7 +342,7 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
             setErrores((previos) => ({ ...previos, descripcion: '' }))
           }}
           readOnly={esExistente}
-          disabled={!hayNombre}
+          disabled={!camposHabilitados}
           aria-invalid={Boolean(errores.descripcion)}
           aria-describedby={errores.descripcion ? idErrorDescripcion : undefined}
         />
@@ -286,12 +357,12 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
         <div className="formulario-abono-actual">
           <CampoTexto
             etiqueta="Cantidad actual"
-            valor={hayNombre ? formatearCantidadAbono(cantidadActual, unidadEfectiva) : ''}
+            valor={camposHabilitados ? formatearCantidadAbono(cantidadActual, unidadEfectiva) : ''}
             alCambiar={() => undefined}
             readOnly
-            disabled={!hayNombre}
+            disabled={!camposHabilitados}
           />
-          {hayNombre && !esExistente && <span className="formulario-abono-nuevo">Nuevo abono</span>}
+          {!esReduccion && hayNombre && !esExistente && <span className="formulario-abono-nuevo">Nuevo abono</span>}
         </div>
 
         <CampoTexto
@@ -301,24 +372,44 @@ export function FormularioMovimientoAbono({ modo }: FormularioMovimientoAbonoPro
           valor={cantidadIngreso}
           alCambiar={(valor) => {
             setCantidadIngreso(valor)
-            setErrores((previos) => ({ ...previos, cantidadIngreso: '' }))
+            setErrores((previos) => ({ ...previos, cantidadIngreso: '', cantidadReducir: '' }))
           }}
-          disabled={!hayNombre}
-          error={errores.cantidadIngreso}
+          disabled={!cantidadHabilitada}
+          error={
+            sinStockParaReducir
+              ? 'No hay cantidad en bodega para reducir'
+              : (errores.cantidadReducir ?? errores.cantidadIngreso)
+          }
         />
       </div>
 
-      {hayNombre && ingresoValido && (
+      {vistaPrevia !== null && (
         <p className="formulario-abono-total">
-          {`Quedarán ${formatearCantidadAbono(cantidadActual + ingreso, unidadEfectiva)} en bodega`}
+          {`Quedarán ${formatearCantidadAbono(vistaPrevia, unidadEfectiva)} en bodega`}
         </p>
       )}
 
       <div className="formulario-abono-acciones">
-        <Boton type="submit" disabled={enviando}>
+        <Boton type="submit" disabled={enviando || sinStockParaReducir}>
           {TEXTO_BOTON[modo]}
         </Boton>
       </div>
+
+      {confirmandoReduccion && elegido && ingreso !== null && (
+        <Modal
+          abierto
+          titulo={`¿Reducir ${formatearCantidadAbono(ingreso, elegido.unidad)} de ${elegido.nombre}? Quedarán ${formatearCantidadAbono(cantidadActual - ingreso, elegido.unidad)} en bodega.`}
+          textoCancelar="Cancelar"
+          alCancelar={() => setConfirmandoReduccion(false)}
+          acciones={
+            <Boton onClick={confirmarReduccion} disabled={enviando}>
+              Confirmar
+            </Boton>
+          }
+        >
+          <p>Esta acción actualizará la cantidad disponible en bodega.</p>
+        </Modal>
+      )}
 
       {parecido && (
         <Modal

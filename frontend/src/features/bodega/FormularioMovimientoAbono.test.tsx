@@ -173,3 +173,133 @@ describe('FormularioMovimientoAbono', () => {
     expect(campoCantidadIngreso()).toHaveValue('4.5')
   })
 })
+
+describe('FormularioMovimientoAbono en modo REDUCCION', () => {
+  function renderizarReduccion() {
+    render(
+      <MemoryRouter>
+        <FormularioMovimientoAbono modo="REDUCCION" />
+      </MemoryRouter>,
+    )
+  }
+
+  function campoCantidadReducir() {
+    return screen.getByLabelText('Cantidad a reducir')
+  }
+
+  async function pulsarReducir() {
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir cantidad' }))
+  }
+
+  it('mantiene unidad, descripción y cantidades bloqueadas hasta elegir de la lista y no muestra "Nuevo abono"', async () => {
+    renderizarReduccion()
+
+    expect(campoUnidad()).toBeDisabled()
+    expect(campoDescripcion()).toBeDisabled()
+    expect(campoCantidadActual()).toBeDisabled()
+    expect(campoCantidadReducir()).toBeDisabled()
+
+    await escribirAbono('Humus nuevo')
+
+    expect(screen.queryByText('Nuevo abono')).not.toBeInTheDocument()
+    expect(campoUnidad()).toBeDisabled()
+    expect(campoCantidadActual()).toBeDisabled()
+    expect(campoCantidadReducir()).toBeDisabled()
+
+    await userEvent.selectOptions(campoCategoria(), 'COMPOST')
+    expect(campoNombre()).toHaveValue('')
+    expect(campoCantidadActual()).toBeDisabled()
+  })
+
+  it('exige elegir un abono o compost de la lista al enviar', async () => {
+    renderizarReduccion()
+
+    await escribirAbono('Bokashi')
+    await pulsarReducir()
+
+    expect(await screen.findByText('Elige un abono o compost de la lista')).toBeInTheDocument()
+  })
+
+  it('bloquea la cantidad a reducir si el abono tiene cantidad 0', async () => {
+    renderizarReduccion()
+
+    await userEvent.selectOptions(campoCategoria(), 'ABONO_ORGANICO')
+    await userEvent.type(campoNombre(), 'est')
+    await userEvent.click(await screen.findByRole('option', { name: 'Estiércol seco' }))
+
+    expect(campoCantidadActual()).toHaveValue('0 kg')
+    expect(campoCantidadReducir()).toBeDisabled()
+    expect(screen.getByText('No hay cantidad en bodega para reducir')).toBeInTheDocument()
+  })
+
+  it('muestra unidad y descripción solo lectura, acepta coma y punto, confirma/cancela y notifica', async () => {
+    renderizarReduccion()
+    await elegirBokashi()
+
+    expect(campoUnidad()).toBeDisabled()
+    expect(campoUnidad()).toHaveValue('KILOGRAMOS')
+    expect(campoDescripcion()).toHaveAttribute('readonly')
+    expect(campoDescripcion()).toHaveValue('Abono fermentado de uso general')
+    expect(campoCantidadActual()).toHaveValue('25 kg')
+
+    await userEvent.type(campoCantidadReducir(), '5,25')
+    expect(screen.getByText('Quedarán 19.75 kg en bodega')).toBeInTheDocument()
+
+    await pulsarReducir()
+    expect(screen.getByRole('dialog')).toHaveTextContent('¿Reducir 5.25 kg de Bokashi? Quedarán 19.75 kg en bodega.')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(campoNombre()).toHaveValue('Bokashi')
+    expect(campoCantidadReducir()).toHaveValue('5,25')
+
+    await pulsarReducir()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(await screen.findByText('Cantidad reducida: Bokashi, 19.75 kg en bodega')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver inventario' })).toHaveAttribute(
+      'href',
+      '/bodega/inventario?pestana=abonos',
+    )
+    expect(campoCategoria()).toHaveValue('')
+    expect(campoNombre()).toHaveValue('')
+  })
+
+  it('si el back responde 400 por superar la cantidad actual muestra el error y actualiza la cantidad real', async () => {
+    server.use(
+      http.get('*/api/bodega/abonos/coincidencias', ({ request }) => {
+        const texto = new URL(request.url).searchParams.get('texto') ?? ''
+        const cantidad = texto === 'Bokashi' ? 10 : 25
+        return HttpResponse.json([
+          {
+            id: 1,
+            comunidadId: 1,
+            categoria: 'ABONO_ORGANICO',
+            nombre: 'Bokashi',
+            unidad: 'KILOGRAMOS',
+            descripcion: 'Abono fermentado de uso general',
+            cantidad,
+            actualizadoEn: '2026-12-01T09:30:00',
+          },
+        ])
+      }),
+      http.post('*/api/bodega/abonos/:id/reducciones', () =>
+        HttpResponse.json(
+          { detail: 'Solo hay 10 kg en bodega. No se puede reducir más de esa cantidad' },
+          { status: 400 },
+        ),
+      ),
+    )
+
+    renderizarReduccion()
+    await elegirBokashi()
+    await userEvent.type(campoCantidadReducir(), '15')
+    await pulsarReducir()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(
+      await screen.findByText('Solo hay 10 kg en bodega. No se puede reducir más de esa cantidad'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(campoCantidadActual()).toHaveValue('10 kg'))
+  })
+})

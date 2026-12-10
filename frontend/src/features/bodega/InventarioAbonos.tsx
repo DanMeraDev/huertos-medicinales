@@ -124,6 +124,9 @@ export function InventarioAbonos({ comunidadId, esResponsable }: InventarioAbono
       {esResponsable && (
         <div className="inventario-abonos-acciones">
           <Boton onClick={() => navigate('/bodega/ingreso-abono')}>Registrar ingreso</Boton>
+          <Boton variante="secundario" onClick={() => navigate('/bodega/reducir-abono')}>
+            Reducir cantidad
+          </Boton>
         </div>
       )}
       {renderizarContenido()}

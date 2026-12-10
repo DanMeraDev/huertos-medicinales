@@ -9,6 +9,7 @@ import type {
   IngresoHerramientaResponse,
   MaterialVegetalResponse,
   PlantaResumen,
+  ReducirCantidadAbonoRequest,
   ReducirCantidadHerramientaRequest,
   RegistrarBajaMaterialRequest,
   RegistrarIngresoAbonoRequest,
@@ -79,4 +80,11 @@ export function registrarIngresoAbono(
   data: RegistrarIngresoAbonoRequest,
 ): Promise<IngresoAbonoResponse> {
   return apiPost<IngresoAbonoResponse>('/bodega/abonos/ingresos', data)
+}
+
+export function reducirCantidadAbono(
+  id: number,
+  data: ReducirCantidadAbonoRequest,
+): Promise<AbonoResponse> {
+  return apiPost<AbonoResponse>(`/bodega/abonos/${id}/reducciones`, data)
 }
