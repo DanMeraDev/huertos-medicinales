@@ -118,12 +118,12 @@ En `ConfiguracionHuertoPage.tsx` (`/huerto/configuracion`) el espacio del huerto
 ### 4.1. Objetos Boundary (Frontend React - `frontend/src/`)
 - [x] **Componente compartido (`frontend/src/components/`):**
   - `VisorGaleriaHuerto.tsx` + `VisorGaleriaHuerto.css`: componente reutilizable en `#195` y `#196`. **Define sus propios tipos de props** (`MedioGaleriaItem`: `{ id: number; tipo: 'FOTO' | 'YOUTUBE'; rutaFoto: string | null; youtubeVideoId: string | null; descripcion: string | null; orden: number }`, `indiceInicial?: number`, `alCerrar?: () => void`) sin importar `types.ts` de ninguna feature (cumpliendo `AGENTS.md`).
-  - Renderiza un carrusel accesible con flechas izquierda (`Anterior`) y derecha (`Siguiente`), contador (`1 / N`), soporte de teclado (`ArrowLeft`, `ArrowRight`), imagen vía `urlFoto(item.rutaFoto)` o vista previa embebida `https://www.youtube-nocookie.com/embed/{youtubeVideoId}` + enlace externo `"Ver en YouTube"` (`https://www.youtube.com/watch?v={youtubeVideoId}`, `rel="noopener noreferrer"`).
+  - Renderiza un carrusel accesible con flechas izquierda (`Anterior`) y derecha (`Siguiente`), contador (`1 / N`), soporte de teclado (`ArrowLeft`, `ArrowRight`), imagen vía `urlFoto(item.rutaFoto)` con `alt` descriptivo (`descripcion` o *"Fotografía del huerto {n} de {total}"*) o vista previa embebida `https://www.youtube-nocookie.com/embed/{youtubeVideoId}` con `title` (`descripcion` o *"Video del huerto en YouTube"*) + enlace externo `"Ver en YouTube"` (`https://www.youtube.com/watch?v={youtubeVideoId}`, `rel="noopener noreferrer"`).
   - Si una foto falla al cargar (`onError`) o un video no puede cargarse/reproducirse, muestra `<KintiGuia variante="alerta" tamano="md" />` con el texto exacto: *"Este contenido no está disponible en este momento :("*.
 - [x] **Feature Galería del Huerto (`frontend/src/features/huerto-galeria/`):**
   - `types.ts`: `TipoMedioHuerto = 'FOTO' | 'YOUTUBE'`, `MedioHuertoResponse`, `RegistrarVideoHuertoRequest`.
   - `huertoGaleriaApi.ts`: `listarMiGaleriaHuerto()`, `subirFotoHuerto(archivo, descripcion?)` (vía `apiPostFormData`), `registrarVideoHuerto(datos)` (vía `apiPost`), `eliminarMedioHuerto(id)` (vía `apiDelete`), usando `frontend/src/api/client.ts`.
-  - `GaleriaHuertoView.tsx` + `.css`: contador `X de 10`, selector segmentado *"Subir fotografía"* (reutilizando `CargadorImagen`, `CampoTexto`, `Boton`) / *"Agregar video de YouTube"*, cuadrícula de medios con botón **"Ver en carrusel"** (abre `Modal` con `VisorGaleriaHuerto`) y botón **"Eliminar"** (abre `Modal` de confirmación), estados de carga, error y vacío con `KintiGuia`.
+  - `GaleriaHuertoView.tsx` + `.css`: contador único *"X de 10 elementos multimedia"*, selector segmentado *"Subir fotografía"* (reutilizando `CargadorImagen`, `CampoTexto`, `Boton`) / *"Agregar video de YouTube"*, botones de carga deshabilitados y aviso *"La galería está completa. Elimina un elemento para agregar otro."* al llegar a `10 de 10`, cuadrícula de medios (`alt` en fotos y `title` en `iframe` con sus textos por defecto) con botón **"Ver en carrusel"** (abre `Modal` con `VisorGaleriaHuerto`) y botón **"Eliminar"** (abre `Modal` de confirmación), estado de carga, estado vacío (`<KintiGuia variante="vacio" tamano="md" />` + *"Aún no hay fotos ni videos de este huerto."*) y estado de error (*"No se pudo cargar la multimedia del huerto. Intenta de nuevo."* + botón `"Reintentar"`).
   - `huertoGaleriaMockHandlers.ts`: handlers MSW registrados en `frontend/src/test/mocks/handlers.ts` para `GET/POST/DELETE /api/comunidad/huerto/galeria/**` y `GET /api/publico/comunidades/:comunidadId/galeria`.
 - [x] **Página y Ruteo (`frontend/src/pages/` y `App.tsx`):**
   - `ConfiguracionHuertoPage.tsx`: integra pestañas accesibles WAI-ARIA (`"Configuración del huerto"` y `"Multimedia del huerto"`) sincronizadas con `?seccion=multimedia`, componiendo `<ConfiguracionHuertoView />` y `<GaleriaHuertoView />` sin acoplar features entre sí.
@@ -144,9 +144,10 @@ En `ConfiguracionHuertoPage.tsx` (`/huerto/configuracion`) el espacio del huerto
 - [x] **Services:**
   - `AlmacenamientoService.java` y `AlmacenamientoServiceImpl.java`: agregar `"huertos"` a `SUBCARPETAS_PERMITIDAS` y agregar el método `void eliminar(String ruta)` (valida subcarpeta permitida, nombre válido y contención dentro de `directorioBase` antes de `Files.deleteIfExists`).
   - `HuertoGaleriaService.java` (con Javadoc completo) y `HuertoGaleriaServiceImpl.java` (`@Transactional`, `@RequiredArgsConstructor`, `Clock` inyectado):
-    - Validador estricto de URLs de YouTube que extrae el ID de 11 caracteres (`watch?v=`, `youtu.be/`, `shorts/`).
-    - Bloqueo pesimista sobre `Huerto` antes de validar el límite de 10 y calcular `max(orden) + 1`.
-    - Eliminación física del archivo en `afterCommit()` de `TransactionSynchronizationManager` (sin revertir si falla el borrado en disco).
+    - Validador estricto de URLs de YouTube que extrae el ID de 11 caracteres (`watch?v=`, `youtu.be/`, `shorts/`) y valida con `existsByHuertoIdAndYoutubeVideoId` que no esté repetido en ese huerto (`ReglaNegocioException` 400: *"Este video ya está en la galería del huerto"*).
+    - Bloqueo pesimista sobre `Huerto` (`findByComunidadIdParaActualizar`) **antes** de verificar el límite de 10 y de guardar el archivo en disco, calculando `orden = obtenerOrdenMaximo(huertoId) + 1`.
+    - Al subir foto, registra limpieza de rollback vía `TransactionSynchronizationManager.registerSynchronization` (`afterCompletion` con `STATUS_ROLLED_BACK`) para borrar el archivo guardado si la transacción falla (sin archivos huérfanos).
+    - Al eliminar, borra el registro físico y programa la eliminación del archivo en disco en `afterCommit()` de `TransactionSynchronizationManager` (sin revertir si falla el borrado en disco).
 - [x] **Mapper (`com.huertos.mapper.HuertoMultimediaMapper.java`):**
   - MapStruct `@Mapper(componentModel = "spring")` convirtiendo `HuertoMultimedia` → `MedioHuertoResponse`.
 
@@ -179,6 +180,7 @@ En `ConfiguracionHuertoPage.tsx` (`/huerto/configuracion`) el espacio del huerto
   - `HuertoMultimediaRepository.java`:
     - `List<HuertoMultimedia> findByHuertoIdOrderByOrdenAsc(Long huertoId);`
     - `long countByHuertoId(Long huertoId);`
+    - `boolean existsByHuertoIdAndYoutubeVideoId(Long huertoId, String youtubeVideoId);`
     - `@Query("SELECT COALESCE(MAX(m.orden), 0) FROM HuertoMultimedia m WHERE m.huerto.id = :huertoId") int obtenerOrdenMaximo(@Param("huertoId") Long huertoId);`
     - `Optional<HuertoMultimedia> findByIdAndHuertoComunidadId(Long id, Long comunidadId);`
 
@@ -216,21 +218,23 @@ En `ConfiguracionHuertoPage.tsx` (`/huerto/configuracion`) el espacio del huerto
 
 ### 5.1. Criterios de aceptación (QA los verifica en Docker local)
 - [ ] **CA-01 Pestañas en Configuración del Huerto:** Al entrar a `/huerto/configuracion`, el Responsable ve las pestañas accesibles **"Configuración del huerto"** y **"Multimedia del huerto"** (y `/huerto/galeria` abre directo la pestaña multimedia).
-- [ ] **CA-02 Galería vacía (0 medios):** Un huerto sin medios muestra `<KintiGuia variante="vacio" />` y *"Aún no hay fotos ni videos de este huerto."*, y `GET /api/publico/comunidades/{id}/galeria` responde `200 []`.
+- [ ] **CA-02 Galería vacía (0 medios):** Un huerto sin medios muestra `<KintiGuia variante="vacio" />` y *"Aún no hay fotos ni videos de este huerto."*, el contador indica *"0 de 10 elementos multimedia"* y `GET /api/publico/comunidades/{id}/galeria` responde `200 []`.
 - [ ] **CA-03 Subida de fotografía válida:** Subir JPG/PNG/WEBP ≤ 5 MB responde `201`, guarda en `huertos/<uuid>.<ext>`, aparece en la galería y es visible en `/api/publico/fotos/huertos/<uuid>.<ext>`.
 - [ ] **CA-04 Validación de fotos (415 / 413):** Un archivo renombrado (`.txt` como `.jpg`) responde `415` y una imagen > 5 MB responde `413` con los mensajes existentes de `GlobalExceptionHandler`.
-- [ ] **CA-05 Registro de video YouTube:** Enlaces válidos (`youtube.com/watch?v=...`, `youtu.be/...`, `youtube.com/shorts/...`) guardan únicamente `youtube_video_id` de 11 caracteres; enlaces de otros dominios o malformados responden `400`.
-- [ ] **CA-06 Límite máximo de 10 medios:** Al intentar agregar el elemento #11 (foto o video) responde `400` con *"La galería del huerto alcanzó el límite máximo de 10 elementos multimedia"*.
+- [ ] **CA-05 Registro y unicidad de video YouTube:** Enlaces válidos (`youtube.com/watch?v=...`, `youtu.be/...`, `youtube.com/shorts/...`) guardan únicamente `youtube_video_id` de 11 caracteres; enlaces de otros dominios o malformados responden `400`; intentar agregar un `youtube_video_id` repetido en el mismo huerto (incluso con otro formato de enlace) responde `400` con *"Este video ya está en la galería del huerto"*.
+- [ ] **CA-06 Límite máximo de 10 medios:** Al llegar a *"10 de 10 elementos multimedia"*, los botones de carga quedan deshabilitados y se muestra *"La galería está completa. Elimina un elemento para agregar otro."*; si el backend recibe un elemento #11 responde `400` con *"La galería del huerto alcanzó el límite máximo de 10 elementos multimedia"*.
 - [ ] **CA-07 Visualización en carrusel y eliminación:** El Responsable puede abrir cualquier medio en `VisorGaleriaHuerto` y eliminar un elemento tras confirmar en el modal (`204 No Content`, desaparece del listado y del disco).
 - [ ] **CA-08 Permisos y propiedad:** `TECNICO_MSP` y usuarios sin sesión reciben `403` en `/api/comunidad/huerto/galeria/**`; intentar eliminar un medio de otra comunidad responde `404` con *"El elemento multimedia no existe en la galería de tu comunidad"*.
 - [ ] **CA-09 Fallback en visor:** Si una foto falla al cargar o un video no está disponible en `VisorGaleriaHuerto`, se muestra Kinti con *"Este contenido no está disponible en este momento :("*.
+- [ ] **CA-10 Validación de descripción (> 200 caracteres):** Enviar una descripción de más de 200 caracteres (en foto o video) responde `400` con *"La descripción admite hasta 200 caracteres"* junto al campo sin borrar los demás datos.
+- [ ] **CA-11 Error de carga de galería:** Si falla la consulta de la galería, muestra *"No se pudo cargar la multimedia del huerto. Intenta de nuevo."* con **"Reintentar"** y la pestaña "Configuración del huerto" sigue operativa.
 
 ### 5.2. Pruebas automatizadas requeridas
-- [ ] **Prueba unitaria de Servicio (`backend/src/test/java/com/huertos/service/HuertoGaleriaServiceImplTest.java`):** Subida de foto, extracción de `youtube_video_id` (watch, youtu.be, shorts), orden correlativo `max(orden) + 1`, límite de 10 con bloqueo pesimista, URL inválida (`400`), borrado con verificación de propiedad (`404`) y borrado de archivo `afterCommit`.
+- [ ] **Prueba unitaria de Servicio (`backend/src/test/java/com/huertos/service/HuertoGaleriaServiceImplTest.java`):** Subida de foto, extracción de `youtube_video_id` (watch, youtu.be, shorts), rechazo de video repetido (`400`), descripción > 200 caracteres (`400`), orden correlativo `max(orden) + 1`, límite de 10 con bloqueo pesimista, URL inválida (`400`), limpieza del archivo si falla la transacción, borrado con verificación de propiedad (`404`) y borrado de archivo `afterCommit`.
 - [ ] **Prueba de Almacenamiento (`backend/src/test/java/com/huertos/service/AlmacenamientoServiceImplTest.java`):** Extender pruebas existentes para subcarpeta `"huertos"` y método `eliminar(ruta)` (incluyendo protección contra path traversal).
 - [ ] **Prueba de Controladores (`backend/src/test/java/com/huertos/controller/HuertoGaleriaControllerTest.java` y `ComunidadPublicoControllerTest.java`):** `@WebMvcTest` verificando `201`, `200`, `204`, `400`, `403`, `404`, `413`, `415` y acceso público a `GET /api/publico/comunidades/{id}/galeria`.
 - [ ] **Prueba de Integración (Testcontainers, MariaDB real):** Valida la migración `V18__crear_galeria_multimedia_huerto.sql` y sus constraints `CHECK` y `FK`.
 - [ ] **Pruebas Frontend (Vitest + Testing Library + MSW en `src/test/mocks/handlers.ts`):**
   - `VisorGaleriaHuerto.test.tsx`: navegación izquierda/derecha, teclado, embed `youtube-nocookie.com` y fallback con Kinti (*"Este contenido no está disponible en este momento :("*).
-  - `GaleriaHuertoView.test.tsx`: estado vacío, subida de foto, registro de video, contador `10/10` deshabilitado, apertura de carrusel y eliminación con modal.
+  - `GaleriaHuertoView.test.tsx`: estado vacío, error de carga con `"Reintentar"`, subida de foto, registro de video, contador `"10 de 10 elementos multimedia"` con botones deshabilitados y aviso de galería completa, apertura de carrusel y eliminación con modal.
   - `ConfiguracionHuertoPage.test.tsx`: cambio de pestañas accesible por clic y teclado, y apertura directa vía `?seccion=multimedia`.
