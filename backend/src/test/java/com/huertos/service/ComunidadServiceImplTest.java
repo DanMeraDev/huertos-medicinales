@@ -20,6 +20,7 @@ import com.huertos.model.Comunidad;
 import com.huertos.model.DisenoPrincipal;
 import com.huertos.model.Huerto;
 import com.huertos.model.SolicitudComunidad;
+import com.huertos.model.TipoCerca;
 import com.huertos.model.TipoHuerto;
 import com.huertos.model.TipoOrganizacion;
 import com.huertos.model.Usuario;
@@ -412,6 +413,9 @@ class ComunidadServiceImplTest {
         huerto.setLatitud(new BigDecimal("-0.1234567"));
         huerto.setLongitud(new BigDecimal("-78.1234567"));
         huerto.setAltitudMsnm(2800);
+        huerto.setTipoHuerto(TipoHuerto.INTEGRAL);
+        huerto.setDisenoPrincipal(DisenoPrincipal.VERTICAL);
+        huerto.setTipoCerca(TipoCerca.CERCA_VIVA);
 
         when(comunidadRepository.findAllActivasOrdenadas()).thenReturn(List.of(comunidad));
         when(comunidadMiembroRepository.countMiembrosActivos(1L)).thenReturn(8);
@@ -433,6 +437,10 @@ class ComunidadServiceImplTest {
         assertThat(item.latitud()).isEqualByComparingTo("-0.1234567");
         assertThat(item.longitud()).isEqualByComparingTo("-78.1234567");
         assertThat(item.altitudMsnm()).isEqualTo(2800);
+        assertThat(item.tipoHuerto()).isEqualTo(TipoHuerto.INTEGRAL);
+        assertThat(item.disenoPrincipal()).isEqualTo(DisenoPrincipal.VERTICAL);
+        assertThat(item.tipoCerca()).isEqualTo(TipoCerca.CERCA_VIVA);
+        assertThat(item.totalMediosGaleria()).isZero();
     }
 
     @Test
@@ -478,6 +486,10 @@ class ComunidadServiceImplTest {
         assertThat(item.latitud()).isNull();
         assertThat(item.longitud()).isNull();
         assertThat(item.altitudMsnm()).isNull();
+        assertThat(item.tipoHuerto()).isNull();
+        assertThat(item.disenoPrincipal()).isNull();
+        assertThat(item.tipoCerca()).isNull();
+        assertThat(item.totalMediosGaleria()).isZero();
     }
 
     private SolicitudComunidad solicitud() {
