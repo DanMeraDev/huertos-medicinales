@@ -62,7 +62,9 @@ class SaberAncestralPublicoControllerTest {
                 .andExpect(jsonPath("$.contenidoEducativo").value("Prepara la tierra con abono natural."))
                 .andExpect(jsonPath("$.ingredientesHerramientas").value("Chakana, chaquetaclla"))
                 .andExpect(jsonPath("$.puntosBaseComunidad").value(20))
-                .andExpect(jsonPath("$.nombreInsigniaOficial").value("Guardián de la tierra"));
+                .andExpect(jsonPath("$.nombreInsigniaOficial").value("Guardián de la tierra"))
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP."));
     }
 
     @Test
@@ -103,6 +105,7 @@ class SaberAncestralPublicoControllerTest {
                 1L, 1, "SA-PASO-1", "Preparación de la tierra", "Allpa wiñay",
                 CategoriaSaber.PREPARACION_TIERRA, FaseLunar.YANA_KILLA_OSCURA,
                 "05:00 a 07:00 AM - Salida del sol", "Prepara la tierra con abono natural.",
-                "Chakana, chaquetaclla", 20, "Guardián de la tierra");
+                "Chakana, chaquetaclla", 20, "Guardián de la tierra",
+                "Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.");
     }
 }

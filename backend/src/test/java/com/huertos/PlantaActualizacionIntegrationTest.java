@@ -45,7 +45,8 @@ class PlantaActualizacionIntegrationTest {
               "regionesDistribucion": "Amazonía",
               "usosMedicinales": "Calma la tos",
               "preparacionDosificacion": "  ",
-              "categorias": ["EXPECTORANTE", "ANTIINFLAMATORIA"]
+              "categorias": ["EXPECTORANTE", "ANTIINFLAMATORIA"],
+              "fuenteInformacion": "Andrade, M. (2019). Saberes del páramo. Quito: MSP."
             }
             """;
 
@@ -91,6 +92,7 @@ class PlantaActualizacionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.nombreCientifico").value(NOMBRE_EDITADO))
+                .andExpect(jsonPath("$.fuenteInformacion").value("Andrade, M. (2019). Saberes del páramo. Quito: MSP."))
                 .andExpect(jsonPath("$.preparacionDosificacion").doesNotExist());
 
         mockMvc.perform(get("/api/publico/plantas/{id}", id))
@@ -99,6 +101,7 @@ class PlantaActualizacionIntegrationTest {
                 .andExpect(jsonPath("$.nombreCientifico").value(NOMBRE_EDITADO))
                 .andExpect(jsonPath("$.cualidadTermica").value("CALIENTE"))
                 .andExpect(jsonPath("$.regionesDistribucion").value("Amazonía"))
+                .andExpect(jsonPath("$.fuenteInformacion").value("Andrade, M. (2019). Saberes del páramo. Quito: MSP."))
                 .andExpect(jsonPath("$.categorias", containsInAnyOrder("EXPECTORANTE", "ANTIINFLAMATORIA")));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT actualizado_por_id FROM plantas WHERE id = ?", Long.class, id)).isEqualTo(tecnicoId);

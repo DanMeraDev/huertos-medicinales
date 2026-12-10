@@ -273,6 +273,8 @@ class PlantaServiceImplTest {
         colaDeCaballo.setUsosMedicinales("Para problemas de riñón");
         colaDeCaballo.setPreparacionDosificacion("Hervir el tallo 15 minutos");
         colaDeCaballo.setContraindicaciones("No usar en embarazo");
+        colaDeCaballo.setFuenteInformacion(
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
         when(plantaRepository.findByIdAndActivaTrue(7L)).thenReturn(Optional.of(colaDeCaballo));
 
         PlantaDetalleResponse ficha = servicio.obtenerDetalle(7L);
@@ -281,7 +283,8 @@ class PlantaServiceImplTest {
                 "Equisetum giganteum", "Equisetaceae", CualidadTermica.FRIA, CicloCultivo.LARGO,
                 OrigenPlanta.NATIVA, 0, 3500, "Sierra, Amazonía", "Para problemas de riñón",
                 "Hervir el tallo 15 minutos", "No usar en embarazo", Set.of(CategoriaUso.DIURETICA),
-                "plantas/cola-de-caballo.jpg"));
+                "plantas/cola-de-caballo.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
     }
 
     @Test

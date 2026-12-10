@@ -93,7 +93,8 @@ class PlantaAdminServiceImplTest {
                 "Herba ficticia", "Ficticiaceae", CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA,
                 2000, 3200, "Costa, Sierra", "Alivia el dolor de estómago", "Infusión de 5 g en una taza",
                 "No usar en embarazo", Set.of(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA),
-                "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg"));
+                "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
     }
 
     @Test
@@ -113,7 +114,7 @@ class PlantaAdminServiceImplTest {
         CrearPlantaRequest solicitud = new CrearPlantaRequest("  Hierba de prueba ", " Yura kiwa ",
                 "  Herba ficticia  ", " Ficticiaceae ", CualidadTermica.FRIA, null, null, null, null,
                 " Costa, Sierra ", "  Alivia el dolor de estómago ", " Infusión ", " No usar en embarazo ",
-                Set.of(CategoriaUso.SEDANTE), " plantas/foto.jpg ");
+                Set.of(CategoriaUso.SEDANTE), " plantas/foto.jpg ", "  MSP (2017)  ");
 
         servicio.registrarPlanta(solicitud);
 
@@ -129,6 +130,7 @@ class PlantaAdminServiceImplTest {
         assertThat(planta.getPreparacionDosificacion()).isEqualTo("Infusión");
         assertThat(planta.getContraindicaciones()).isEqualTo("No usar en embarazo");
         assertThat(planta.getFotografiaUrl()).isEqualTo("plantas/foto.jpg");
+        assertThat(planta.getFuenteInformacion()).isEqualTo("MSP (2017)");
     }
 
     @Test
@@ -136,7 +138,7 @@ class PlantaAdminServiceImplTest {
         when(plantaRepository.save(any(Planta.class))).thenAnswer(invocacion -> conId(invocacion.getArgument(0)));
         CrearPlantaRequest solicitud = new CrearPlantaRequest("Hierba de prueba", "   ", "Herba ficticia",
                 "Ficticiaceae", CualidadTermica.CALIENTE, null, null, null, null, "", "Alivia el dolor", " ",
-                "", Set.of(CategoriaUso.SEDANTE), "  ");
+                "", Set.of(CategoriaUso.SEDANTE), "  ", "MSP (2017)");
 
         servicio.registrarPlanta(solicitud);
 
@@ -163,7 +165,7 @@ class PlantaAdminServiceImplTest {
     void rechazaUnNombreCientificoDuplicadoEscritoConOtrasMayusculas() {
         CrearPlantaRequest solicitud = new CrearPlantaRequest("Hierba de prueba", null, "HERBA FICTICIA",
                 "Ficticiaceae", CualidadTermica.FRIA, null, null, null, null, null, "Alivia el dolor", null, null,
-                Set.of(CategoriaUso.SEDANTE), null);
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)");
         when(plantaRepository.existsByNombreCientificoIgnoreCase("HERBA FICTICIA")).thenReturn(true);
 
         assertThatThrownBy(() -> servicio.registrarPlanta(solicitud))
@@ -176,7 +178,7 @@ class PlantaAdminServiceImplTest {
     void rechazaUnaAltitudMinimaMayorQueLaMaximaSinConsultar() {
         CrearPlantaRequest solicitud = new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia",
                 "Ficticiaceae", CualidadTermica.FRIA, null, null, 3500, 2000, null, "Alivia el dolor", null, null,
-                Set.of(CategoriaUso.SEDANTE), null);
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)");
 
         assertThatThrownBy(() -> servicio.registrarPlanta(solicitud))
                 .isInstanceOf(ReglaNegocioException.class)
@@ -190,10 +192,10 @@ class PlantaAdminServiceImplTest {
 
         servicio.registrarPlanta(new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia",
                 "Ficticiaceae", CualidadTermica.FRIA, null, null, 2500, 2500, null, "Alivia el dolor", null, null,
-                Set.of(CategoriaUso.SEDANTE), null));
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)"));
         servicio.registrarPlanta(new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia dos",
                 "Ficticiaceae", CualidadTermica.FRIA, null, null, 3500, null, null, "Alivia el dolor", null, null,
-                Set.of(CategoriaUso.SEDANTE), null));
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)"));
 
         verify(plantaRepository, times(2)).save(any(Planta.class));
     }
@@ -220,6 +222,8 @@ class PlantaAdminServiceImplTest {
         assertThat(planta.getPreparacionDosificacion()).isEqualTo("Jarabe de 10 ml");
         assertThat(planta.getContraindicaciones()).isEqualTo("No usar en niños");
         assertThat(planta.getFotografiaUrl()).isEqualTo("plantas/nueva.jpg");
+        assertThat(planta.getFuenteInformacion())
+                .isEqualTo("Andrade, M. (2019). Saberes del páramo. Quito: MSP.");
     }
 
     @Test
@@ -269,7 +273,8 @@ class PlantaAdminServiceImplTest {
         assertThat(ficha).isEqualTo(new PlantaDetalleResponse(7L, "Hierba editada", "Yura musuk", "Herba editata",
                 "Editaceae", CualidadTermica.CALIENTE, CicloCultivo.LARGO, OrigenPlanta.ENDEMICA, 1000, 1800,
                 "Amazonía", "Calma la tos", "Jarabe de 10 ml", "No usar en niños",
-                Set.of(CategoriaUso.EXPECTORANTE, CategoriaUso.ANTIINFLAMATORIA), "plantas/nueva.jpg"));
+                Set.of(CategoriaUso.EXPECTORANTE, CategoriaUso.ANTIINFLAMATORIA), "plantas/nueva.jpg",
+                "Andrade, M. (2019). Saberes del páramo. Quito: MSP."));
     }
 
     @Test
@@ -277,7 +282,7 @@ class PlantaAdminServiceImplTest {
         prepararActualizacion();
         ActualizarPlantaRequest solicitud = new ActualizarPlantaRequest("  Hierba editada ", "   ",
                 " Herba editata  ", " Editaceae ", CualidadTermica.FRIA, null, null, null, null, "",
-                "  Calma la tos ", " ", "", Set.of(CategoriaUso.SEDANTE), "  ");
+                "  Calma la tos ", " ", "", Set.of(CategoriaUso.SEDANTE), "  ", "  MSP (2017)  ");
 
         servicio.actualizarPlanta(7L, solicitud, CORREO_TECNICO);
 
@@ -293,6 +298,7 @@ class PlantaAdminServiceImplTest {
         assertThat(planta.getPreparacionDosificacion()).isNull();
         assertThat(planta.getContraindicaciones()).isNull();
         assertThat(planta.getFotografiaUrl()).isNull();
+        assertThat(planta.getFuenteInformacion()).isEqualTo("MSP (2017)");
     }
 
     @Test
@@ -322,7 +328,7 @@ class PlantaAdminServiceImplTest {
         when(plantaRepository.existsByNombreCientificoIgnoreCaseAndIdNot("HERBA EDITATA", 7L)).thenReturn(true);
         ActualizarPlantaRequest solicitud = new ActualizarPlantaRequest("Hierba editada", null, "HERBA EDITATA",
                 "Editaceae", CualidadTermica.FRIA, null, null, null, null, null, "Calma la tos", null, null,
-                Set.of(CategoriaUso.SEDANTE), null);
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)");
 
         assertThatThrownBy(() -> servicio.actualizarPlanta(7L, solicitud, CORREO_TECNICO))
                 .isInstanceOf(ConflictoException.class)
@@ -335,7 +341,7 @@ class PlantaAdminServiceImplTest {
         prepararActualizacion();
         ActualizarPlantaRequest solicitud = new ActualizarPlantaRequest("Hierba de prueba", null, "HERBA FICTICIA",
                 "Ficticiaceae", CualidadTermica.FRIA, null, null, null, null, null, "Alivia el dolor", null, null,
-                Set.of(CategoriaUso.SEDANTE), null);
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)");
 
         servicio.actualizarPlanta(7L, solicitud, CORREO_TECNICO);
 
@@ -348,7 +354,7 @@ class PlantaAdminServiceImplTest {
     void rechazaActualizarConUnaAltitudMinimaMayorQueLaMaxima() {
         ActualizarPlantaRequest solicitud = new ActualizarPlantaRequest("Hierba editada", null, "Herba editata",
                 "Editaceae", CualidadTermica.FRIA, null, null, 3500, 2000, null, "Calma la tos", null, null,
-                Set.of(CategoriaUso.SEDANTE), null);
+                Set.of(CategoriaUso.SEDANTE), null, "MSP (2017)");
 
         assertThatThrownBy(() -> servicio.actualizarPlanta(7L, solicitud, CORREO_TECNICO))
                 .isInstanceOf(ReglaNegocioException.class)
@@ -384,6 +390,7 @@ class PlantaAdminServiceImplTest {
         assertThat(planta.getUsosMedicinales()).isEqualTo("Alivia el dolor de estómago");
         assertThat(planta.getCategorias()).containsExactlyInAnyOrder(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA);
         assertThat(planta.getFotografiaUrl()).isEqualTo("plantas/anterior.jpg");
+        assertThat(planta.getFuenteInformacion()).isEqualTo("MSP (2017)");
         assertThat(planta.getCreadoEn()).isEqualTo(FECHA_DE_CREACION);
         assertThat(planta.getActualizadoEn()).isEqualTo(FECHA_DE_CREACION);
         assertThat(planta.getActualizadoPor()).isNull();
@@ -450,6 +457,7 @@ class PlantaAdminServiceImplTest {
         planta.setUsosMedicinales("Alivia el dolor de estómago");
         planta.setCategorias(new HashSet<>(Set.of(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA)));
         planta.setFotografiaUrl("plantas/anterior.jpg");
+        planta.setFuenteInformacion("MSP (2017)");
         planta.setActiva(true);
         planta.setCreadoEn(FECHA_DE_CREACION);
         planta.setActualizadoEn(FECHA_DE_CREACION);
@@ -460,7 +468,8 @@ class PlantaAdminServiceImplTest {
         return new ActualizarPlantaRequest("Hierba editada", "Yura musuk", "Herba editata", "Editaceae",
                 CualidadTermica.CALIENTE, CicloCultivo.LARGO, OrigenPlanta.ENDEMICA, 1000, 1800, "Amazonía",
                 "Calma la tos", "Jarabe de 10 ml", "No usar en niños",
-                Set.of(CategoriaUso.EXPECTORANTE, CategoriaUso.ANTIINFLAMATORIA), "plantas/nueva.jpg");
+                Set.of(CategoriaUso.EXPECTORANTE, CategoriaUso.ANTIINFLAMATORIA), "plantas/nueva.jpg",
+                "Andrade, M. (2019). Saberes del páramo. Quito: MSP.");
     }
 
     private static CrearPlantaRequest solicitudCompleta() {
@@ -468,7 +477,8 @@ class PlantaAdminServiceImplTest {
                 CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
                 "Alivia el dolor de estómago", "Infusión de 5 g en una taza", "No usar en embarazo",
                 Set.of(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA),
-                "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg");
+                "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
     }
 
     private static Planta conId(Planta planta) {
