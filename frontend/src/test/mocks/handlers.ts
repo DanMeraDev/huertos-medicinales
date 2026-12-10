@@ -48,6 +48,10 @@ export const mockDirectorioComunidades: DirectorioComunidadResponse[] = [
     latitud: -0.0987123,
     longitud: -78.4321456,
     altitudMsnm: 2650,
+    tipoHuerto: 'BASICO',
+    disenoPrincipal: 'EN_TIERRA',
+    tipoCerca: 'CERCA_VIVA',
+    totalMediosGaleria: 0,
   },
 ]
 
@@ -224,4 +228,5 @@ export const handlers = [
   }),
 
   http.get('*/api/publico/comunidades', () => HttpResponse.json(mockDirectorioComunidades)),
+  http.get('*/api/publico/comunidades/:comunidadId/galeria', () => HttpResponse.json([])),
 ]

@@ -1,4 +1,5 @@
 import { Boton } from '../../components/Boton'
+import { MapaUbicacion } from '../../components/MapaUbicacion'
 import { Modal } from '../../components/Modal'
 import type { DirectorioComunidadResponse } from './comunidadesPublicoApi'
 import './MapaComunidadModal.css'
@@ -8,17 +9,28 @@ export interface MapaComunidadModalProps {
   alCerrar: () => void
 }
 
+const LATITUD_MIN_ECUADOR = -5.2
+const LATITUD_MAX_ECUADOR = 2
+const LONGITUD_MIN_ECUADOR = -92.4
+const LONGITUD_MAX_ECUADOR = -75
+
+function tieneCoordenadasEnEcuador(latitud: number | null, longitud: number | null): boolean {
+  return (
+    latitud !== null &&
+    longitud !== null &&
+    Number.isFinite(latitud) &&
+    Number.isFinite(longitud) &&
+    latitud >= LATITUD_MIN_ECUADOR &&
+    latitud <= LATITUD_MAX_ECUADOR &&
+    longitud >= LONGITUD_MIN_ECUADOR &&
+    longitud <= LONGITUD_MAX_ECUADOR
+  )
+}
+
 export function MapaComunidadModal({ comunidad, alCerrar }: MapaComunidadModalProps) {
   if (!comunidad) return null
 
-  const tieneCoordenadas = comunidad.latitud !== null && comunidad.longitud !== null
-  const delta = 0.005
-  const bbox = tieneCoordenadas
-    ? `${comunidad.longitud! - delta},${comunidad.latitud! - delta},${comunidad.longitud! + delta},${comunidad.latitud! + delta}`
-    : ''
-  const osmEmbedUrl = tieneCoordenadas
-    ? `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${comunidad.latitud},${comunidad.longitud}`
-    : ''
+  const coordenadasValidas = tieneCoordenadasEnEcuador(comunidad.latitud, comunidad.longitud)
 
   return (
     <Modal
@@ -55,11 +67,11 @@ export function MapaComunidadModal({ comunidad, alCerrar }: MapaComunidadModalPr
       </div>
 
       <div className="mapa-modal-visor">
-        {tieneCoordenadas ? (
-          <iframe
-            title={`Mapa de ${comunidad.nombre}`}
-            src={osmEmbedUrl}
-            loading="lazy"
+        {coordenadasValidas ? (
+          <MapaUbicacion
+            latitud={String(comunidad.latitud)}
+            longitud={String(comunidad.longitud)}
+            etiqueta={`Mapa de ${comunidad.nombre}`}
           />
         ) : (
           <div className="mapa-modal-pendiente">

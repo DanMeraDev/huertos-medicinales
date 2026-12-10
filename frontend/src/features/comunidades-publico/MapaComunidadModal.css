@@ -39,10 +39,11 @@
   background-color: var(--color-superficie-alt);
 }
 
-.mapa-modal-visor iframe {
+.mapa-modal-visor .mapa-ubicacion {
   width: 100%;
   height: 100%;
   border: none;
+  border-radius: 0;
 }
 
 .mapa-modal-pendiente {
