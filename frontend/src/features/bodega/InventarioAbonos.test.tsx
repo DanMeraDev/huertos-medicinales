@@ -14,6 +14,7 @@ function arbol(props: InventarioAbonosProps) {
       <Routes>
         <Route path="/bodega/inventario" element={<InventarioAbonos {...props} />} />
         <Route path="/bodega/ingreso-abono" element={<p>Formulario de ingreso de abono</p>} />
+        <Route path="/bodega/reducir-abono" element={<p>Formulario de reducción de abono</p>} />
       </Routes>
     </MemoryRouter>
   )
@@ -127,15 +128,22 @@ describe('InventarioAbonos', () => {
     expect(nombresEnTabla()).toEqual(TODOS_LOS_NOMBRES)
   })
 
-  it('lleva al Responsable al formulario de ingreso con Registrar ingreso y no muestra Reducir cantidad', async () => {
+  it('lleva al Responsable al formulario de ingreso con Registrar ingreso', async () => {
     renderizar({ comunidadId: 1, esResponsable: true })
     await screen.findByRole('table')
-
-    expect(screen.queryByRole('button', { name: 'Reducir cantidad' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Registrar ingreso' }))
 
     expect(screen.getByText('Formulario de ingreso de abono')).toBeInTheDocument()
+  })
+
+  it('lleva al Responsable al formulario de reducción con Reducir cantidad', async () => {
+    renderizar({ comunidadId: 1, esResponsable: true })
+    await screen.findByRole('table')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reducir cantidad' }))
+
+    expect(screen.getByText('Formulario de reducción de abono')).toBeInTheDocument()
   })
 
   it('no muestra botones al Técnico MSP', async () => {
