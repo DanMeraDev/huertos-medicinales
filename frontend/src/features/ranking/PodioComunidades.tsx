@@ -66,9 +66,13 @@ export function PodioComunidades({ comunidades }: PodioComunidadesProps) {
                 {ETIQUETAS_TIPO_ORGANIZACION[comunidad.tipoOrganizacion]}
               </span>
               <div className="podio-puntos">
-                <span className="podio-puntos-valor">{comunidad.puntosComunidad}</span>
-                <span className="podio-puntos-etiqueta">puntos</span>
+                <span className="podio-puntos-valor">{comunidad.puntajeNormalizado.toFixed(2)}</span>
+                <span className="podio-puntos-unidad" aria-hidden="true">pts/vol</span>
+                <span className="podio-puntos-accesible">puntos por voluntario</span>
               </div>
+              <p className="podio-detalle">
+                {comunidad.puntosComunidad} pts · {comunidad.miembrosActivos} voluntarios
+              </p>
             </Tarjeta>
           )
         })}

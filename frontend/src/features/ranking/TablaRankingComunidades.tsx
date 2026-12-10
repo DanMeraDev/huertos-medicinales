@@ -10,22 +10,28 @@ export interface TablaRankingComunidadesProps {
   cargando?: boolean
 }
 
+const TODAS_LAS_PROVINCIAS = 'TODAS'
+
 export function TablaRankingComunidades({ comunidades, cargando = false }: TablaRankingComunidadesProps) {
   const [busqueda, setBusqueda] = useState('')
-  const [provincia, setProvincia] = useState('TODAS')
+  const [provincia, setProvincia] = useState(TODAS_LAS_PROVINCIAS)
 
   const opcionesProvincia = useMemo(() => {
     const unicas = Array.from(new Set(comunidades.map((c) => c.provincia))).sort()
     return [
-      { valor: 'TODAS', etiqueta: 'Todas las provincias' },
+      { valor: TODAS_LAS_PROVINCIAS, etiqueta: 'Todas las provincias' },
       ...unicas.map((prov) => ({ valor: prov, etiqueta: prov })),
     ]
   }, [comunidades])
 
+  if (!opcionesProvincia.some((opcion) => opcion.valor === provincia)) {
+    setProvincia(TODAS_LAS_PROVINCIAS)
+  }
+
   const comunidadesFiltradas = useMemo(() => {
     const texto = busqueda.trim().toLowerCase()
     return comunidades.filter((c) => {
-      const coincideProvincia = !provincia || provincia === 'TODAS' || c.provincia === provincia
+      const coincideProvincia = provincia === TODAS_LAS_PROVINCIAS || c.provincia === provincia
       const coincideBusqueda = texto === '' || c.nombreComunidad.toLowerCase().includes(texto)
       return coincideProvincia && coincideBusqueda
     })
@@ -45,12 +51,7 @@ export function TablaRankingComunidades({ comunidades, cargando = false }: Tabla
     {
       titulo: 'Nombre de la Comunidad',
       celda: (comunidad) => (
-        <div className="ranking-col-comunidad">
-          <span className="ranking-nombre-comunidad">{comunidad.nombreComunidad}</span>
-          <span className="ranking-movil-subdato">
-            {comunidad.parroquia}, {comunidad.provincia} · {ETIQUETAS_TIPO_ORGANIZACION[comunidad.tipoOrganizacion]}
-          </span>
-        </div>
+        <span className="ranking-nombre-comunidad">{comunidad.nombreComunidad}</span>
       ),
     },
     {
@@ -62,9 +63,17 @@ export function TablaRankingComunidades({ comunidades, cargando = false }: Tabla
       celda: (comunidad) => ETIQUETAS_TIPO_ORGANIZACION[comunidad.tipoOrganizacion],
     },
     {
+      titulo: 'Voluntarios activos',
+      celda: (comunidad) => comunidad.miembrosActivos,
+    },
+    {
       titulo: 'Puntos Acumulados',
+      celda: (comunidad) => comunidad.puntosComunidad,
+    },
+    {
+      titulo: 'Puntaje normalizado',
       celda: (comunidad) => (
-        <span className="ranking-puntos-destacados">{comunidad.puntosComunidad}</span>
+        <span className="ranking-puntos-destacados">{comunidad.puntajeNormalizado.toFixed(2)}</span>
       ),
     },
   ]
@@ -99,7 +108,7 @@ export function TablaRankingComunidades({ comunidades, cargando = false }: Tabla
         </div>
       )}
 
-      <div className="tabla-ranking-contenedor">
+      <div className="tabla-ranking-contenedor tabla-ranking-comunidades">
         <Tabla
           columnas={columnas}
           filas={comunidadesFiltradas}

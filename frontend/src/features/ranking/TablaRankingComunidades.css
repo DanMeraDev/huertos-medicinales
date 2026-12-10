@@ -80,20 +80,13 @@
   color: var(--color-texto-secundario);
 }
 
-.ranking-col-comunidad {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-1);
+.tabla-ranking-comunidades .tabla {
+  min-width: 52rem;
 }
 
 .ranking-nombre-comunidad {
   font-weight: var(--peso-seminegrita);
   color: var(--color-texto);
-}
-
-.ranking-movil-subdato {
-  font-size: var(--texto-xs);
-  color: var(--color-texto-secundario);
 }
 
 .ranking-puntos-destacados {
@@ -104,10 +97,10 @@
 
 /* Reglas Mobile First */
 @media (max-width: 640px) {
-  .tabla-ranking-contenedor th:nth-child(3),
-  .tabla-ranking-contenedor td:nth-child(3),
-  .tabla-ranking-contenedor th:nth-child(4),
-  .tabla-ranking-contenedor td:nth-child(4) {
+  .tabla-ranking-contenedor:not(.tabla-ranking-comunidades) th:nth-child(3),
+  .tabla-ranking-contenedor:not(.tabla-ranking-comunidades) td:nth-child(3),
+  .tabla-ranking-contenedor:not(.tabla-ranking-comunidades) th:nth-child(4),
+  .tabla-ranking-contenedor:not(.tabla-ranking-comunidades) td:nth-child(4) {
     display: none;
   }
 }
@@ -116,9 +109,5 @@
   .tabla-ranking-filtros {
     flex-direction: row;
     align-items: flex-end;
-  }
-
-  .ranking-movil-subdato {
-    display: none;
   }
 }
