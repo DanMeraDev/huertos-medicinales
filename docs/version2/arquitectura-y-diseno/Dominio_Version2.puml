@@ -283,6 +283,7 @@ package "Catálogo de plantas y bodega" {
         + usos medicinales
         + preparación y dosificación
         + contraindicaciones
+        + fuente de información
         + fotografía
         + activa : booleano
         + motivo de la baja
@@ -382,6 +383,7 @@ package "Saberes ancestrales y calendario lunar" {
         + ingredientes y herramientas
         + puntos base para la comunidad
         + nombre de la insignia oficial
+        + fuente de información
     }
 
     class "Categoría del saber ancestral" as CategoriaSaber <<enumeracion>> {

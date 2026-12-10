@@ -120,6 +120,7 @@ entity "plantas" as plantas {
   * usos_medicinales : TEXT
   preparacion_dosificacion : TEXT
   contraindicaciones : TEXT
+  fuente_informacion : VARCHAR(500)
   fotografia_url : VARCHAR(500)
   * activa : BOOLEAN
   motivo_baja : VARCHAR(300)
@@ -297,6 +298,7 @@ entity "saberes_ancestrales" as saberes {
   ingredientes_herramientas : TEXT
   * puntos_base_comunidad : INT
   * nombre_insignia_oficial : VARCHAR(120)
+  fuente_informacion : VARCHAR(500)
 }
 
 entity "saber_pasos_checklist" as pasos_checklist {
