@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").hasRole(TECNICO_SIS)
                         .requestMatchers("/api/msp/**", "/api/solicitudes-comunidad/**").hasRole(TECNICO_MSP)
                         .requestMatchers(HttpMethod.GET, "/api/bodega/comunidades/*/material-vegetal",
-                                "/api/bodega/comunidades/*/herramientas")
+                                "/api/bodega/comunidades/*/herramientas", "/api/bodega/comunidades/*/abonos")
                         .hasAnyRole(RESPONSABLE_COMUNIDAD, TECNICO_MSP)
                         .requestMatchers("/api/comunidad/**", "/api/comunidades/mi-comunidad/**",
                                 "/api/actividades-ancestrales/**", "/api/bodega/**").hasRole(RESPONSABLE_COMUNIDAD)

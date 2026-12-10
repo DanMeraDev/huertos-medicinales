@@ -113,3 +113,7 @@ export interface IngresoAbonoResponse {
   abono: AbonoResponse
   nueva: boolean
 }
+
+export interface ReducirCantidadAbonoRequest {
+  cantidadReducir: number
+}

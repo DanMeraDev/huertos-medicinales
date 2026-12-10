@@ -834,6 +834,33 @@ class BodegaServiceImplTest {
         assertThat(resultado).extracting(HerramientaResponse::cantidad).containsExactly(0, 15);
     }
 
+    @Test
+    void listarAbonosPorComunidadDevuelveLosRegistrosOrdenadosConSuUnidadIncluyendoLosQueEstanEnCero() {
+        List<BodegaAbono> abonos = List.of(
+                abono(8L, CategoriaAbono.ABONO_ORGANICO, "Biol de alfalfa", UnidadAbono.LITROS, null,
+                        new BigDecimal("20.00")),
+                abono(5L, CategoriaAbono.COMPOST, "Compost de cocina", UnidadAbono.KILOGRAMOS, "Restos vegetales",
+                        BigDecimal.ZERO),
+                abono(6L, CategoriaAbono.ABONO_ORGANICO, "Humus de lombriz", UnidadAbono.KILOGRAMOS, "Fermentado",
+                        new BigDecimal("35.50")));
+        when(bodegaAbonoRepository.findByComunidadIdOrderByNombreAsc(1L)).thenReturn(abonos);
+        when(bodegaMapper.toAbonoResponseList(abonos)).thenReturn(abonos.stream()
+                .map(abono -> new AbonoResponse(abono.getId(), abono.getComunidad().getId(), abono.getCategoria(),
+                        abono.getNombre(), abono.getUnidad(), abono.getDescripcion(), abono.getCantidad(),
+                        abono.getActualizadoEn()))
+                .toList());
+
+        List<AbonoResponse> resultado = bodegaService.listarAbonosPorComunidad(1L);
+
+        assertThat(resultado).extracting(AbonoResponse::nombre)
+                .containsExactly("Biol de alfalfa", "Compost de cocina", "Humus de lombriz");
+        assertThat(resultado).extracting(AbonoResponse::unidad)
+                .containsExactly(UnidadAbono.LITROS, UnidadAbono.KILOGRAMOS, UnidadAbono.KILOGRAMOS);
+        assertThat(resultado).extracting(AbonoResponse::cantidad)
+                .usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("20"), BigDecimal.ZERO, new BigDecimal("35.5"));
+    }
+
     private BodegaHerramienta herramienta(Long id, CategoriaHerramienta categoria, String nombre, int cantidad) {
         BodegaHerramienta herramienta = new BodegaHerramienta();
         herramienta.setId(id);
