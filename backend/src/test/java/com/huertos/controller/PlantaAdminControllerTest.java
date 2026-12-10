@@ -139,7 +139,9 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.nombreCientifico").value("Herba ficticia"))
                 .andExpect(jsonPath("$.cualidadTermica").value("FRIA"))
                 .andExpect(jsonPath("$.categorias", contains("SEDANTE")))
-                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/foto.jpg"));
+                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/foto.jpg"))
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
     }
 
     @Test
@@ -175,7 +177,7 @@ class PlantaAdminControllerTest {
     @WithMockUser(roles = "TECNICO_MSP")
     void rechazaLosCamposObligatoriosInvalidosCon400PorCampo() throws Exception {
         CrearPlantaRequest invalida = new CrearPlantaRequest("", null, "Herba ficticia", "Ficticiaceae", null,
-                null, null, null, null, null, "Alivia el dolor", null, null, Set.of(), null);
+                null, null, null, null, null, "Alivia el dolor", null, null, Set.of(), null, "MSP (2017)");
 
         mockMvc.perform(post(RUTA_PLANTAS)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -184,6 +186,30 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.errores.nombreComun").exists())
                 .andExpect(jsonPath("$.errores.categorias").exists())
                 .andExpect(jsonPath("$.errores.cualidadTermica").exists());
+        verifyNoInteractions(plantaAdminService);
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO_MSP")
+    void rechazaLaFuenteVaciaAlRegistrarCon400ConElMensaje() throws Exception {
+        mockMvc.perform(post(RUTA_PLANTAS)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(solicitudConFuente("   "))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.fuenteInformacion")
+                        .value("La fuente de información es obligatoria"));
+        verifyNoInteractions(plantaAdminService);
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO_MSP")
+    void rechazaLaFuenteLargaAlRegistrarCon400ConElMensaje() throws Exception {
+        mockMvc.perform(post(RUTA_PLANTAS)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(solicitudConFuente("a".repeat(501)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.fuenteInformacion")
+                        .value("La fuente de información admite hasta 500 caracteres"));
         verifyNoInteractions(plantaAdminService);
     }
 
@@ -215,7 +241,9 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.nombreCientifico").value("Herba editata"))
                 .andExpect(jsonPath("$.cualidadTermica").value("CALIENTE"))
                 .andExpect(jsonPath("$.categorias", contains("EXPECTORANTE")))
-                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/foto.jpg"));
+                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/foto.jpg"))
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Andrade, M. (2019). Saberes del páramo. Quito: MSP."));
     }
 
     @Test
@@ -251,7 +279,7 @@ class PlantaAdminControllerTest {
     @WithMockUser(roles = "TECNICO_MSP")
     void rechazaLaActualizacionConCamposInvalidosCon400PorCampo() throws Exception {
         ActualizarPlantaRequest invalida = new ActualizarPlantaRequest("", null, " ", "Ficticiaceae", null,
-                null, null, -1, null, null, "", null, null, Set.of(), null);
+                null, null, -1, null, null, "", null, null, Set.of(), null, "MSP (2017)");
 
         mockMvc.perform(put(RUTA_PLANTA, 50)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -263,6 +291,30 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.errores.altitudMinMsnm").exists())
                 .andExpect(jsonPath("$.errores.usosMedicinales").exists())
                 .andExpect(jsonPath("$.errores.categorias").exists());
+        verifyNoInteractions(plantaAdminService);
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO_MSP")
+    void rechazaLaFuenteVaciaAlActualizarCon400ConElMensaje() throws Exception {
+        mockMvc.perform(put(RUTA_PLANTA, 50)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(actualizacionConFuente(""))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.fuenteInformacion")
+                        .value("La fuente de información es obligatoria"));
+        verifyNoInteractions(plantaAdminService);
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO_MSP")
+    void rechazaLaFuenteLargaAlActualizarCon400ConElMensaje() throws Exception {
+        mockMvc.perform(put(RUTA_PLANTA, 50)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(actualizacionConFuente("a".repeat(501)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.fuenteInformacion")
+                        .value("La fuente de información admite hasta 500 caracteres"));
         verifyNoInteractions(plantaAdminService);
     }
 
@@ -381,6 +433,18 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.detail").value("La planta ya está dada de baja"));
     }
 
+    private static CrearPlantaRequest solicitudConFuente(String fuenteInformacion) {
+        return new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia", "Ficticiaceae",
+                CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
+                "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg", fuenteInformacion);
+    }
+
+    private static ActualizarPlantaRequest actualizacionConFuente(String fuenteInformacion) {
+        return new ActualizarPlantaRequest("Hierba editada", null, "Herba editata", "Ficticiaceae",
+                CualidadTermica.CALIENTE, CicloCultivo.LARGO, OrigenPlanta.ENDEMICA, 1000, 1800, "Amazonía",
+                "Calma la tos", null, null, Set.of(CategoriaUso.EXPECTORANTE), "plantas/foto.jpg", fuenteInformacion);
+    }
+
     private static MockMultipartFile archivo(byte[] contenido) {
         return new MockMultipartFile("archivo", "manzanilla.jpg", "image/jpeg", contenido);
     }
@@ -388,24 +452,28 @@ class PlantaAdminControllerTest {
     private static CrearPlantaRequest solicitudValida() {
         return new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia", "Ficticiaceae",
                 CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
-                "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg");
+                "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
     }
 
     private static PlantaDetalleResponse fichaRegistrada() {
         return new PlantaDetalleResponse(50L, "Hierba de prueba", null, "Herba ficticia", "Ficticiaceae",
                 CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
-                "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg");
+                "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
     }
 
     private static ActualizarPlantaRequest solicitudDeActualizacion() {
         return new ActualizarPlantaRequest("Hierba editada", null, "Herba editata", "Ficticiaceae",
                 CualidadTermica.CALIENTE, CicloCultivo.LARGO, OrigenPlanta.ENDEMICA, 1000, 1800, "Amazonía",
-                "Calma la tos", null, null, Set.of(CategoriaUso.EXPECTORANTE), "plantas/foto.jpg");
+                "Calma la tos", null, null, Set.of(CategoriaUso.EXPECTORANTE), "plantas/foto.jpg",
+                "Andrade, M. (2019). Saberes del páramo. Quito: MSP.");
     }
 
     private static PlantaDetalleResponse fichaActualizada() {
         return new PlantaDetalleResponse(50L, "Hierba editada", null, "Herba editata", "Ficticiaceae",
                 CualidadTermica.CALIENTE, CicloCultivo.LARGO, OrigenPlanta.ENDEMICA, 1000, 1800, "Amazonía",
-                "Calma la tos", null, null, Set.of(CategoriaUso.EXPECTORANTE), "plantas/foto.jpg");
+                "Calma la tos", null, null, Set.of(CategoriaUso.EXPECTORANTE), "plantas/foto.jpg",
+                "Andrade, M. (2019). Saberes del páramo. Quito: MSP.");
     }
 }

@@ -163,7 +163,8 @@ class PlantaPublicoControllerTest {
         when(plantaService.obtenerDetalle(7L)).thenReturn(new PlantaDetalleResponse(7L, "Cola de caballo",
                 "Caballo chupa", "Equisetum giganteum", "Equisetaceae", CualidadTermica.FRIA, CicloCultivo.LARGO,
                 OrigenPlanta.NATIVA, 0, 3500, "Sierra, Amazonía", "Para problemas de riñón",
-                "Hervir el tallo 15 minutos", null, Set.of(CategoriaUso.DIURETICA), "plantas/cola-de-caballo.jpg"));
+                "Hervir el tallo 15 minutos", null, Set.of(CategoriaUso.DIURETICA), "plantas/cola-de-caballo.jpg",
+                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
 
         mockMvc.perform(get("/api/publico/plantas/7"))
                 .andExpect(status().isOk())
@@ -182,7 +183,9 @@ class PlantaPublicoControllerTest {
                 .andExpect(jsonPath("$.preparacionDosificacion").value("Hervir el tallo 15 minutos"))
                 .andExpect(jsonPath("$.contraindicaciones").value(nullValue()))
                 .andExpect(jsonPath("$.categorias", contains("DIURETICA")))
-                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/cola-de-caballo.jpg"));
+                .andExpect(jsonPath("$.fotografiaUrl").value("plantas/cola-de-caballo.jpg"))
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
     }
 
     @Test

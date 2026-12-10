@@ -31,6 +31,8 @@
 }
 
 .pie-pagina-legal-enlace {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: var(--espacio-2) var(--espacio-1);
   border: none;
