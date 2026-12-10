@@ -103,7 +103,7 @@ public class ComunidadServiceImpl implements ComunidadService {
                             : null;
                     int totalMiembros = comunidadMiembroRepository.countMiembrosActivos(comunidad.getId());
                     Huerto huerto = huertoRepository.findByComunidadId(comunidad.getId()).orElse(null);
-                    return comunidadMapper.toDirectorioResponse(comunidad, nombreResponsable, totalMiembros, huerto);
+                    return comunidadMapper.toDirectorioResponse(comunidad, nombreResponsable, totalMiembros, huerto, 0);
                 })
                 .toList();
     }

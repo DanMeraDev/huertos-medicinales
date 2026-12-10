@@ -10,6 +10,9 @@ import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
 import com.huertos.dto.DirectorioComunidadResponse;
 import com.huertos.exception.GlobalExceptionHandler;
+import com.huertos.model.DisenoPrincipal;
+import com.huertos.model.TipoCerca;
+import com.huertos.model.TipoHuerto;
 import com.huertos.service.ComunidadService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -47,7 +50,11 @@ class ComunidadPublicoControllerTest {
                 "Calle de las Rosas y Pasaje Los Pinos, lote 14",
                 new BigDecimal("-0.0987123"),
                 new BigDecimal("-78.4321456"),
-                2650
+                2650,
+                TipoHuerto.INTEGRAL,
+                DisenoPrincipal.VERTICAL,
+                TipoCerca.CERCA_VIVA,
+                3
         );
 
         when(comunidadService.obtenerDirectorioPublico()).thenReturn(List.of(item));
@@ -66,7 +73,11 @@ class ComunidadPublicoControllerTest {
                 .andExpect(jsonPath("$[0].direccion").value("Calle de las Rosas y Pasaje Los Pinos, lote 14"))
                 .andExpect(jsonPath("$[0].latitud").value(-0.0987123))
                 .andExpect(jsonPath("$[0].longitud").value(-78.4321456))
-                .andExpect(jsonPath("$[0].altitudMsnm").value(2650));
+                .andExpect(jsonPath("$[0].altitudMsnm").value(2650))
+                .andExpect(jsonPath("$[0].tipoHuerto").value("INTEGRAL"))
+                .andExpect(jsonPath("$[0].disenoPrincipal").value("VERTICAL"))
+                .andExpect(jsonPath("$[0].tipoCerca").value("CERCA_VIVA"))
+                .andExpect(jsonPath("$[0].totalMediosGaleria").value(3));
 
         verify(comunidadService).obtenerDirectorioPublico();
     }
