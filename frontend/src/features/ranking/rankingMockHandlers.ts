@@ -39,7 +39,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'BARRIO',
     provincia: 'Pichincha',
     parroquia: 'Calderón',
-    puntosComunidad: 380,
+    puntosComunidad: 375,
+    miembrosActivos: 10,
+    puntajeNormalizado: 37.5,
+    tipoHuerto: 'INTEGRAL',
+    disenoPrincipal: 'VERTICAL',
   },
   {
     posicion: 2,
@@ -48,7 +52,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'COMITE_LOCAL',
     provincia: 'Imbabura',
     parroquia: 'Otavalo',
-    puntosComunidad: 320,
+    puntosComunidad: 25,
+    miembrosActivos: 0,
+    puntajeNormalizado: 25,
+    tipoHuerto: 'BASICO',
+    disenoPrincipal: 'EN_TIERRA',
   },
   {
     posicion: 3,
@@ -57,7 +65,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'FAMILIA',
     provincia: 'Azuay',
     parroquia: 'El Valle',
-    puntosComunidad: 275,
+    puntosComunidad: 40,
+    miembrosActivos: 2,
+    puntajeNormalizado: 20,
+    tipoHuerto: 'INTEGRAL',
+    disenoPrincipal: 'VERTICAL',
   },
   {
     posicion: 4,
@@ -66,7 +78,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'BARRIO',
     provincia: 'Guayas',
     parroquia: 'Chongón',
-    puntosComunidad: 210,
+    puntosComunidad: 100,
+    miembrosActivos: 10,
+    puntajeNormalizado: 10,
+    tipoHuerto: 'BASICO',
+    disenoPrincipal: 'COLGANTE',
   },
   {
     posicion: 5,
@@ -75,7 +91,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'COMITE_LOCAL',
     provincia: 'Tungurahua',
     parroquia: 'Pilahuín',
-    puntosComunidad: 190,
+    puntosComunidad: 40,
+    miembrosActivos: 4,
+    puntajeNormalizado: 10,
+    tipoHuerto: 'INTEGRAL',
+    disenoPrincipal: 'EN_PISO',
   },
   {
     posicion: 6,
@@ -84,7 +104,11 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'INDIVIDUAL',
     provincia: 'Pastaza',
     parroquia: 'Puyo',
-    puntosComunidad: 140,
+    puntosComunidad: 20,
+    miembrosActivos: 2,
+    puntajeNormalizado: 10,
+    tipoHuerto: null,
+    disenoPrincipal: null,
   },
   {
     posicion: 7,
@@ -93,11 +117,25 @@ export const rankingMock: RankingComunidad[] = [
     tipoOrganizacion: 'CONDOMINIO',
     provincia: 'Loja',
     parroquia: 'Vilcabamba',
-    puntosComunidad: 110,
+    puntosComunidad: 30,
+    miembrosActivos: 8,
+    puntajeNormalizado: 3.75,
+    tipoHuerto: 'BASICO',
+    disenoPrincipal: 'EN_TIERRA',
   },
 ]
 
 export const rankingMockHandlers = [
-  http.get('*/api/publico/ranking/comunidades', () => HttpResponse.json(rankingMock)),
+  http.get('*/api/publico/ranking/comunidades', ({ request }) => {
+    const parametros = new URL(request.url).searchParams
+    const tipoHuerto = parametros.get('tipoHuerto')
+    const disenoPrincipal = parametros.get('disenoPrincipal')
+    const filtradas = rankingMock.filter(
+      (comunidad) =>
+        (!tipoHuerto || comunidad.tipoHuerto === tipoHuerto) &&
+        (!disenoPrincipal || comunidad.disenoPrincipal === disenoPrincipal),
+    )
+    return HttpResponse.json(filtradas.map((comunidad, indice) => ({ ...comunidad, posicion: indice + 1 })))
+  }),
   http.get('*/api/publico/ranking/miembros', () => HttpResponse.json(rankingMiembrosMock)),
 ]
