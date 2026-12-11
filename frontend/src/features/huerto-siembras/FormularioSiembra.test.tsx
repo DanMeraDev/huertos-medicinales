@@ -177,6 +177,8 @@ describe('FormularioSiembra', () => {
       faseLunarSiembra: 'WINAK_KILLA_CRECIENTE',
       tuvoAlertaAltitud: true,
       estadoCultivo: 'SEMBRADO',
+      causaPerdida: null,
+      observacionPerdida: null,
     } as SiembraDetalle)
 
     render(
@@ -238,6 +240,8 @@ describe('FormularioSiembra', () => {
       faseLunarSiembra: 'PURA_KILLA_LLENA',
       tuvoAlertaAltitud: false,
       estadoCultivo: 'SEMBRADO',
+      causaPerdida: null,
+      observacionPerdida: null,
     } as SiembraDetalle)
 
     render(

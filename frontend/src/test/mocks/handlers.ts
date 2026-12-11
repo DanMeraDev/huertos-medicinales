@@ -127,6 +127,81 @@ export const handlers = [
     ]),
   ),
 
+  http.get('*/api/comunidad/siembras', () =>
+    HttpResponse.json([
+      {
+        id: 1,
+        subhuertoId: 1,
+        nombreSubhuerto: 'Surcos Norte',
+        bodegaMaterialId: 1,
+        plantaId: 1,
+        nombreComunPlanta: 'Manzanilla',
+        cualidadTermica: 'CALIENTE',
+        cantidadSembrada: 5,
+        fechaSiembra: '2026-11-01',
+        faseLunarSiembra: 'WINAK_KILLA_CRECIENTE',
+        tuvoAlertaAltitud: false,
+        estadoCultivo: 'SEMBRADO',
+        causaPerdida: null,
+        observacionPerdida: null,
+      },
+      {
+        id: 2,
+        subhuertoId: 1,
+        nombreSubhuerto: 'Surcos Norte',
+        bodegaMaterialId: 1,
+        plantaId: 2,
+        nombreComunPlanta: 'Cedrón',
+        cualidadTermica: 'FRIA',
+        cantidadSembrada: 3,
+        fechaSiembra: '2026-10-15',
+        faseLunarSiembra: 'PURA_KILLA_LLENA',
+        tuvoAlertaAltitud: false,
+        estadoCultivo: 'COSECHADO',
+        causaPerdida: null,
+        observacionPerdida: null,
+      },
+    ]),
+  ),
+
+  http.patch('*/api/comunidad/siembras/:id/estado', async ({ params, request }) => {
+    const payload = (await request.json()) as {
+      estadoCultivo: string
+      causaPerdida?: string | null
+      observacionPerdida?: string | null
+    }
+    const id = Number(params.id)
+    if (payload.estadoCultivo === 'PERDIDO' && !payload.causaPerdida) {
+      return HttpResponse.json(
+        { detail: 'La causa de pérdida es obligatoria cuando el cultivo se marca como perdido' },
+        { status: 400 },
+      )
+    }
+    if (id !== 1 && id !== 2) {
+      return HttpResponse.json(
+        { detail: 'La siembra no existe en el huerto de tu comunidad' },
+        { status: 404 },
+      )
+    }
+    return HttpResponse.json({
+      id,
+      subhuertoId: 1,
+      nombreSubhuerto: 'Surcos Norte',
+      bodegaMaterialId: 1,
+      plantaId: 1,
+      nombreComunPlanta: 'Manzanilla',
+      cualidadTermica: 'CALIENTE',
+      cantidadSembrada: 5,
+      fechaSiembra: '2026-11-01',
+      faseLunarSiembra: 'WINAK_KILLA_CRECIENTE',
+      tuvoAlertaAltitud: false,
+      estadoCultivo: payload.estadoCultivo,
+      causaPerdida: payload.estadoCultivo === 'PERDIDO' ? (payload.causaPerdida ?? null) : null,
+      observacionPerdida:
+        payload.estadoCultivo === 'PERDIDO' ? (payload.observacionPerdida ?? null) : null,
+    })
+  }),
+
   http.post('*/api/comunidad/siembras', async ({ request }) => {
     const payload = (await request.json()) as {
       subhuertoId: number
@@ -150,6 +225,8 @@ export const handlers = [
         faseLunarSiembra: payload.faseLunarSiembra,
         tuvoAlertaAltitud: payload.aceptaRiesgoAltitud,
         estadoCultivo: 'SEMBRADO',
+        causaPerdida: null,
+        observacionPerdida: null,
       },
       { status: 201 },
     )

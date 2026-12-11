@@ -1,5 +1,6 @@
 package com.huertos.dto;
 
+import com.huertos.model.CausaFracaso;
 import com.huertos.model.CualidadTermica;
 import com.huertos.model.EstadoCultivo;
 import com.huertos.model.FaseLunar;
@@ -18,6 +19,8 @@ public record SiembraDetalleResponse(
         LocalDate fechaSiembra,
         FaseLunar faseLunarSiembra,
         boolean tuvoAlertaAltitud,
-        EstadoCultivo estadoCultivo
+        EstadoCultivo estadoCultivo,
+        CausaFracaso causaPerdida,
+        String observacionPerdida
 ) {}
 

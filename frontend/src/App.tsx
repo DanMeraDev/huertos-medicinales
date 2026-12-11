@@ -32,6 +32,7 @@ import { SubhuertosPage } from './pages/SubhuertosPage'
 import { CatalogoActividadesPage } from './pages/CatalogoActividadesPage'
 import { TalentosComunidadPage } from './pages/TalentosComunidadPage'
 import { RegistroSiembraPage } from './pages/RegistroSiembraPage'
+import { SiembrasHuertoPage } from './pages/SiembrasHuertoPage'
 import { NuevaActividadAncestralPage } from './pages/NuevaActividadAncestralPage'
 import { BandejaObservadasPage } from './pages/BandejaObservadasPage'
 import { RegistroLaborMiembroPage } from './pages/RegistroLaborMiembroPage'
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="/saberes-ancestrales" element={<SaberesAncestralesPage />} />
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/huerto/subhuertos" element={<SubhuertosPage />} />
+        <Route path="/huerto/siembras" element={<SiembrasHuertoPage />} />
         <Route path="/huerto/siembras/nueva" element={<RegistroSiembraPage />} />
         <Route path="/comunidad/actividades-catalogo" element={<CatalogoActividadesPage />} />
         <Route path="/comunidad/talentos" element={<TalentosComunidadPage />} />
