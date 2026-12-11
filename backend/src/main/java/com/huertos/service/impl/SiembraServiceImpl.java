@@ -1,5 +1,6 @@
 package com.huertos.service.impl;
 
+import com.huertos.dto.ActualizarEstadoSiembraRequest;
 import com.huertos.dto.RegistrarSiembraRequest;
 import com.huertos.dto.SiembraDetalleResponse;
 import com.huertos.exception.RecursoNoEncontradoException;
@@ -19,6 +20,7 @@ import com.huertos.repository.SiembraRepository;
 import com.huertos.repository.SubhuertoRepository;
 import com.huertos.service.BodegaService;
 import com.huertos.service.SiembraService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +41,7 @@ public class SiembraServiceImpl implements SiembraService {
     @Transactional
     public SiembraDetalleResponse registrarSiembra(String correoResponsable, RegistrarSiembraRequest request) {
         Comunidad comunidad = comunidadRepository.findByResponsableCorreo(correoResponsable)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró una comunidad asociada al usuario"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe una comunidad asociada al usuario"));
 
         Huerto huerto = huertoRepository.findByComunidadId(comunidad.getId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró el huerto de la comunidad"));
@@ -83,6 +85,72 @@ public class SiembraServiceImpl implements SiembraService {
         siembra.setFaseLunarSiembra(request.faseLunarSiembra());
         siembra.setTuvoAlertaAltitud(fueraDeRango);
         siembra.setEstadoCultivo(EstadoCultivo.SEMBRADO);
+
+        Siembra guardada = siembraRepository.save(siembra);
+        return siembraMapper.toSiembraDetalleResponse(guardada);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SiembraDetalleResponse> listarPorResponsable(String correoResponsable) {
+        Comunidad comunidad = comunidadRepository.findByResponsableCorreo(correoResponsable)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe una comunidad asociada al usuario"));
+
+        return siembraRepository.findBySubhuertoHuertoComunidadIdOrderByFechaSiembraDescIdDesc(comunidad.getId())
+                .stream()
+                .map(siembraMapper::toSiembraDetalleResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public SiembraDetalleResponse actualizarEstado(String correoResponsable, Long siembraId, ActualizarEstadoSiembraRequest request) {
+        Comunidad comunidad = comunidadRepository.findByResponsableCorreo(correoResponsable)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe una comunidad asociada al usuario"));
+
+        Siembra siembra = siembraRepository.findByIdAndSubhuertoHuertoComunidadId(siembraId, comunidad.getId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("La siembra no existe en el huerto de tu comunidad"));
+
+        EstadoCultivo estadoActual = siembra.getEstadoCultivo();
+        EstadoCultivo estadoNuevo = request.estadoCultivo();
+
+        if (estadoActual == EstadoCultivo.COSECHADO || estadoActual == EstadoCultivo.PERDIDO) {
+            throw new ReglaNegocioException("La siembra ya finalizó su ciclo y no puede cambiar de estado");
+        }
+
+        if (estadoActual == estadoNuevo) {
+            throw new ReglaNegocioException("La siembra ya se encuentra en el estado seleccionado");
+        }
+
+        if (estadoNuevo == EstadoCultivo.SEMBRADO) {
+            throw new ReglaNegocioException("No se puede retroceder una siembra al estado sembrado");
+        }
+
+        boolean transicionValida = switch (estadoActual) {
+            case SEMBRADO -> estadoNuevo == EstadoCultivo.EN_CRECIMIENTO
+                    || estadoNuevo == EstadoCultivo.COSECHADO
+                    || estadoNuevo == EstadoCultivo.PERDIDO;
+            case EN_CRECIMIENTO -> estadoNuevo == EstadoCultivo.COSECHADO
+                    || estadoNuevo == EstadoCultivo.PERDIDO;
+            default -> false;
+        };
+
+        if (!transicionValida) {
+            throw new ReglaNegocioException("La siembra ya finalizó su ciclo y no puede cambiar de estado");
+        }
+
+        if (estadoNuevo == EstadoCultivo.PERDIDO && request.causaPerdida() == null) {
+            throw new ReglaNegocioException("La causa de pérdida es obligatoria cuando el cultivo se marca como perdido");
+        }
+
+        siembra.setEstadoCultivo(estadoNuevo);
+        if (estadoNuevo == EstadoCultivo.PERDIDO) {
+            siembra.setCausaPerdida(request.causaPerdida());
+            siembra.setObservacionPerdida(request.observacionPerdida());
+        } else {
+            siembra.setCausaPerdida(null);
+            siembra.setObservacionPerdida(null);
+        }
 
         Siembra guardada = siembraRepository.save(siembra);
         return siembraMapper.toSiembraDetalleResponse(guardada);
