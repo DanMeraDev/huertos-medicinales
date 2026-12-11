@@ -130,6 +130,29 @@ class AlmacenamientoServiceImplTest {
         assertThat(servicio().obtener("plantas", "manzanilla.gif")).isEmpty();
     }
 
+    @Test
+    void guardaYEliminaFotografiaEnSubcarpetaHuertos() {
+        AlmacenamientoServiceImpl servicio = servicio();
+        String ruta = servicio.guardar(archivo("huerto.jpg", JPEG), "huertos");
+        String nombre = ruta.substring("huertos/".length());
+
+        assertThat(ruta).matches("huertos/[0-9a-f-]{36}\\.jpg");
+        assertThat(servicio.obtener("huertos", nombre)).isPresent();
+
+        servicio.eliminar(ruta);
+        assertThat(servicio.obtener("huertos", nombre)).isEmpty();
+    }
+
+    @Test
+    void eliminarRechazaRutasInvalidasYPathTraversal() {
+        AlmacenamientoServiceImpl servicio = servicio();
+
+        assertThatThrownBy(() -> servicio.eliminar(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> servicio.eliminar("huertos/../secreto.jpg")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> servicio.eliminar("../secreto.jpg")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> servicio.eliminar("usuarios/foto.jpg")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static MockMultipartFile archivo(String nombre, byte[] contenido) {
         return new MockMultipartFile("archivo", nombre, "image/jpeg", contenido);
     }
