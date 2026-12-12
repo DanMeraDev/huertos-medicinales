@@ -53,9 +53,9 @@ Visitante <|-- Responsable
 Visitante <|-- TecnicoMSP
 
 ' ==========================================================
-' LÍMITE DEL SISTEMA (VERSIÓN 2.0 - ITERACIÓN C1)
+' LÍMITE DEL SISTEMA (VERSIÓN 2.0 - ITERACIÓN C2)
 ' ==========================================================
-rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración C1)" {
+rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración C2)" {
 
     ' 1. MÓDULO USUARIOS Y ACCESOS (US)
     package "Módulo de Usuarios y Solicitudes (US)" {
@@ -86,6 +86,9 @@ rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración 
         usecase "CM-CU06: Actualizar datos personales\nde miembro" as CM_CU06
         usecase "CM-CU07: Consultar ficha interna\nde miembro" as CM_CU07
         usecase "CM-CU08: Consultar perfil público de miembro\npor cédula (nivel, rango, insignias)" as CM_CU08 <<Publico>>
+        usecase "CM-CU09: Consultar mapa interactivo\ndel Ecuador y ficha comunitaria" as CM_CU09 <<Publico>>
+
+        CM_CU02 <.. CM_CU09 : <<extend>>
     }
 
     ' 3. MÓDULO CATÁLOGO DE PLANTAS (CP)
@@ -131,10 +134,15 @@ rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración 
         usecase "HR-CU04: Configurar subhuertos\n(hasta 3 subtipos)" as HR_CU04
         usecase "HR-CU07: Definir catálogo de actividades\ncotidianas de comunidad (sin aval MSP)" as HR_CU07
         usecase "HR-CU08: Registrar actividad cotidiana\na miembro (puntos solo a miembro)" as HR_CU08
+        usecase "HR-CU09: Gestionar galería multimedia\ndel huerto (0 a 10 fotos / YouTube)" as HR_CU09
+        usecase "HR-CU10: Consultar siembras y actualizar\nestado del cultivo (con causa de pérdida)" as HR_CU10
 
         HR_CU03 <.. HR_CU04 : <<extend>>
+        HR_CU03 <.. HR_CU09 : <<extend>>\n(pestaña multimedia)
+        HR_CU01 <.. HR_CU10 : <<extend>>
         HR_CU01 ..> BO_CU03 : <<include>>
         CM_CU03 .> HR_CU07 : <<include>>\n(asocia meta de repeticiones)
+        CM_CU09 ..> HR_CU09 : <<include>>\n(visor galería pública)
     }
 
     ' 6. MÓDULO SABERES ANCESTRALES Y CALENDARIO LUNAR (SA)
@@ -161,10 +169,12 @@ rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración 
         usecase "GM-CU02: Ascender automáticamente nivel\nde miembro (Aprendiz -> Oficial -> Maestro)" as GM_CU02
         usecase "GM-CU04: Consultar ranking\nde comunidades" as GM_CU04 <<Publico>>
         usecase "GM-CU05: Consultar ranking y medallero\nde voluntarios / miembros" as GM_CU05 <<Publico>>
+        usecase "GM-CU07: Consultar ranking normalizado\npor voluntarios activos y filtros" as GM_CU07 <<Publico>>
 
         GM_CU01 ..> GM_CU03 : <<extend>>\n(cumple hito ancestral)
         GM_CU01 ..> GM_CU02 : <<extend>>\n(alcanza umbral pts)
         GM_CU06 ..> GM_CU02 : <<extend>>\n(alcanza umbral pts)
+        GM_CU04 <.. GM_CU07 : <<extend>>
     }
 
     ' CONEXIONES CLAVE ENTRE ACTIVIDADES Y GAMIFICACIÓN
@@ -181,12 +191,14 @@ Visitante --> US_CU04
 Visitante --> US_CU08
 Visitante --> CM_CU02
 Visitante --> CM_CU08
+Visitante --> CM_CU09
 Visitante --> CP_CU01
 Visitante --> CP_CU09
 Visitante --> SA_CU01
 Visitante --> SA_CU10
 Visitante --> GM_CU04
 Visitante --> GM_CU05
+Visitante --> GM_CU07
 
 ' 2. RESPONSABLE DE COMUNIDAD (MODO LOGUEADO - CASOS AZULES)
 Responsable --> US_CU01
@@ -215,6 +227,8 @@ Responsable --> HR_CU03
 Responsable --> HR_CU04
 Responsable --> HR_CU07
 Responsable --> HR_CU08
+Responsable --> HR_CU09
+Responsable --> HR_CU10
 
 Responsable --> SA_CU04
 Responsable --> SA_CU05
