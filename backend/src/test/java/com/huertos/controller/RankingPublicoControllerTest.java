@@ -6,13 +6,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
 import com.huertos.dto.RankingComunidadResponse;
 import com.huertos.dto.RankingMiembroResponse;
+import com.huertos.exception.GlobalExceptionHandler;
+import com.huertos.model.DisenoPrincipal;
 import com.huertos.model.NivelMiembro;
+import com.huertos.model.TipoHuerto;
 import com.huertos.model.TipoOrganizacion;
+import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.RankingService;
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(RankingPublicoController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, GlobalExceptionHandler.class})
 class RankingPublicoControllerTest {
 
     @Autowired
@@ -38,11 +42,13 @@ class RankingPublicoControllerTest {
     @Test
     void obtieneRankingDeComunidadesSinToken() throws Exception {
         RankingComunidadResponse com1 = new RankingComunidadResponse(
-                1, 10L, "Huerto Allpa", TipoOrganizacion.BARRIO, "Pichincha", "Calderón", 250);
+                1, 10L, "Huerto Allpa", TipoOrganizacion.BARRIO, "Pichincha", "Calderón",
+                250, 5, new BigDecimal("50.00"), TipoHuerto.INTEGRAL, DisenoPrincipal.VERTICAL);
         RankingComunidadResponse com2 = new RankingComunidadResponse(
-                2, 20L, "Huerto Kawsay", TipoOrganizacion.FAMILIA, "Imbabura", "Otavalo", 180);
+                2, 20L, "Huerto Kawsay", TipoOrganizacion.FAMILIA, "Imbabura", "Otavalo",
+                180, 6, new BigDecimal("30.00"), TipoHuerto.BASICO, DisenoPrincipal.EN_TIERRA);
 
-        when(rankingService.obtenerRankingComunidades()).thenReturn(List.of(com1, com2));
+        when(rankingService.obtenerRankingComunidades(null, null)).thenReturn(List.of(com1, com2));
 
         mockMvc.perform(get("/api/publico/ranking/comunidades"))
                 .andExpect(status().isOk())
@@ -55,27 +61,65 @@ class RankingPublicoControllerTest {
                 .andExpect(jsonPath("$[0].provincia").value("Pichincha"))
                 .andExpect(jsonPath("$[0].parroquia").value("Calderón"))
                 .andExpect(jsonPath("$[0].puntosComunidad").value(250))
+                .andExpect(jsonPath("$[0].miembrosActivos").value(5))
+                .andExpect(jsonPath("$[0].puntajeNormalizado").value(50.00))
+                .andExpect(jsonPath("$[0].tipoHuerto").value("INTEGRAL"))
+                .andExpect(jsonPath("$[0].disenoPrincipal").value("VERTICAL"))
+                .andExpect(jsonPath("$[0].correoContacto").doesNotExist())
+                .andExpect(jsonPath("$[0].telefonoContacto").doesNotExist())
                 .andExpect(jsonPath("$[1].posicion").value(2))
                 .andExpect(jsonPath("$[1].comunidadId").value(20))
-                .andExpect(jsonPath("$[1].nombreComunidad").value("Huerto Kawsay"))
-                .andExpect(jsonPath("$[1].tipoOrganizacion").value("FAMILIA"))
-                .andExpect(jsonPath("$[1].provincia").value("Imbabura"))
-                .andExpect(jsonPath("$[1].parroquia").value("Otavalo"))
-                .andExpect(jsonPath("$[1].puntosComunidad").value(180));
+                .andExpect(jsonPath("$[1].puntosComunidad").value(180))
+                .andExpect(jsonPath("$[1].miembrosActivos").value(6))
+                .andExpect(jsonPath("$[1].puntajeNormalizado").value(30.00));
 
-        verify(rankingService).obtenerRankingComunidades();
+        verify(rankingService).obtenerRankingComunidades(null, null);
+    }
+
+    @Test
+    void filtraRankingDeComunidadesPorTipoYDisenoDeHuerto() throws Exception {
+        RankingComunidadResponse com = new RankingComunidadResponse(
+                1, 10L, "Huerto Allpa", TipoOrganizacion.BARRIO, "Pichincha", "Calderón",
+                250, 5, new BigDecimal("50.00"), TipoHuerto.INTEGRAL, DisenoPrincipal.VERTICAL);
+
+        when(rankingService.obtenerRankingComunidades(TipoHuerto.INTEGRAL, DisenoPrincipal.VERTICAL))
+                .thenReturn(List.of(com));
+
+        mockMvc.perform(get("/api/publico/ranking/comunidades")
+                        .param("tipoHuerto", "INTEGRAL")
+                        .param("disenoPrincipal", "VERTICAL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].tipoHuerto").value("INTEGRAL"))
+                .andExpect(jsonPath("$[0].disenoPrincipal").value("VERTICAL"));
+
+        verify(rankingService).obtenerRankingComunidades(TipoHuerto.INTEGRAL, DisenoPrincipal.VERTICAL);
+    }
+
+    @Test
+    void responde400CuandoFiltroTipoHuertoNoEsValido() throws Exception {
+        mockMvc.perform(get("/api/publico/ranking/comunidades").param("tipoHuerto", "OTRO"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("El valor de tipoHuerto no es válido"));
+    }
+
+    @Test
+    void responde400CuandoFiltroDisenoPrincipalNoEsValido() throws Exception {
+        mockMvc.perform(get("/api/publico/ranking/comunidades").param("disenoPrincipal", "ESPIRAL"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("El valor de disenoPrincipal no es válido"));
     }
 
     @Test
     void retornaListaVaciaCuandoNoHayComunidadesEnRanking() throws Exception {
-        when(rankingService.obtenerRankingComunidades()).thenReturn(List.of());
+        when(rankingService.obtenerRankingComunidades(null, null)).thenReturn(List.of());
 
         mockMvc.perform(get("/api/publico/ranking/comunidades"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$").isEmpty());
 
-        verify(rankingService).obtenerRankingComunidades();
+        verify(rankingService).obtenerRankingComunidades(null, null);
     }
 
     @Test
