@@ -6,7 +6,7 @@ import { server } from '../../test/mocks/server'
 import { DirectorioComunidadesTabla } from './DirectorioComunidadesTabla'
 
 describe('DirectorioComunidadesTabla', () => {
-  it('renderiza la cabecera motivacional con Kinti y la tarjeta de llamado a la acción', async () => {
+  it('renderiza la cabecera con Kinti, el mapa del Ecuador y el listado accesible', async () => {
     render(
       <MemoryRouter>
         <DirectorioComunidadesTabla />
@@ -14,31 +14,21 @@ describe('DirectorioComunidadesTabla', () => {
     )
 
     expect(
-      await screen.findByText(/¡Todas estas comunidades son nuestros guardianes de la tierra!/i),
+      await screen.findByText(/Todos estos huertos están sembrando sus plantas, mira sus cultivos/i),
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/¿Deseas fundar un huerto en tu barrio o sumarte a este movimiento sagrado\?/i),
-    ).toBeInTheDocument()
-    const botonPostular = screen.getByRole('link', { name: /solicitar crear mi comunidad/i })
-    expect(botonPostular).toHaveAttribute('href', '/solicitar-comunidad')
-  })
-
-  it('renderiza las 6 columnas del directorio con los datos de las comunidades', async () => {
-    render(
-      <MemoryRouter>
-        <DirectorioComunidadesTabla />
-      </MemoryRouter>,
+    expect(screen.getByRole('link', { name: /solicitar crear mi comunidad/i })).toHaveAttribute(
+      'href',
+      '/solicitar-comunidad',
     )
-
-    expect(await screen.findByText('Huerto Comunitario Allpa Viva')).toBeInTheDocument()
-    expect(screen.getByText('Segundo Tránsito Amaguaña')).toBeInTheDocument()
-    expect(screen.getByText('0991234567')).toBeInTheDocument()
-    expect(screen.getByText('comunidad.allpa@huertos.gob.ec')).toBeInTheDocument()
-    expect(screen.getByText('14')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /ver en el mapa/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('application', { name: 'Mapa interactivo de huertos comunitarios del Ecuador' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Huerto Comunitario Allpa Viva')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ver ficha' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ver en el mapa' })).toBeInTheDocument()
   })
 
-  it('abre el modal territorial al pulsar Ver en el mapa y muestra los datos geográficos', async () => {
+  it('abre FichaComunidadMapaModal al pulsar Ver ficha y MapaComunidadModal al pulsar Ver en el mapa', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter>
@@ -46,21 +36,20 @@ describe('DirectorioComunidadesTabla', () => {
       </MemoryRouter>,
     )
 
-    const botonMapa = await screen.findByRole('button', { name: /ver en el mapa/i })
-    await user.click(botonMapa)
+    await user.click(await screen.findByRole('button', { name: 'Ver ficha' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Huerto Comunitario Allpa Viva' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }))
 
+    await user.click(screen.getByRole('button', { name: 'Ver en el mapa' }))
     expect(
       await screen.findByRole('heading', { name: /ubicación territorial - huerto comunitario allpa viva/i }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/pichincha/i)).toBeInTheDocument()
-    expect(screen.getByText(/calderon/i)).toBeInTheDocument()
-    expect(screen.getByText(/2650/i)).toBeInTheDocument()
   })
 
   it('muestra el estado vacío con Kinti cuando no existen comunidades registradas', async () => {
-    server.use(
-      http.get('*/api/publico/comunidades', () => HttpResponse.json([])),
-    )
+    server.use(http.get('*/api/publico/comunidades', () => HttpResponse.json([])))
 
     render(
       <MemoryRouter>
@@ -71,5 +60,27 @@ describe('DirectorioComunidadesTabla', () => {
     expect(
       await screen.findByText(/aún no se han registrado comunidades en la red\. ¡sé el primero en sembrar la tuya!/i),
     ).toBeInTheDocument()
+  })
+
+  it('muestra el error con botón Reintentar cuando falla la carga del directorio', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('*/api/publico/comunidades', () =>
+        HttpResponse.json({ detail: 'Error de red' }, { status: 500 }),
+      ),
+    )
+
+    render(
+      <MemoryRouter>
+        <DirectorioComunidadesTabla />
+      </MemoryRouter>,
+    )
+
+    expect(
+      await screen.findByText('No se pudieron cargar las comunidades. Intenta de nuevo.'),
+    ).toBeInTheDocument()
+    server.resetHandlers()
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByText('Huerto Comunitario Allpa Viva')).toBeInTheDocument()
   })
 })
