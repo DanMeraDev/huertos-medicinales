@@ -159,6 +159,18 @@ entity "huertos" as huertos {
   * creado_en : DATETIME
 }
 
+entity "huerto_multimedia" as huerto_multimedia {
+  * **id** : BIGINT <<PK>>
+  --
+  * huerto_id : BIGINT <<FK>>
+  * tipo : VARCHAR(20)
+  ruta_foto : VARCHAR(255)
+  youtube_video_id : VARCHAR(11)
+  descripcion : VARCHAR(200)
+  * orden : INT
+  * creado_en : DATETIME
+}
+
 entity "subhuertos" as subhuertos {
   * **id** : BIGINT <<PK>>
   --
@@ -372,6 +384,7 @@ usuarios |o--o{ plantas : "da de baja"
 usuarios |o--o{ plantas : "actualiza"
 plantas ||--o{ planta_cat : "clasifica usos"
 comunidades ||--o| huertos : "posee"
+huertos ||--o{ huerto_multimedia : "incluye galería (0..10)"
 huertos ||--o{ subhuertos : "fracciona (máx 3)"
 comunidades ||--o{ bodega : "almacena"
 plantas ||--o{ bodega : "inventaría"

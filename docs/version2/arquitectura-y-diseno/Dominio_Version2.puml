@@ -2,7 +2,7 @@
 ' ==========================================================
 ' MODELO DE DOMINIO - REPRESENTACIÓN CONCEPTUAL
 ' Sistema de Huertos Medicinales Comunitarios del Ecuador
-' Versión 2.0 (Iteración C1)
+' Versión 2.0 (Iteración C2)
 '
 ' Fuentes: docs/version2/arquitectura-y-diseno/MER_Version2.puml
 '         docs/version2/requisitos/CU_Version2.puml
@@ -183,6 +183,19 @@ package "Huerto y cultivo" {
         + estado del cultivo : Estado del cultivo
         + causa de la pérdida : Causa de la pérdida
         + observación de la pérdida
+    }
+
+    class "Medio multimedia del huerto" as MedioMultimedia {
+        + tipo : Tipo de medio del huerto
+        + ruta fotografía
+        + identificador YouTube
+        + descripción
+        + orden
+    }
+
+    class "Tipo de medio del huerto" as TipoMedioHuerto <<enumeracion>> {
+        Foto
+        YouTube
     }
 
     class "Estado del cultivo" as EstadoCultivo <<enumeracion>> {
@@ -511,6 +524,7 @@ Comunidad "1" -- "0..*" Pertenencia : >
 ' --- Huerto y cultivo
 Comunidad "1" *-- "0..1" Huerto : "> huerto"
 Huerto "1" -- "0..*" Subhuerto : "> subdivide"
+Huerto "1" *-- "0..10" MedioMultimedia : "> galería"
 Subhuerto "1" -- "0..*" Siembra : "> aloja"
 Lote "1" -- "0..*" Siembra : "> se siembra desde"
 
@@ -565,6 +579,7 @@ TipoCerca ..> Huerto : > cerca
 SubtipoSubhuerto ..> Subhuerto : > subtipo
 EstadoCultivo ..> Siembra : > estado
 CausaFracaso ..> Siembra : > causa
+TipoMedioHuerto ..> MedioMultimedia : > tipo
 CategoriaUso ..> Planta : > usos
 TipoMaterial ..> Lote : > tipo
 UnidadMedida ..> Lote : > unidad
@@ -629,6 +644,12 @@ end note
 
 note left of Subhuerto
   * Máximo 3 subtipos de siembra por huerto (norma MSP).
+end note
+
+note right of MedioMultimedia
+  * Máximo 10 elementos multimedia por huerto (fotos
+    JPG/PNG/WEBP ≤ 5 MB o videos de YouTube).
+  * Exclusión mutua entre fotografía y video en cada medio.
 end note
 
 note right of Siembra
