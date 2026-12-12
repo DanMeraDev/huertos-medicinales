@@ -31,6 +31,7 @@ const OPCIONES_POR_ROL: Record<RolUsuario, OpcionMenu[]> = {
     { nombre: 'Configurar Huerto', ruta: '/huerto/configuracion' },
     { nombre: 'Subhuertos', ruta: '/huerto/subhuertos' },
     { nombre: 'Registrar Siembra', ruta: '/huerto/siembras/nueva' },
+    { nombre: 'Siembras del Huerto', ruta: '/huerto/siembras' },
     { nombre: 'Bodega', ruta: '/bodega/inventario' },
     { nombre: 'Ingreso Material', ruta: '/bodega/ingreso-material' },
     { nombre: 'Catálogo de Labores', ruta: '/comunidad/actividades-catalogo' },

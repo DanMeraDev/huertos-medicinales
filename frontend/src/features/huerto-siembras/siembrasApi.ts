@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from '../../api/client'
+import { apiGet, apiPatch, apiPost } from '../../api/client'
 
 export type FaseLunar =
   | 'YANA_KILLA_OSCURA'
@@ -7,6 +7,16 @@ export type FaseLunar =
   | 'WANUK_KILLA_MENGUANTE'
 
 export type CualidadTermica = 'CALIENTE' | 'FRIA'
+
+export type EstadoCultivo = 'SEMBRADO' | 'EN_CRECIMIENTO' | 'COSECHADO' | 'PERDIDO'
+
+export type CausaFracaso =
+  | 'HELADA_CLIMA_EXTREMO'
+  | 'PLAGA_ENFERMEDAD'
+  | 'SEQUIA_FALTA_RIEGO'
+  | 'SUELO_INADECUADO'
+  | 'DANIO_EXTERNO'
+  | 'CADUCIDAD_PUDRICION'
 
 export interface HuertoDetalle {
   id: number
@@ -67,7 +77,15 @@ export interface SiembraDetalle {
   fechaSiembra: string
   faseLunarSiembra: FaseLunar
   tuvoAlertaAltitud: boolean
-  estadoCultivo: string
+  estadoCultivo: EstadoCultivo
+  causaPerdida: CausaFracaso | null
+  observacionPerdida: string | null
+}
+
+export interface ActualizarEstadoSiembraRequest {
+  estadoCultivo: EstadoCultivo
+  causaPerdida?: CausaFracaso | null
+  observacionPerdida?: string | null
 }
 
 export function obtenerHuerto(): Promise<HuertoDetalle> {
@@ -88,5 +106,16 @@ export function obtenerDetallePlanta(plantaId: number): Promise<PlantaDetalleIte
 
 export function registrarSiembra(datos: RegistrarSiembraPayload): Promise<SiembraDetalle> {
   return apiPost<SiembraDetalle>('/comunidad/siembras', datos)
+}
+
+export function listarSiembrasComunidad(): Promise<SiembraDetalle[]> {
+  return apiGet<SiembraDetalle[]>('/comunidad/siembras')
+}
+
+export function actualizarEstadoSiembra(
+  id: number,
+  datos: ActualizarEstadoSiembraRequest,
+): Promise<SiembraDetalle> {
+  return apiPatch<SiembraDetalle>(`/comunidad/siembras/${id}/estado`, datos)
 }
 
