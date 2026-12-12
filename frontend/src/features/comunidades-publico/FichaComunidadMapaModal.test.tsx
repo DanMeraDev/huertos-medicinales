@@ -79,6 +79,10 @@ describe('FichaComunidadMapaModal', () => {
       'src',
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
     )
+    expect(screen.getByRole('link', { name: 'Ver en YouTube' })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    )
 
     await user.click(screen.getByRole('button', { name: 'Volver a la ficha' }))
     expect(screen.getByText('Integral')).toBeInTheDocument()

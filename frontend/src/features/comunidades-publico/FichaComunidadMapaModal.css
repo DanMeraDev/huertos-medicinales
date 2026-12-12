@@ -57,27 +57,6 @@
   font-weight: var(--peso-seminegrita);
 }
 
-.ficha-mapa-carrusel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
-  align-items: center;
-}
-
-.ficha-mapa-carrusel-controles {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: var(--espacio-3);
-}
-
-.ficha-mapa-carrusel-contador {
-  font-size: var(--texto-sm);
-  font-weight: var(--peso-seminegrita);
-  color: var(--color-texto);
-}
-
 @media (min-width: 768px) {
   .ficha-mapa-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

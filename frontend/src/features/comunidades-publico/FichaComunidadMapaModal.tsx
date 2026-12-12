@@ -1,9 +1,10 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { urlFoto } from '../../api/fotos'
 import { Boton } from '../../components/Boton'
 import { Insignia } from '../../components/Insignia'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Modal } from '../../components/Modal'
+import { VisorGaleriaHuerto } from '../../components/VisorGaleriaHuerto'
 import {
   obtenerGaleriaPublicaComunidad,
   type DirectorioComunidadResponse,
@@ -83,7 +84,6 @@ function ModalFichaInterno({
   const [cargandoGaleria, setCargandoGaleria] = useState(true)
   const [errorGaleria, setErrorGaleria] = useState(false)
   const [viendoCarrusel, setViendoCarrusel] = useState(false)
-  const [indiceCarrusel, setIndiceCarrusel] = useState(0)
 
   useEffect(() => {
     let activo = true
@@ -108,20 +108,6 @@ function ModalFichaInterno({
 
   const cercaLegible = etiquetaTipoCerca(comunidad.tipoCerca)
   const medioDestacado = medios[0] ?? null
-  const medioActual = medios[indiceCarrusel] ?? null
-
-  function irAnterior() {
-    setIndiceCarrusel((actual) => (actual === 0 ? medios.length - 1 : actual - 1))
-  }
-
-  function irSiguiente() {
-    setIndiceCarrusel((actual) => (actual === medios.length - 1 ? 0 : actual + 1))
-  }
-
-  function manejarTeclasCarrusel(evento: KeyboardEvent<HTMLDivElement>) {
-    if (evento.key === 'ArrowLeft') irAnterior()
-    if (evento.key === 'ArrowRight') irSiguiente()
-  }
 
   return (
     <Modal
@@ -146,21 +132,8 @@ function ModalFichaInterno({
         )
       }
     >
-      {viendoCarrusel && medioActual ? (
-        <div className="ficha-mapa-carrusel" onKeyDown={manejarTeclasCarrusel}>
-          <MedioVisual key={medioActual.id} medio={medioActual} nombreComunidad={comunidad.nombre} />
-          <div className="ficha-mapa-carrusel-controles">
-            <Boton variante="secundario" onClick={irAnterior}>
-              Anterior
-            </Boton>
-            <span className="ficha-mapa-carrusel-contador">
-              {indiceCarrusel + 1} / {medios.length}
-            </span>
-            <Boton variante="secundario" onClick={irSiguiente}>
-              Siguiente
-            </Boton>
-          </div>
-        </div>
+      {viendoCarrusel && medios.length > 0 ? (
+        <VisorGaleriaHuerto items={medios} />
       ) : (
         <div className="ficha-mapa-grid">
           <div className="ficha-mapa-multimedia">
