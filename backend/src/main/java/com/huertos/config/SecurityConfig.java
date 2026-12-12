@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .hasAnyRole(RESPONSABLE_COMUNIDAD, TECNICO_MSP)
                         .requestMatchers("/api/comunidad/**", "/api/comunidades/mi-comunidad/**",
                                 "/api/actividades-ancestrales/**", "/api/bodega/**").hasRole(RESPONSABLE_COMUNIDAD)
+                        .requestMatchers("/api/foro/**").authenticated()
                         .anyRequest().authenticated())
                 .httpBasic(b -> b.disable())
                 .formLogin(f -> f.disable())
