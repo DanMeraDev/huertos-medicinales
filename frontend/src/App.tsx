@@ -83,6 +83,10 @@ export default function App() {
         <Route path="/cambiar-clave" element={<CambiarClavePage />} />
         <Route path="/mi-comunidad" element={<MiComunidadPage />} />
         <Route path="/huerto/configuracion" element={<ConfiguracionHuertoPage />} />
+        <Route
+          path="/huerto/galeria"
+          element={<Navigate to="/huerto/configuracion?seccion=multimedia" replace />}
+        />
         <Route path="/usuarios/nuevo" element={<CrearUsuarioPage />} />
         <Route path="/solicitar-comunidad" element={<SolicitarComunidadPage />} />
         <Route path="/ranking/comunidades" element={<RankingComunidadesPage />} />
