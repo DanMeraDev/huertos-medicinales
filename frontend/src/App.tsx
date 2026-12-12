@@ -40,6 +40,8 @@ import { RevisionActividadesPage } from './pages/RevisionActividadesPage'
 import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
 import { ReferenciasPage } from './pages/ReferenciasPage'
+import { ForoPage } from './pages/ForoPage'
+import { DetalleHiloForoPage } from './pages/DetalleHiloForoPage'
 
 const RUTAS_PUBLICAS = [
   '/',
@@ -52,6 +54,7 @@ const RUTAS_PUBLICAS = [
   '/consulta-miembro',
   '/solicitar-comunidad',
   '/referencias',
+  '/foro',
   '/login',
   '/aceptacion-legal',
 ]
@@ -116,6 +119,8 @@ export default function App() {
         <Route path="/actividades-ancestrales/:id/subsanar" element={<SubsanarEvidenciaPage />} />
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
         <Route path="/referencias" element={<ReferenciasPage />} />
+        <Route path="/foro" element={<ForoPage />} />
+        <Route path="/foro/:id" element={<DetalleHiloForoPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>
     </Layout>
