@@ -22,7 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AlmacenamientoServiceImpl implements AlmacenamientoService {
 
     private static final long TAMANIO_MAXIMO = 5L * 1024 * 1024;
-    private static final Set<String> SUBCARPETAS_PERMITIDAS = Set.of("plantas", "actividades");
+    private static final Set<String> SUBCARPETAS_PERMITIDAS = Set.of("plantas", "actividades", "huertos");
     private static final Pattern NOMBRE_VALIDO = Pattern.compile("^[a-z0-9-]+\\.(jpg|png|webp)$");
     private static final byte[] FIRMA_JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
     private static final byte[] FIRMA_PNG = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
@@ -66,6 +66,28 @@ public class AlmacenamientoServiceImpl implements AlmacenamientoService {
             return Optional.empty();
         }
         return Optional.of(ruta);
+    }
+
+    @Override
+    public void eliminar(String ruta) {
+        if (ruta == null) {
+            throw new IllegalArgumentException("Ruta de fotografía no válida");
+        }
+        String[] partes = ruta.split("/", -1);
+        if (partes.length != 2
+                || !SUBCARPETAS_PERMITIDAS.contains(partes[0])
+                || !NOMBRE_VALIDO.matcher(partes[1]).matches()) {
+            throw new IllegalArgumentException("Ruta de fotografía no válida: " + ruta);
+        }
+        Path destino = directorioBase.resolve(partes[0]).resolve(partes[1]).normalize();
+        if (!destino.startsWith(directorioBase)) {
+            throw new IllegalArgumentException("Ruta fuera del directorio permitido");
+        }
+        try {
+            Files.deleteIfExists(destino);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private String extensionSegunFirma(MultipartFile archivo) {

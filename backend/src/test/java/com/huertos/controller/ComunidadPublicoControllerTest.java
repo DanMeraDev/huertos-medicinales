@@ -9,12 +9,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
 import com.huertos.dto.DirectorioComunidadResponse;
+import com.huertos.dto.MedioHuertoResponse;
 import com.huertos.exception.GlobalExceptionHandler;
+import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.model.DisenoPrincipal;
 import com.huertos.model.TipoCerca;
 import com.huertos.model.TipoHuerto;
+import com.huertos.model.TipoMedioHuerto;
 import com.huertos.service.ComunidadService;
+import com.huertos.service.HuertoGaleriaService;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +37,9 @@ class ComunidadPublicoControllerTest {
 
     @MockitoBean
     private ComunidadService comunidadService;
+
+    @MockitoBean
+    private HuertoGaleriaService huertoGaleriaService;
 
     @MockitoBean
     private UsuarioRepository usuarioRepository;
@@ -91,5 +99,31 @@ class ComunidadPublicoControllerTest {
                 .andExpect(jsonPath("$.length()").value(0));
 
         verify(comunidadService).obtenerDirectorioPublico();
+    }
+
+    @Test
+    void obtenerGaleriaPublicaRetorna200SinAutenticacion() throws Exception {
+        MedioHuertoResponse medio = new MedioHuertoResponse(
+                5L, TipoMedioHuerto.YOUTUBE, null, "dQw4w9WgXcQ", "Recorrido", 1, LocalDateTime.of(2026, 12, 10, 18, 0));
+        when(huertoGaleriaService.listarGaleriaPublica(3L)).thenReturn(List.of(medio));
+
+        mockMvc.perform(get("/api/publico/comunidades/3/galeria"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(5))
+                .andExpect(jsonPath("$[0].tipo").value("YOUTUBE"))
+                .andExpect(jsonPath("$[0].youtubeVideoId").value("dQw4w9WgXcQ"));
+
+        verify(huertoGaleriaService).listarGaleriaPublica(3L);
+    }
+
+    @Test
+    void obtenerGaleriaPublicaDeComunidadInexistenteDevuelve404() throws Exception {
+        when(huertoGaleriaService.listarGaleriaPublica(999L))
+                .thenThrow(new RecursoNoEncontradoException("La comunidad solicitada no existe"));
+
+        mockMvc.perform(get("/api/publico/comunidades/999/galeria"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("La comunidad solicitada no existe"));
     }
 }
