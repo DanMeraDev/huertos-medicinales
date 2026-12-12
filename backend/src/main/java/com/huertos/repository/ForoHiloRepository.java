@@ -2,6 +2,7 @@ package com.huertos.repository;
 
 import com.huertos.model.CategoriaForo;
 import com.huertos.model.ForoHilo;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,4 +28,14 @@ public interface ForoHiloRepository extends JpaRepository<ForoHilo, Long> {
 
     @EntityGraph(attributePaths = "autor")
     Optional<ForoHilo> findByIdAndOcultoFalse(Long id);
+
+    long countByAutorIdAndCreadoEnGreaterThanEqual(Long autorId, LocalDateTime desde);
+
+    @EntityGraph(attributePaths = {"autor", "moderadoPor"})
+    @Query("""
+            SELECT h FROM ForoHilo h
+            WHERE (:oculto IS NULL OR h.oculto = :oculto)
+            ORDER BY h.creadoEn DESC, h.id DESC
+            """)
+    Page<ForoHilo> buscarParaModeracion(@Param("oculto") Boolean oculto, Pageable pageable);
 }

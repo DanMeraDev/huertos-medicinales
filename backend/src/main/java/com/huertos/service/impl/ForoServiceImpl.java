@@ -1,26 +1,34 @@
 package com.huertos.service.impl;
 
+import com.huertos.config.ForoProperties;
 import com.huertos.dto.CrearHiloForoRequest;
 import com.huertos.dto.CrearMensajeForoRequest;
 import com.huertos.dto.HiloForoDetalleResponse;
 import com.huertos.dto.HiloForoResumenResponse;
 import com.huertos.dto.MensajeForoResponse;
 import com.huertos.dto.PaginaResponse;
+import com.huertos.exception.DemasiadosIntentosException;
 import com.huertos.exception.RecursoNoEncontradoException;
+import com.huertos.exception.ReglaNegocioException;
 import com.huertos.model.CategoriaForo;
 import com.huertos.model.ForoHilo;
 import com.huertos.model.ForoMensaje;
+import com.huertos.model.Rol;
 import com.huertos.model.Usuario;
 import com.huertos.repository.ForoHiloRepository;
 import com.huertos.repository.ForoMensajeRepository;
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.ForoService;
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,17 +37,39 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@RequiredArgsConstructor
 public class ForoServiceImpl implements ForoService {
 
     private static final int TAMANO_POR_DEFECTO = 10;
     private static final int TAMANO_MAXIMO = 50;
     private static final String MENSAJE_HILO_NO_EXISTE = "El hilo indicado no existe";
+    private static final String MENSAJE_CONTENIDO_PROHIBIDO =
+            "El contenido infringe las reglas de participación del foro";
+    private static final int LIMITE_PUBLICACIONES_POR_HORA = 10;
+    private static final String MENSAJE_LIMITE_PUBLICACIONES =
+            "Alcanzaste el límite de 10 publicaciones por hora. Intenta nuevamente más tarde.";
 
     private final ForoHiloRepository foroHiloRepository;
     private final ForoMensajeRepository foroMensajeRepository;
     private final UsuarioRepository usuarioRepository;
     private final Clock clock;
+    private final Set<String> palabrasProhibidas;
+
+    public ForoServiceImpl(ForoHiloRepository foroHiloRepository,
+            ForoMensajeRepository foroMensajeRepository,
+            UsuarioRepository usuarioRepository,
+            Clock clock,
+            ForoProperties foroProperties) {
+        this.foroHiloRepository = foroHiloRepository;
+        this.foroMensajeRepository = foroMensajeRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.clock = clock;
+        List<String> configuradas = foroProperties == null ? null : foroProperties.palabrasProhibidas();
+        this.palabrasProhibidas = (configuradas == null ? List.<String>of() : configuradas).stream()
+                .filter(Objects::nonNull)
+                .map(ForoServiceImpl::normalizar)
+                .filter(palabra -> !palabra.isBlank())
+                .collect(Collectors.toUnmodifiableSet());
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -100,6 +130,9 @@ public class ForoServiceImpl implements ForoService {
         Usuario autor = usuarioRepository.findByCorreo(correoAutor)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
+        validarLimitePublicaciones(autor);
+        validarSinPalabrasProhibidas(request.titulo(), request.contenido());
+
         LocalDateTime ahora = LocalDateTime.now(clock);
         ForoHilo hilo = new ForoHilo();
         hilo.setAutor(autor);
@@ -131,12 +164,16 @@ public class ForoServiceImpl implements ForoService {
         ForoHilo hilo = foroHiloRepository.findByIdAndOcultoFalse(hiloId)
                 .orElseThrow(() -> new RecursoNoEncontradoException(MENSAJE_HILO_NO_EXISTE));
 
+        validarLimitePublicaciones(autor);
+        validarSinPalabrasProhibidas(request.contenido());
+
         LocalDateTime ahora = LocalDateTime.now(clock);
         ForoMensaje mensaje = new ForoMensaje();
         mensaje.setHilo(hilo);
         mensaje.setAutor(autor);
         mensaje.setContenido(request.contenido().trim());
-        mensaje.setEsNotaOficialMsp(false);
+        mensaje.setEsNotaOficialMsp(
+                Boolean.TRUE.equals(request.esNotaOficialMsp()) && autor.getRol() == Rol.TECNICO_MSP);
         mensaje.setOculto(false);
         mensaje.setCreadoEn(ahora);
 
@@ -145,6 +182,44 @@ public class ForoServiceImpl implements ForoService {
         foroHiloRepository.save(hilo);
 
         return aMensajeResponse(guardado);
+    }
+
+    private void validarLimitePublicaciones(Usuario autor) {
+        if (autor.getRol() == Rol.TECNICO_MSP) {
+            return;
+        }
+        LocalDateTime desde = LocalDateTime.now(clock).minusHours(1);
+        long publicaciones = foroHiloRepository.countByAutorIdAndCreadoEnGreaterThanEqual(autor.getId(), desde)
+                + foroMensajeRepository.countByAutorIdAndCreadoEnGreaterThanEqual(autor.getId(), desde);
+        if (publicaciones >= LIMITE_PUBLICACIONES_POR_HORA) {
+            throw new DemasiadosIntentosException(MENSAJE_LIMITE_PUBLICACIONES);
+        }
+    }
+
+    private void validarSinPalabrasProhibidas(String... textos) {
+        if (palabrasProhibidas.isEmpty()) {
+            return;
+        }
+        for (String texto : textos) {
+            if (texto == null || texto.isBlank()) {
+                continue;
+            }
+            for (String palabra : normalizar(texto).split(" ")) {
+                if (palabrasProhibidas.contains(palabra)) {
+                    throw new ReglaNegocioException(MENSAJE_CONTENIDO_PROHIBIDO);
+                }
+            }
+        }
+    }
+
+    private static String normalizar(String texto) {
+        String descompuesto = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replace("n\u0303", "ñ")
+                .replace("N\u0303", "Ñ");
+        return descompuesto.replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-zñ0-9]+", " ")
+                .trim();
     }
 
     private Map<Long, Long> obtenerConteosRespuestas(List<Long> hiloIds) {
