@@ -26,6 +26,7 @@ import com.huertos.model.TipoOrganizacion;
 import com.huertos.model.Usuario;
 import com.huertos.repository.ComunidadMiembroRepository;
 import com.huertos.repository.ComunidadRepository;
+import com.huertos.repository.HuertoMultimediaRepository;
 import com.huertos.repository.HuertoRepository;
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.impl.ComunidadServiceImpl;
@@ -62,6 +63,9 @@ class ComunidadServiceImplTest {
     @Mock
     private ComunidadMiembroRepository comunidadMiembroRepository;
 
+    @Mock
+    private HuertoMultimediaRepository huertoMultimediaRepository;
+
     @Spy
     private ComunidadMapper comunidadMapper = Mappers.getMapper(ComunidadMapper.class);
 
@@ -74,6 +78,7 @@ class ComunidadServiceImplTest {
                 huertoRepository,
                 usuarioRepository,
                 comunidadMiembroRepository,
+                huertoMultimediaRepository,
                 comunidadMapper,
                 Clock.fixed(AHORA, ZoneOffset.UTC)
         );
@@ -420,6 +425,7 @@ class ComunidadServiceImplTest {
         when(comunidadRepository.findAllActivasOrdenadas()).thenReturn(List.of(comunidad));
         when(comunidadMiembroRepository.countMiembrosActivos(1L)).thenReturn(8);
         when(huertoRepository.findByComunidadId(1L)).thenReturn(Optional.of(huerto));
+        when(huertoMultimediaRepository.countByHuertoId(100L)).thenReturn(4L);
 
         List<DirectorioComunidadResponse> directorio = servicio.obtenerDirectorioPublico();
 
@@ -440,7 +446,7 @@ class ComunidadServiceImplTest {
         assertThat(item.tipoHuerto()).isEqualTo(TipoHuerto.INTEGRAL);
         assertThat(item.disenoPrincipal()).isEqualTo(DisenoPrincipal.VERTICAL);
         assertThat(item.tipoCerca()).isEqualTo(TipoCerca.CERCA_VIVA);
-        assertThat(item.totalMediosGaleria()).isZero();
+        assertThat(item.totalMediosGaleria()).isEqualTo(4);
     }
 
     @Test
@@ -453,6 +459,7 @@ class ComunidadServiceImplTest {
         verify(comunidadRepository).findAllActivasOrdenadas();
         verify(comunidadMiembroRepository, never()).countMiembrosActivos(any());
         verify(huertoRepository, never()).findByComunidadId(any());
+        verify(huertoMultimediaRepository, never()).countByHuertoId(any());
     }
 
     @Test
@@ -490,6 +497,7 @@ class ComunidadServiceImplTest {
         assertThat(item.disenoPrincipal()).isNull();
         assertThat(item.tipoCerca()).isNull();
         assertThat(item.totalMediosGaleria()).isZero();
+        verify(huertoMultimediaRepository, never()).countByHuertoId(any());
     }
 
     private SolicitudComunidad solicitud() {
