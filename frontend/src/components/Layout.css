@@ -378,6 +378,20 @@
 @media (max-width: 479px) {
   .layout-barra {
     gap: var(--espacio-2);
+    padding: var(--espacio-2) var(--espacio-3);
+  }
+
+  .layout-marca,
+  .layout-marca-textos {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .layout-titulo {
+    font-size: var(--texto-lg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .layout-logo-imagen {
