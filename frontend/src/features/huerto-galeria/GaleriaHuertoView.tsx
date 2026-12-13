@@ -118,7 +118,7 @@ export function GaleriaHuertoView() {
     setNotificacion(null)
     try {
       const creado = await registrarVideoHuerto({
-        youtubeUrl: youtubeUrl.trim(),
+        url: youtubeUrl.trim(),
         descripcion: descripcion.trim() || undefined,
       })
       setMedios((previo) => [...previo, creado])
