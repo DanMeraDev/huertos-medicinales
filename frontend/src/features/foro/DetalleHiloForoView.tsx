@@ -6,7 +6,14 @@ import { Boton } from '../../components/Boton'
 import { Insignia } from '../../components/Insignia'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Notificacion } from '../../components/Notificacion'
-import { obtenerHiloForo, publicarRespuestaForo } from './foroApi'
+import {
+  obtenerHiloForo,
+  ocultarHiloForo,
+  ocultarMensajeForo,
+  publicarRespuestaForo,
+  suspenderUsuarioForo,
+} from './foroApi'
+import { ModalMotivoModeracion } from './ModalMotivoModeracion'
 import {
   AVISO_EDUCATIVO_FORO,
   ETIQUETAS_CATEGORIA_FORO,
@@ -26,6 +33,8 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
   const ubicacion = useLocation()
   const idResponder = useId()
   const idErrorResponder = `${idResponder}-error`
+  const idNotaOficial = `${idResponder}-nota-oficial`
+  const esTecnicoMsp = sesion?.rol === 'TECNICO_MSP'
 
   const estadoRuta = ubicacion.state as { mensajeExito?: string } | null
   const [mensajeExito, setMensajeExito] = useState<string | null>(estadoRuta?.mensajeExito ?? null)
@@ -39,6 +48,15 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [avisoVisitante, setAvisoVisitante] = useState(false)
+  const [esNotaOficialMsp, setEsNotaOficialMsp] = useState(false)
+  const [accionModeracion, setAccionModeracion] = useState<
+    | { tipo: 'OCULTAR_HILO'; id: number; extracto: string }
+    | { tipo: 'OCULTAR_MENSAJE'; id: number; extracto: string }
+    | { tipo: 'SUSPENDER'; autorId: number; autorNombre: string }
+    | null
+  >(null)
+  const [enviandoModeracion, setEnviandoModeracion] = useState(false)
+  const [errorModeracion, setErrorModeracion] = useState<string | null>(null)
 
   const cargarHilo = useCallback((activoRef?: { current: boolean }) => {
     obtenerHiloForo(hiloId)
@@ -65,7 +83,8 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
   useEffect(() => {
     const activoRef = { current: true }
     cargarHilo(activoRef)
-    return () => {
+  
+  return () => {
       activoRef.current = false
     }
   }, [cargarHilo])
@@ -99,9 +118,13 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
 
     setEnviando(true)
     try {
-      const nueva = await publicarRespuestaForo(hiloId, { contenido: limpio })
+      const nueva = await publicarRespuestaForo(hiloId, {
+        contenido: limpio,
+        ...(esTecnicoMsp ? { esNotaOficialMsp } : {}),
+      })
       setHilo((actual) => (actual ? { ...actual, mensajes: [...actual.mensajes, nueva] } : actual))
       setContenidoRespuesta('')
+      setEsNotaOficialMsp(false)
       setMensajeExito('Tu respuesta fue publicada.')
     } catch (error) {
       if (error instanceof ApiError) {
@@ -115,6 +138,54 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
       }
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function confirmarModeracion(motivo: string) {
+    if (!accionModeracion) return
+    setEnviandoModeracion(true)
+    setErrorModeracion(null)
+    try {
+      if (accionModeracion.tipo === 'OCULTAR_HILO') {
+        await ocultarHiloForo(accionModeracion.id, { motivo })
+        setHilo(null)
+        setNoEncontrado(true)
+        setMensajeExito('Publicación ocultada.')
+      } else if (accionModeracion.tipo === 'OCULTAR_MENSAJE') {
+        const idOculto = accionModeracion.id
+        await ocultarMensajeForo(idOculto, { motivo })
+        setHilo((actual) =>
+          actual
+            ? { ...actual, mensajes: actual.mensajes.filter((m) => m.id !== idOculto) }
+            : actual,
+        )
+        setMensajeExito('Publicación ocultada.')
+      } else {
+        const { autorId, autorNombre } = accionModeracion
+        await suspenderUsuarioForo(autorId, { motivo })
+        setHilo((actual) =>
+          actual
+            ? {
+                ...actual,
+                autorActivo: actual.autorId === autorId ? false : actual.autorActivo,
+                mensajes: actual.mensajes.map((m) =>
+                  m.autorId === autorId ? { ...m, autorActivo: false } : m,
+                ),
+              }
+            : actual,
+        )
+        const sufijo = autorNombre.endsWith('.') ? '' : '.'
+        setMensajeExito(`Cuenta suspendida: ${autorNombre}${sufijo}`)
+      }
+      setAccionModeracion(null)
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorModeracion(error.errores?.motivo ?? error.detalle ?? error.message)
+      } else {
+        setErrorModeracion('No se pudo completar la acción de moderación.')
+      }
+    } finally {
+      setEnviandoModeracion(false)
     }
   }
 
@@ -159,12 +230,47 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
 
             <h1 className="detalle-foro-titulo">{hilo.titulo}</h1>
 
-            <div className="foro-autor-bloque">
-              <span>{hilo.autorNombre}</span>
-              <Insignia
-                texto={ETIQUETAS_ROL_FORO[hilo.autorRol]}
-                tono={TONO_ROL_FORO[hilo.autorRol]}
-              />
+            <div className="detalle-foro-autor-fila">
+              <div className="foro-autor-bloque">
+                <span>{hilo.autorNombre}</span>
+                <Insignia
+                  texto={ETIQUETAS_ROL_FORO[hilo.autorRol]}
+                  tono={TONO_ROL_FORO[hilo.autorRol]}
+                />
+                {!hilo.autorActivo && <Insignia texto="Cuenta suspendida" tono="error" />}
+              </div>
+              {esTecnicoMsp && (
+                <div className="detalle-foro-acciones-msp">
+                  <Boton
+                    variante="secundario"
+                    onClick={() => {
+                      setErrorModeracion(null)
+                      setAccionModeracion({
+                        tipo: 'OCULTAR_HILO',
+                        id: hilo.id,
+                        extracto: hilo.titulo,
+                      })
+                    }}
+                  >
+                    Ocultar
+                  </Boton>
+                  {hilo.autorRol === 'USUARIO_FORO' && hilo.autorActivo && (
+                    <Boton
+                      variante="secundario"
+                      onClick={() => {
+                        setErrorModeracion(null)
+                        setAccionModeracion({
+                          tipo: 'SUSPENDER',
+                          autorId: hilo.autorId,
+                          autorNombre: hilo.autorNombre,
+                        })
+                      }}
+                    >
+                      Suspender usuario del foro
+                    </Boton>
+                  )}
+                </div>
+              )}
             </div>
 
             <p className="detalle-foro-contenido">{hilo.contenido}</p>
@@ -206,6 +312,38 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                       </time>
                     </div>
                     <p className="detalle-foro-contenido">{mensaje.contenido}</p>
+                    {esTecnicoMsp && (
+                      <div className="detalle-foro-acciones-msp">
+                        <Boton
+                          variante="secundario"
+                          onClick={() => {
+                            setErrorModeracion(null)
+                            setAccionModeracion({
+                              tipo: 'OCULTAR_MENSAJE',
+                              id: mensaje.id,
+                              extracto: mensaje.contenido,
+                            })
+                          }}
+                        >
+                          Ocultar
+                        </Boton>
+                        {mensaje.autorRol === 'USUARIO_FORO' && mensaje.autorActivo && (
+                          <Boton
+                            variante="secundario"
+                            onClick={() => {
+                              setErrorModeracion(null)
+                              setAccionModeracion({
+                                tipo: 'SUSPENDER',
+                                autorId: mensaje.autorId,
+                                autorNombre: mensaje.autorNombre,
+                              })
+                            }}
+                          >
+                            Suspender usuario del foro
+                          </Boton>
+                        )}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -254,6 +392,19 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                 )}
               </div>
 
+              {esTecnicoMsp && (
+                <label htmlFor={idNotaOficial} className="detalle-foro-casilla-oficial">
+                  <input
+                    id={idNotaOficial}
+                    type="checkbox"
+                    checked={esNotaOficialMsp}
+                    onChange={(evento) => setEsNotaOficialMsp(evento.target.checked)}
+                    disabled={enviando}
+                  />
+                  <span>Publicar como Nota Oficial MSP</span>
+                </label>
+              )}
+
               <div>
                 <Boton type="submit" disabled={enviando}>
                   {enviando ? 'Publicando…' : 'Publicar respuesta'}
@@ -263,6 +414,37 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
           </section>
         </>
       )}
+
+      <ModalMotivoModeracion
+        abierto={accionModeracion !== null}
+        titulo={
+          accionModeracion?.tipo === 'SUSPENDER'
+            ? 'Suspender usuario del foro'
+            : 'Ocultar publicación'
+        }
+        mensajeConfirmacion={
+          accionModeracion?.tipo === 'SUSPENDER'
+            ? `¿Suspender la cuenta de ${accionModeracion.autorNombre}? No podrá iniciar sesión ni publicar, y en V2 no se puede reactivar.`
+            : '¿Ocultar esta publicación? Dejará de verse en el foro y en V2 no se puede volver a mostrar.'
+        }
+        extracto={
+          accionModeracion && accionModeracion.tipo !== 'SUSPENDER'
+            ? accionModeracion.extracto
+            : undefined
+        }
+        textoConfirmar={
+          accionModeracion?.tipo === 'SUSPENDER' ? 'Suspender cuenta' : 'Ocultar publicación'
+        }
+        enviando={enviandoModeracion}
+        errorServidor={errorModeracion}
+        alCancelar={() => {
+          if (!enviandoModeracion) {
+            setAccionModeracion(null)
+            setErrorModeracion(null)
+          }
+        }}
+        alConfirmar={confirmarModeracion}
+      />
     </div>
   )
 }
