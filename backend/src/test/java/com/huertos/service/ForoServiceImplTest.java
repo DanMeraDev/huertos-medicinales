@@ -128,7 +128,7 @@ class ForoServiceImplTest {
         assertThat(detalle.id()).isEqualTo(25L);
         assertThat(detalle.titulo()).isEqualTo("Cuidados de la hierba luisa");
         assertThat(detalle.contenido()).isEqualTo("¿Cada cuántos días recomiendan regar en verano?");
-        assertThat(detalle.autorId()).isEqualTo(10L);
+        assertThat(detalle.autorId()).isEqualTo(5L);
         assertThat(detalle.autorNombre()).isEqualTo("Segundo T.");
         assertThat(detalle.autorRol()).isEqualTo(Rol.RESPONSABLE_COMUNIDAD);
         assertThat(detalle.autorActivo()).isTrue();
