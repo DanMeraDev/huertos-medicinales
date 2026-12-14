@@ -1,0 +1,125 @@
+.registro-foro {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6) var(--espacio-4);
+  background: var(--color-superficie);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.registro-foro-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  text-align: center;
+}
+
+.registro-foro-kinti {
+  width: 96px;
+  height: auto;
+}
+
+.registro-foro-titulo {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  color: var(--color-primario);
+}
+
+.registro-foro-subtitulo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+  line-height: var(--interlineado-normal);
+}
+
+.registro-foro .campo-control {
+  min-height: 44px;
+}
+
+.registro-foro-legal {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.registro-foro-legal-leyenda {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.registro-foro-legal-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
+}
+
+.registro-foro-legal-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.registro-foro-legal-fila input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--color-primario);
+}
+
+.registro-foro-legal-etiqueta {
+  flex: 1;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.registro-foro-legal-leer {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: var(--espacio-1) var(--espacio-2);
+  border: none;
+  border-radius: var(--radio-sm);
+  background: none;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.registro-foro-legal-leer:hover {
+  color: var(--color-primario-interaccion);
+}
+
+.registro-foro-legal-leer:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.registro-foro-boton {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .registro-foro {
+    padding: var(--espacio-8) var(--espacio-6);
+  }
+}
