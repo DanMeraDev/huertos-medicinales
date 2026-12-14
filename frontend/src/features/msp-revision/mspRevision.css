@@ -212,19 +212,6 @@
     align-items: flex-start;
     justify-content: space-between;
   }
-
-  .msp-auditoria-evidencias {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-
-  .msp-auditoria-fotografia {
-    flex: 0 0 22rem;
-  }
-
-  .msp-auditoria-detalle {
-    flex: 1 1 auto;
-  }
 }
 
 .msp-auditoria-checklist-vacio {
