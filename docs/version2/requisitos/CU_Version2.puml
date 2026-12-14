@@ -43,6 +43,7 @@ skinparam rectangle {
 ' ACTORES Y JERARQUÍA
 ' ==========================================================
 actor "Visitante / Voluntario\n(Modo Libre - Sin Cuenta)" as Visitante #D5F5E3;line:1E8449;text:0B5345
+actor "Usuario del Foro" as UsuarioForo
 actor "Responsable de\nComunidad" as Responsable
 actor "Técnico MSP" as TecnicoMSP
 actor "Técnico SIS\n(Admin Sistema)" as TecnicoSIS #FADBD8;line:922B21;text:641E16
@@ -51,11 +52,12 @@ actor "Motor de Gamificación\ny Sistema <<Sistema>>" as Sistema
 ' Herencia: Los roles logueados también pueden ver todo lo público
 Visitante <|-- Responsable
 Visitante <|-- TecnicoMSP
+Visitante <|-- UsuarioForo
 
 ' ==========================================================
-' LÍMITE DEL SISTEMA (VERSIÓN 2.0 - ITERACIÓN C2)
+' LÍMITE DEL SISTEMA (VERSIÓN 2.0 - ITERACIÓN C3)
 ' ==========================================================
-rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración C2)" {
+rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración C3)" {
 
     ' 1. MÓDULO USUARIOS Y ACCESOS (US)
     package "Módulo de Usuarios y Solicitudes (US)" {
@@ -177,6 +179,15 @@ rectangle "Sistema de Huertos Medicinales en Ecuador - Versión 2.0 (Iteración 
         GM_CU04 <.. GM_CU07 : <<extend>>
     }
 
+    ' 8. MÓDULO FORO COMUNITARIO (FO)
+    package "Módulo Foro Comunitario (FO)" {
+        usecase "FO-CU01: Registrarse en el foro como\nUSUARIO_FORO con aceptación legal" as FO_CU01 <<Publico>>
+        usecase "FO-CU02: Consultar el foro, crear hilos\ny responder" as FO_CU02 <<Publico>>
+        usecase "FO-CU03: Moderar el foro (filtro, límite,\nocultar, Nota Oficial y suspender)" as FO_CU03
+
+        FO_CU01 ..> US_CU08 : <<include>>\n(3 aceptaciones)
+    }
+
     ' CONEXIONES CLAVE ENTRE ACTIVIDADES Y GAMIFICACIÓN
     SA_CU06 ..> GM_CU01 : <<extend>>\n[Evidencia Aprobada por MSP]
     HR_CU08 ..> GM_CU06 : <<include>>\n[Acreditación Directa]
@@ -199,6 +210,14 @@ Visitante --> SA_CU10
 Visitante --> GM_CU04
 Visitante --> GM_CU05
 Visitante --> GM_CU07
+Visitante --> FO_CU01
+Visitante --> FO_CU02
+
+' 1B. USUARIO DEL FORO (MODO LOGUEADO)
+UsuarioForo --> US_CU01
+UsuarioForo --> US_CU02
+UsuarioForo --> US_CU08
+UsuarioForo --> FO_CU02
 
 ' 2. RESPONSABLE DE COMUNIDAD (MODO LOGUEADO - CASOS AZULES)
 Responsable --> US_CU01
@@ -233,6 +252,7 @@ Responsable --> HR_CU10
 Responsable --> SA_CU04
 Responsable --> SA_CU05
 Responsable --> SA_CU11
+Responsable --> FO_CU02
 
 ' 3. TÉCNICO MSP (MODO LOGUEADO - CASOS AZULES)
 TecnicoMSP --> US_CU01
@@ -253,12 +273,15 @@ TecnicoMSP --> BO_CU08
 
 TecnicoMSP --> SA_CU06
 TecnicoMSP --> SA_CU11
+TecnicoMSP --> FO_CU02
+TecnicoMSP --> FO_CU03
 
 ' 4. TÉCNICO SIS (MODO LOGUEADO - CASOS AZULES)
 TecnicoSIS --> US_CU01
 TecnicoSIS --> US_CU02
 TecnicoSIS --> US_CU03
 TecnicoSIS --> US_CU08
+TecnicoSIS --> FO_CU02
 
 ' 5. MOTOR DEL SISTEMA (AUTOMÁTICO)
 Sistema --> US_CU07
@@ -267,5 +290,6 @@ Sistema --> GM_CU01
 Sistema --> GM_CU06
 Sistema --> GM_CU02
 Sistema --> GM_CU03
+Sistema --> FO_CU03
 
 @enduml
