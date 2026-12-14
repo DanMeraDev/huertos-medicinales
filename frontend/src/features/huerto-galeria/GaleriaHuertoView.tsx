@@ -118,7 +118,7 @@ export function GaleriaHuertoView() {
     setNotificacion(null)
     try {
       const creado = await registrarVideoHuerto({
-        youtubeUrl: youtubeUrl.trim(),
+        url: youtubeUrl.trim(),
         descripcion: descripcion.trim() || undefined,
       })
       setMedios((previo) => [...previo, creado])
@@ -224,7 +224,7 @@ export function GaleriaHuertoView() {
             <input
               id={idDescripcion}
               type="text"
-              maxLength={250}
+              maxLength={200}
               value={descripcion}
               onChange={(evento) => setDescripcion(evento.target.value)}
               placeholder="Ej. Bancales de manzanilla en floración"
@@ -254,7 +254,7 @@ export function GaleriaHuertoView() {
             <input
               id={idDescripcion}
               type="text"
-              maxLength={250}
+              maxLength={200}
               value={descripcion}
               onChange={(evento) => setDescripcion(evento.target.value)}
               placeholder="Ej. Recorrido por el huerto comunitario"

@@ -2,7 +2,7 @@ import { apiDelete, apiGet, apiPost, apiPostFormData } from '../../api/client'
 import type { MedioGaleriaHuertoResponse, RegistrarVideoHuertoRequest } from './types'
 
 export function listarMiGaleriaHuerto(): Promise<MedioGaleriaHuertoResponse[]> {
-  return apiGet<MedioGaleriaHuertoResponse[]>('/huerto/galeria')
+  return apiGet<MedioGaleriaHuertoResponse[]>('/comunidad/huerto/galeria')
 }
 
 export function subirFotoHuerto(archivo: File, descripcion?: string): Promise<MedioGaleriaHuertoResponse> {
@@ -12,13 +12,13 @@ export function subirFotoHuerto(archivo: File, descripcion?: string): Promise<Me
   if (descripcionLimpia) {
     formData.append('descripcion', descripcionLimpia)
   }
-  return apiPostFormData<MedioGaleriaHuertoResponse>('/huerto/galeria/fotos', formData)
+  return apiPostFormData<MedioGaleriaHuertoResponse>('/comunidad/huerto/galeria/fotos', formData)
 }
 
 export function registrarVideoHuerto(datos: RegistrarVideoHuertoRequest): Promise<MedioGaleriaHuertoResponse> {
-  return apiPost<MedioGaleriaHuertoResponse>('/huerto/galeria/videos', datos)
+  return apiPost<MedioGaleriaHuertoResponse>('/comunidad/huerto/galeria/videos', datos)
 }
 
 export function eliminarMedioHuerto(id: number): Promise<void> {
-  return apiDelete<void>(`/huerto/galeria/${id}`)
+  return apiDelete<void>(`/comunidad/huerto/galeria/${id}`)
 }

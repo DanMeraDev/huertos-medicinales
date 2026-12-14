@@ -4,7 +4,6 @@ export interface MedioGaleriaHuertoResponse {
   id: number
   tipo: TipoMedioHuerto
   rutaFoto: string | null
-  youtubeUrl: string | null
   youtubeVideoId: string | null
   descripcion: string | null
   orden: number
@@ -12,6 +11,6 @@ export interface MedioGaleriaHuertoResponse {
 }
 
 export interface RegistrarVideoHuertoRequest {
-  youtubeUrl: string
+  url: string
   descripcion?: string
 }
