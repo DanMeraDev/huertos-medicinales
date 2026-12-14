@@ -193,13 +193,13 @@ export const DOCUMENTOS_LEGALES: Record<TipoDocumentoLegal, DocumentoLegal> = {
       {
         subtitulo: '2. No pedir ni dar diagnósticos ni tratamientos',
         parrafos: [
-          'El foro y su asistente con inteligencia artificial no reemplazan la consulta médica. No se deben pedir ni dar diagnósticos, recetas, dosis para casos personales ni indicaciones para dejar un tratamiento médico. Ante síntomas graves, acuda al establecimiento de salud del MSP más cercano.',
+          'El foro no reemplaza la consulta médica. No se deben pedir ni dar diagnósticos, recetas, dosis para casos personales ni indicaciones para dejar un tratamiento médico. Ante síntomas graves, acuda al establecimiento de salud del MSP más cercano.',
         ],
       },
       {
-        subtitulo: '3. Entender cómo responde el asistente',
+        subtitulo: '3. Valorar las respuestas con cuidado',
         parrafos: [
-          'El asistente con inteligencia artificial responde solo con la información del catálogo de plantas y saberes de Hampi Muyu, basada en fuentes del MSP. Puede equivocarse y sus respuestas son orientativas. Si una pregunta está fuera de ese tema, o puede ser riesgosa para la salud, el asistente no la responderá y recomendará acudir al MSP.',
+          'Las respuestas las escriben otras personas de la comunidad y son orientativas. Solo las marcadas como «Nota Oficial MSP» provienen del Técnico del MSP. Ante cualquier duda sobre su salud, consulte en un establecimiento de salud del MSP.',
         ],
       },
       {
@@ -223,7 +223,7 @@ export const DOCUMENTOS_LEGALES: Record<TipoDocumentoLegal, DocumentoLegal> = {
       {
         subtitulo: '7. Moderación',
         parrafos: [
-          'Los mensajes pueden ser revisados por el sistema y por el Técnico MSP. Un mensaje que incumpla estas reglas puede ser ocultado o eliminado. Si una persona incumple las reglas varias veces, su cuenta puede ser suspendida.',
+          'Los mensajes pueden ser revisados por un filtro automático y por el Técnico MSP. Un mensaje que incumpla estas reglas puede ser ocultado. Si una persona incumple las reglas varias veces, su cuenta puede ser suspendida.',
         ],
       },
       {

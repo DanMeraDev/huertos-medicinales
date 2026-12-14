@@ -1,0 +1,23 @@
+.crear-hilo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.crear-hilo-etiqueta-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.crear-hilo-contador {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.crear-hilo-textarea {
+  resize: vertical;
+  min-height: 7rem;
+  font-family: inherit;
+}

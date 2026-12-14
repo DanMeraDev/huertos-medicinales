@@ -6,7 +6,6 @@ export const mockGaleriaHuertoInicial: MedioGaleriaHuertoResponse[] = [
     id: 101,
     tipo: 'FOTO',
     rutaFoto: 'huertos/allpa-1.jpg',
-    youtubeUrl: null,
     youtubeVideoId: null,
     descripcion: 'Bancales de manzanilla y toronjil',
     orden: 1,
@@ -16,7 +15,6 @@ export const mockGaleriaHuertoInicial: MedioGaleriaHuertoResponse[] = [
     id: 102,
     tipo: 'YOUTUBE',
     rutaFoto: null,
-    youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     youtubeVideoId: 'dQw4w9WgXcQ',
     descripcion: 'Recorrido comunitario',
     orden: 2,
@@ -32,14 +30,13 @@ function extraerYoutubeId(url: string): string | null {
 }
 
 export const huertoGaleriaMockHandlers = [
-  http.get('*/api/huerto/galeria', () => HttpResponse.json(mockGaleriaHuertoInicial)),
+  http.get('*/api/comunidad/huerto/galeria', () => HttpResponse.json(mockGaleriaHuertoInicial)),
 
-  http.post('*/api/huerto/galeria/fotos', () => {
+  http.post('*/api/comunidad/huerto/galeria/fotos', () => {
     const nuevo: MedioGaleriaHuertoResponse = {
       id: 201,
       tipo: 'FOTO',
       rutaFoto: 'huertos/nueva-foto.jpg',
-      youtubeUrl: null,
       youtubeVideoId: null,
       descripcion: 'Zona de caléndula',
       orden: 3,
@@ -48,9 +45,9 @@ export const huertoGaleriaMockHandlers = [
     return HttpResponse.json(nuevo, { status: 201 })
   }),
 
-  http.post('*/api/huerto/galeria/videos', async ({ request }) => {
+  http.post('*/api/comunidad/huerto/galeria/videos', async ({ request }) => {
     const cuerpo = (await request.json()) as RegistrarVideoHuertoRequest
-    const videoId = extraerYoutubeId(cuerpo.youtubeUrl ?? '')
+    const videoId = extraerYoutubeId(cuerpo.url ?? '')
     if (!videoId) {
       return HttpResponse.json(
         { detail: 'Ingresa un enlace válido de YouTube' },
@@ -61,7 +58,6 @@ export const huertoGaleriaMockHandlers = [
       id: 202,
       tipo: 'YOUTUBE',
       rutaFoto: null,
-      youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
       youtubeVideoId: videoId,
       descripcion: cuerpo.descripcion?.trim() || null,
       orden: 3,
@@ -70,5 +66,5 @@ export const huertoGaleriaMockHandlers = [
     return HttpResponse.json(nuevo, { status: 201 })
   }),
 
-  http.delete('*/api/huerto/galeria/:id', () => new HttpResponse(null, { status: 204 })),
+  http.delete('*/api/comunidad/huerto/galeria/:id', () => new HttpResponse(null, { status: 204 })),
 ]

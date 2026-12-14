@@ -11,7 +11,6 @@ function crearListaMedios(cantidad: number): MedioGaleriaHuertoResponse[] {
     id: indice + 1,
     tipo: 'FOTO',
     rutaFoto: `huertos/foto-${indice + 1}.jpg`,
-    youtubeUrl: null,
     youtubeVideoId: null,
     descripcion: `Elemento ${indice + 1}`,
     orden: indice + 1,
@@ -36,7 +35,7 @@ describe('GaleriaHuertoView', () => {
   })
 
   it('muestra estado vacío con KintiGuia cuando no hay elementos', async () => {
-    server.use(http.get('*/api/huerto/galeria', () => HttpResponse.json([])))
+    server.use(http.get('*/api/comunidad/huerto/galeria', () => HttpResponse.json([])))
     render(<GaleriaHuertoView />)
 
     expect(await screen.findByText('0 de 10 elementos multimedia')).toBeInTheDocument()
@@ -44,11 +43,22 @@ describe('GaleriaHuertoView', () => {
     expect(screen.getByAltText(/Kinti Guía/i)).toBeInTheDocument()
   })
 
+  it('limita la descripción de fotos y videos a 200 caracteres', async () => {
+    const user = userEvent.setup()
+    render(<GaleriaHuertoView />)
+
+    await screen.findByText('2 de 10 elementos multimedia')
+    expect(screen.getByLabelText('Descripción (opcional)')).toHaveAttribute('maxLength', '200')
+
+    await user.click(screen.getByRole('tab', { name: 'Agregar video de YouTube' }))
+    expect(screen.getByLabelText('Descripción (opcional)')).toHaveAttribute('maxLength', '200')
+  })
+
   it('muestra error y permite reintentar cuando falla la carga inicial', async () => {
     const user = userEvent.setup()
     let intentos = 0
     server.use(
-      http.get('*/api/huerto/galeria', () => {
+      http.get('*/api/comunidad/huerto/galeria', () => {
         intentos += 1
         if (intentos === 1) {
           return HttpResponse.json({ detail: 'Error interno' }, { status: 500 })
@@ -112,7 +122,7 @@ describe('GaleriaHuertoView', () => {
   })
 
   it('bloquea la carga al alcanzar 10 elementos', async () => {
-    server.use(http.get('*/api/huerto/galeria', () => HttpResponse.json(crearListaMedios(10))))
+    server.use(http.get('*/api/comunidad/huerto/galeria', () => HttpResponse.json(crearListaMedios(10))))
     render(<GaleriaHuertoView />)
 
     expect(await screen.findByText('10 de 10 elementos multimedia')).toBeInTheDocument()
