@@ -1,16 +1,25 @@
-import { apiGet, apiPost, type PaginaResponse } from '../../api/client'
+import { apiGet, apiPatch, apiPost, type PaginaResponse } from '../../api/client'
 import type {
   CategoriaForo,
   CrearHiloForoRequest,
   CrearMensajeForoRequest,
+  EstadoModeracionForo,
   HiloForoDetalleResponse,
   HiloForoResumenResponse,
   MensajeForoResponse,
+  MotivoModeracionRequest,
+  PublicacionModeracionResponse,
 } from './types'
 
 export interface ParametrosListarHilosForo {
   q?: string
   categoria?: CategoriaForo | ''
+  page?: number
+  size?: number
+}
+
+export interface ParametrosListarModeracionForo {
+  estado?: EstadoModeracionForo
   page?: number
   size?: number
 }
@@ -47,4 +56,28 @@ export function publicarRespuestaForo(
   datos: CrearMensajeForoRequest,
 ): Promise<MensajeForoResponse> {
   return apiPost<MensajeForoResponse>(`/foro/hilos/${hiloId}/mensajes`, datos)
+}
+
+export function listarPublicacionesModeracion({
+  estado = 'TODAS',
+  page = 0,
+  size = 10,
+}: ParametrosListarModeracionForo = {}): Promise<PaginaResponse<PublicacionModeracionResponse>> {
+  const params = new URLSearchParams()
+  params.set('estado', estado)
+  params.set('page', String(page))
+  params.set('size', String(size))
+  return apiGet<PaginaResponse<PublicacionModeracionResponse>>(`/msp/foro/publicaciones?${params.toString()}`)
+}
+
+export function ocultarHiloForo(id: number, datos: MotivoModeracionRequest): Promise<void> {
+  return apiPatch<void>(`/msp/foro/hilos/${id}/ocultar`, datos)
+}
+
+export function ocultarMensajeForo(id: number, datos: MotivoModeracionRequest): Promise<void> {
+  return apiPatch<void>(`/msp/foro/mensajes/${id}/ocultar`, datos)
+}
+
+export function suspenderUsuarioForo(id: number, datos: MotivoModeracionRequest): Promise<void> {
+  return apiPatch<void>(`/msp/foro/usuarios/${id}/suspender`, datos)
 }

@@ -2,6 +2,10 @@ export type CategoriaForo = 'CULTIVO' | 'PLANTAS_MEDICINALES' | 'SABERES_ANCESTR
 
 export type RolAutorForo = 'USUARIO_FORO' | 'RESPONSABLE_COMUNIDAD' | 'TECNICO_MSP' | 'TECNICO_SIS'
 
+export type EstadoModeracionForo = 'TODAS' | 'VISIBLES' | 'OCULTAS'
+
+export type TipoPublicacionForo = 'HILO' | 'MENSAJE'
+
 export interface HiloForoResumenResponse {
   id: number
   titulo: string
@@ -16,8 +20,10 @@ export interface HiloForoResumenResponse {
 export interface MensajeForoResponse {
   id: number
   contenido: string
+  autorId: number
   autorNombre: string
   autorRol: RolAutorForo
+  autorActivo: boolean
   esNotaOficialMsp: boolean
   creadoEn: string
 }
@@ -27,10 +33,29 @@ export interface HiloForoDetalleResponse {
   titulo: string
   contenido: string
   categoria: CategoriaForo
+  autorId: number
   autorNombre: string
   autorRol: RolAutorForo
+  autorActivo: boolean
   creadoEn: string
   mensajes: MensajeForoResponse[]
+}
+
+export interface PublicacionModeracionResponse {
+  id: number
+  tipo: TipoPublicacionForo
+  hiloId: number
+  tituloHilo: string
+  extractoContenido: string
+  autorId: number
+  autorNombre: string
+  autorRol: RolAutorForo
+  autorActivo: boolean
+  creadoEn: string
+  oculto: boolean
+  motivoOcultacion: string | null
+  moderadoPorNombre: string | null
+  moderadoEn: string | null
 }
 
 export interface CrearHiloForoRequest {
@@ -41,6 +66,11 @@ export interface CrearHiloForoRequest {
 
 export interface CrearMensajeForoRequest {
   contenido: string
+  esNotaOficialMsp?: boolean
+}
+
+export interface MotivoModeracionRequest {
+  motivo: string
 }
 
 export const ETIQUETAS_CATEGORIA_FORO: Record<CategoriaForo, string> = {
