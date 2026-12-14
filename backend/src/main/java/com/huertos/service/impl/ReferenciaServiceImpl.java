@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReferenciaServiceImpl implements ReferenciaService {
 
     private static final String FUENTE_CALENDARIO_MSP =
-            "Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.";
+            "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.";
     private static final String FUENTE_CALENDARIO_MEEUS =
             "Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell.";
 

@@ -94,7 +94,7 @@ class PlantaAdminServiceImplTest {
                 2000, 3200, "Costa, Sierra", "Alivia el dolor de estómago", "Infusión de 5 g en una taza",
                 "No usar en embarazo", Set.of(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA),
                 "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg",
-                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
     }
 
     @Test
@@ -478,7 +478,7 @@ class PlantaAdminServiceImplTest {
                 "Alivia el dolor de estómago", "Infusión de 5 g en una taza", "No usar en embarazo",
                 Set.of(CategoriaUso.SEDANTE, CategoriaUso.DIURETICA),
                 "plantas/0b7c6e8a-1d2f-4a3b-9c4d-5e6f7a8b9c0d.jpg",
-                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.");
     }
 
     private static Planta conId(Planta planta) {
