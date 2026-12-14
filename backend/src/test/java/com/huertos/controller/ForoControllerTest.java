@@ -14,6 +14,7 @@ import com.huertos.dto.CrearHiloForoRequest;
 import com.huertos.dto.CrearMensajeForoRequest;
 import com.huertos.dto.HiloForoDetalleResponse;
 import com.huertos.dto.MensajeForoResponse;
+import com.huertos.exception.DemasiadosIntentosException;
 import com.huertos.model.CategoriaForo;
 import com.huertos.model.Rol;
 import com.huertos.repository.UsuarioRepository;
@@ -104,6 +105,23 @@ class ForoControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(8))
                 .andExpect(jsonPath("$.esNotaOficialMsp").value(false));
+    }
+
+    @Test
+    void crearHiloSuperaLimiteDePublicacionesResponde429() throws Exception {
+        when(foroService.crearHilo(eq("ciudadana@correo.com"), any(CrearHiloForoRequest.class)))
+                .thenThrow(new DemasiadosIntentosException(
+                        "Alcanzaste el límite de 10 publicaciones por hora. Intenta nuevamente más tarde."));
+
+        mockMvc.perform(post("/api/foro/hilos")
+                        .with(user("ciudadana@correo.com").roles("USUARIO_FORO"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"categoria":"CULTIVO","titulo":"Riego en verano","contenido":"¿Cada cuántos días regar?"}
+                                """))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.detail")
+                        .value("Alcanzaste el límite de 10 publicaciones por hora. Intenta nuevamente más tarde."));
     }
 
     @Test

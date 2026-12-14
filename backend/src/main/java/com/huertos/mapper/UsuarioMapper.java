@@ -22,6 +22,9 @@ public interface UsuarioMapper {
     @Mapping(target = "aceptaTerminosEn", ignore = true)
     @Mapping(target = "consentimientoDatosEn", ignore = true)
     @Mapping(target = "aceptaReglasForoEn", ignore = true)
+    @Mapping(target = "suspendidoPor", ignore = true)
+    @Mapping(target = "suspendidoEn", ignore = true)
+    @Mapping(target = "motivoSuspension", ignore = true)
     @Mapping(target = "creadoEn", ignore = true)
     Usuario toUsuario(CrearUsuarioRequest request, String passwordHash);
 
