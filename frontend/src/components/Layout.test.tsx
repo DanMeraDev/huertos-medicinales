@@ -211,4 +211,20 @@ describe('Layout', () => {
     expect(pie).toHaveTextContent('© Hampi Muyu — Noctua Solutions · EPN')
     expect(within(pie).getByRole('button', { name: 'Términos y Condiciones' })).toBeInTheDocument()
   })
+
+  it('al cambiar de página lleva la vista al inicio', async () => {
+    const user = userEvent.setup()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+    scrollTo.mockClear()
+
+    await user.click(screen.getByRole('link', { name: 'Comunidades' }))
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    scrollTo.mockRestore()
+  })
 })

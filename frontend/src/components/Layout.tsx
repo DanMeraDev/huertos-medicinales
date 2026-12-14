@@ -72,6 +72,10 @@ export function Layout({ children }: LayoutProps) {
   const panelAbierto = rutaPanel === ubicacion.pathname
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [ubicacion.pathname])
+
+  useEffect(() => {
     if (!panelAbierto) {
       return
     }

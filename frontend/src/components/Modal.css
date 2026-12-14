@@ -12,6 +12,8 @@
 .modal {
   width: 100%;
   max-width: var(--ancho-lectura);
+  max-height: 100%;
+  overflow-y: auto;
   padding: var(--espacio-6);
   background: linear-gradient(180deg, #ffffff 0%, #f6faf2 100%);
   border: 1px solid #d5e4ca;
