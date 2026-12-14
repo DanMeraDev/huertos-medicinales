@@ -116,4 +116,105 @@ describe('DetalleHiloForoView', () => {
 
     expect(await screen.findByText('El hilo indicado no existe')).toBeInTheDocument()
   })
+
+  it('no muestra controles de moderación ni Nota Oficial MSP a usuarios sin rol TECNICO_MSP', async () => {
+    guardarSesion({
+      token: 'token-ciudadano',
+      rol: 'USUARIO_FORO',
+      nombreCompleto: 'Ana Torres',
+    })
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={1} />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Publicar como Nota Oficial MSP')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Suspender usuario del foro' })).not.toBeInTheDocument()
+  })
+
+  it('permite al TECNICO_MSP publicar una respuesta marcada como Nota Oficial MSP', async () => {
+    const user = userEvent.setup()
+    guardarSesion({
+      token: 'token-msp',
+      rol: 'TECNICO_MSP',
+      nombreCompleto: 'Carlos García',
+    })
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={1} />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+
+    const casillaOficial = screen.getByLabelText('Publicar como Nota Oficial MSP')
+    expect(casillaOficial).not.toBeChecked()
+    await user.click(casillaOficial)
+    expect(casillaOficial).toBeChecked()
+
+    await user.type(screen.getByLabelText('Responder'), 'Acudir al centro de salud si hay fiebre persistente.')
+    await user.click(screen.getByRole('button', { name: 'Publicar respuesta' }))
+
+    expect(await screen.findByText(/Acudir al centro de salud si hay fiebre persistente\./i)).toBeInTheDocument()
+    expect(screen.getAllByText('Nota Oficial MSP').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('permite al TECNICO_MSP ocultar una respuesta desde el detalle del hilo', async () => {
+    const user = userEvent.setup()
+    guardarSesion({
+      token: 'token-msp',
+      rol: 'TECNICO_MSP',
+      nombreCompleto: 'Carlos García',
+    })
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={1} />
+      </MemoryRouter>,
+    )
+
+    expect(
+      await screen.findByText('En nuestro huerto nos funcionó regar cada tres días en época seca.'),
+    ).toBeInTheDocument()
+
+    const botonesOcultar = screen.getAllByRole('button', { name: 'Ocultar' })
+    await user.click(botonesOcultar[botonesOcultar.length - 1])
+
+    await user.type(screen.getByLabelText('Motivo'), 'Información sin respaldo técnico')
+    await user.click(screen.getByRole('button', { name: 'Ocultar publicación' }))
+
+    expect(await screen.findByText('Publicación ocultada.')).toBeInTheDocument()
+    expect(
+      screen.queryByText('En nuestro huerto nos funcionó regar cada tres días en época seca.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('permite al TECNICO_MSP suspender una cuenta USUARIO_FORO desde el detalle del hilo', async () => {
+    const user = userEvent.setup()
+    guardarSesion({
+      token: 'token-msp',
+      rol: 'TECNICO_MSP',
+      nombreCompleto: 'Carlos García',
+    })
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={1} />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Rosa L.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Suspender usuario del foro' }))
+
+    await user.type(screen.getByLabelText('Motivo'), 'Uso indebido del espacio')
+    await user.click(screen.getByRole('button', { name: 'Suspender cuenta' }))
+
+    expect(await screen.findByText('Cuenta suspendida: Rosa L.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Suspender usuario del foro' })).not.toBeInTheDocument()
+  })
 })
