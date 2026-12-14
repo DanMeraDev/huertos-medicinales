@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
-import { servidorMock } from '../../test/servidorMock'
-import { guardarSesion, limpiarSesion } from '../../api/sesion'
+import { MemoryRouter } from 'react-router'
+import { server } from '../../test/mocks/server'
+import { cerrarSesion, guardarSesion } from '../../api/sesion'
 import { reiniciarMocksForo } from './foroMockHandlers'
 import { PanelModeracionForoView } from './PanelModeracionForoView'
 
@@ -19,7 +19,7 @@ describe('PanelModeracionForoView', () => {
   })
 
   afterEach(() => {
-    limpiarSesion()
+    cerrarSesion()
   })
 
   it('lista publicaciones recientes con tipo, autor, enlace al hilo y botón suspender solo para USUARIO_FORO activo', async () => {
@@ -29,7 +29,7 @@ describe('PanelModeracionForoView', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText(/Riego recomendado para manzanilla en sierra alta/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Cuidados de cosecha en luna menguante/i)).toBeInTheDocument()
     expect(screen.getByText('María P.')).toBeInTheDocument()
     expect(screen.getByText('Rosa L.')).toBeInTheDocument()
 
@@ -48,7 +48,7 @@ describe('PanelModeracionForoView', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Cuidados de cosecha en luna menguante/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Ocultas' }))
 
@@ -63,7 +63,7 @@ describe('PanelModeracionForoView', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Cuidados de cosecha en luna menguante/i)).toBeInTheDocument()
 
     const botonesOcultar = screen.getAllByRole('button', { name: 'Ocultar' })
     await user.click(botonesOcultar[0])
@@ -118,7 +118,7 @@ describe('PanelModeracionForoView', () => {
 
   it('muestra error y permite reintentar cuando falla la carga de publicaciones', async () => {
     const user = userEvent.setup()
-    servidorMock.use(
+    server.use(
       http.get('*/api/msp/foro/publicaciones', () =>
         HttpResponse.json({ detail: 'Error interno' }, { status: 500 }),
       ),
@@ -134,9 +134,9 @@ describe('PanelModeracionForoView', () => {
       await screen.findByText('No se pudieron cargar las publicaciones para moderación.'),
     ).toBeInTheDocument()
 
-    servidorMock.resetHandlers()
+    server.resetHandlers()
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Cuidados de cosecha en luna menguante/i)).toBeInTheDocument()
   })
 })
