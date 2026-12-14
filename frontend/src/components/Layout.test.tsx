@@ -171,6 +171,30 @@ describe('Layout', () => {
     expect(screen.queryByRole('button', { name: /mi panel/i })).not.toBeInTheDocument()
   })
 
+  it('muestra la identidad de USUARIO_FORO sin rutas privadas al abrir Mi Panel', async () => {
+    guardarSesion({
+      token: 'token-foro',
+      rol: 'USUARIO_FORO',
+      nombreCompleto: 'Ana Torres',
+    })
+
+    render(
+      <MemoryRouter>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /mi panel/i }))
+
+    expect(screen.getByText('Usuario del Foro')).toBeInTheDocument()
+    expect(screen.getByText('Ana Torres')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mi Comunidad' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Solicitudes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Bodega' })).not.toBeInTheDocument()
+  })
+
   it('en modo público abre un menú con las opciones públicas', async () => {
     render(
       <MemoryRouter>

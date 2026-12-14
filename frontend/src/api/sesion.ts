@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 
-export type RolUsuario = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD'
+export type RolUsuario =
+  | 'TECNICO_SIS'
+  | 'TECNICO_MSP'
+  | 'RESPONSABLE_COMUNIDAD'
+  | 'USUARIO_FORO'
 
 export interface SesionActiva {
   token: string
@@ -14,7 +18,12 @@ export interface SesionActiva {
 const EVENTO_SESION = 'hampi-sesion-cambio'
 
 function esRolValido(valor: unknown): valor is RolUsuario {
-  return valor === 'TECNICO_SIS' || valor === 'TECNICO_MSP' || valor === 'RESPONSABLE_COMUNIDAD'
+  return (
+    valor === 'TECNICO_SIS' ||
+    valor === 'TECNICO_MSP' ||
+    valor === 'RESPONSABLE_COMUNIDAD' ||
+    valor === 'USUARIO_FORO'
+  )
 }
 
 function decodificarPayloadJwt(token: string): Record<string, unknown> | null {

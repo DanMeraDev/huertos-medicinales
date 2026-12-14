@@ -12,6 +12,7 @@ function renderizarLogin() {
         <Route path="/login" element={<LoginForm />} />
         <Route path="/aceptacion-legal" element={<p>Aceptación legal</p>} />
         <Route path="/mi-comunidad" element={<p>Panel de la comunidad</p>} />
+        <Route path="/foro" element={<p>Foro comunitario</p>} />
         <Route path="/cambiar-clave" element={<p>Cambio de clave</p>} />
       </Routes>
     </MemoryRouter>,
@@ -61,6 +62,30 @@ describe('LoginForm', () => {
 
     expect(await screen.findByText('Panel de la comunidad')).toBeInTheDocument()
     expect(localStorage.getItem('token')).toBe('token-jwt')
+  })
+
+  it('lleva directo al foro cuando inicia sesión un USUARIO_FORO', async () => {
+    server.use(
+      http.post('*/api/publico/auth/login', () =>
+        HttpResponse.json({
+          token: 'token-foro',
+          tipoToken: 'Bearer',
+          id: 9,
+          correo: 'ciudadana@correo.com',
+          nombreCompleto: 'Ana Torres',
+          rol: 'USUARIO_FORO',
+          requiereCambioClave: false,
+          requiereAceptacionLegal: false,
+        }),
+      ),
+    )
+    renderizarLogin()
+
+    await ingresarCredenciales('ciudadana@correo.com', 'ClaveSegura123')
+
+    expect(await screen.findByText('Foro comunitario')).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBe('token-foro')
+    expect(localStorage.getItem('rol')).toBe('USUARIO_FORO')
   })
 
   it('lleva al cambio de clave cuando el usuario debe cambiarla', async () => {

@@ -48,12 +48,14 @@ const OPCIONES_POR_ROL: Record<RolUsuario, OpcionMenu[]> = {
     { nombre: 'Bodega', ruta: '/bodega/inventario' },
   ],
   TECNICO_SIS: [{ nombre: 'Crear Usuario', ruta: '/usuarios/nuevo' }],
+  USUARIO_FORO: [],
 }
 
 const ETIQUETA_ROL: Record<RolUsuario, string> = {
   RESPONSABLE_COMUNIDAD: 'Responsable de Comunidad',
   TECNICO_MSP: 'Técnico MSP',
   TECNICO_SIS: 'Técnico del Sistema',
+  USUARIO_FORO: 'Usuario del Foro',
 }
 
 function claseEnlace({ isActive }: { isActive: boolean }) {
