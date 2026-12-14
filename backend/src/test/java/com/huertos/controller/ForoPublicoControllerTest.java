@@ -65,10 +65,10 @@ class ForoPublicoControllerTest {
     void obtieneDetallePublicoDeHiloVisible() throws Exception {
         LocalDateTime fecha = LocalDateTime.of(2026, 12, 12, 14, 0);
         MensajeForoResponse mensaje = new MensajeForoResponse(
-                10L, "Recomendamos riego matutino.", "Carlos M.", Rol.TECNICO_MSP, true, fecha);
+                10L, "Recomendamos riego matutino.", 2L, "Carlos M.", Rol.TECNICO_MSP, true, true, fecha);
         HiloForoDetalleResponse detalle = new HiloForoDetalleResponse(
                 1L, "Riego de menta", "¿A qué hora regar?", CategoriaForo.CULTIVO,
-                "María P.", Rol.USUARIO_FORO, fecha, List.of(mensaje));
+                5L, "María P.", Rol.USUARIO_FORO, true, fecha, List.of(mensaje));
         when(foroService.obtenerDetalleHiloPublico(1L)).thenReturn(detalle);
 
         mockMvc.perform(get("/api/publico/foro/hilos/1"))
