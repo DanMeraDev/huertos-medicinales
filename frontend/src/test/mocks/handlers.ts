@@ -16,6 +16,7 @@ import { referenciasMockHandlers } from '../../features/referencias/referenciasM
 import { actividadesAncestralesMockHandlers } from '../../features/actividades-ancestrales/actividadesAncestralesMockHandlers'
 import { mspRevisionMockHandlers } from '../../features/msp-revision/mspRevisionMockHandlers'
 import { huertoGaleriaMockHandlers } from '../../features/huerto-galeria/huertoGaleriaMockHandlers'
+import { foroMockHandlers } from '../../features/foro/foroMockHandlers'
 import type { ActualizarComunidadRequest, ComunidadDetalleResponse } from '../../features/comunidades/comunidadesApi'
 import type { DirectorioComunidadResponse } from '../../features/comunidades-publico/comunidadesPublicoApi'
 
@@ -308,4 +309,5 @@ export const handlers = [
 
   http.get('*/api/publico/comunidades', () => HttpResponse.json(mockDirectorioComunidades)),
   http.get('*/api/publico/comunidades/:comunidadId/galeria', () => HttpResponse.json([])),
+  ...foroMockHandlers,
 ]

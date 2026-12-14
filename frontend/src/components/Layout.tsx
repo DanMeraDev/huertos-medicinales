@@ -21,6 +21,7 @@ const OPCIONES_PUBLICAS: OpcionMenu[] = [
   { nombre: 'Saberes Ancestrales', ruta: '/saberes-ancestrales' },
   { nombre: 'Calendario Lunar', ruta: '/calendario-lunar' },
   { nombre: 'Rankings', ruta: '/ranking/comunidades' },
+  { nombre: 'Foro', ruta: '/foro' },
   { nombre: 'Consultar Voluntario', ruta: '/consulta-miembro' },
 ]
 
