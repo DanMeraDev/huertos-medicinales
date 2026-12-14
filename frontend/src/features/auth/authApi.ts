@@ -1,11 +1,12 @@
 import { apiPost, apiPut } from '../../api/client'
 
-export type Rol = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD'
+export type Rol = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD' | 'USUARIO_FORO'
 
 export const PANEL_POR_ROL: Record<Rol, string> = {
   TECNICO_SIS: '/usuarios/nuevo',
   TECNICO_MSP: '/solicitudes',
   RESPONSABLE_COMUNIDAD: '/mi-comunidad',
+  USUARIO_FORO: '/foro',
 }
 
 export interface LoginRequest {

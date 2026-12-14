@@ -42,6 +42,7 @@ import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
 import { ReferenciasPage } from './pages/ReferenciasPage'
 import { ForoPage } from './pages/ForoPage'
 import { DetalleHiloForoPage } from './pages/DetalleHiloForoPage'
+import { RegistroForoPage } from './pages/RegistroForoPage'
 
 const RUTAS_PUBLICAS = [
   '/',
@@ -55,6 +56,7 @@ const RUTAS_PUBLICAS = [
   '/solicitar-comunidad',
   '/referencias',
   '/foro',
+  '/foro/registro',
   '/login',
   '/aceptacion-legal',
 ]
@@ -120,6 +122,7 @@ export default function App() {
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
         <Route path="/referencias" element={<ReferenciasPage />} />
         <Route path="/foro" element={<ForoPage />} />
+        <Route path="/foro/registro" element={<RegistroForoPage />} />
         <Route path="/foro/:id" element={<DetalleHiloForoPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>

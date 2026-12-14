@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import type { RegistrarUsuarioForoRequest, UsuarioForoResponse } from './foroAuthApi'
 import type {
   CategoriaForo,
   CrearHiloForoRequest,
@@ -57,11 +58,49 @@ const HILOS_INICIALES: HiloMockInterno[] = [
 let hilosMock: HiloMockInterno[] = structuredClone(HILOS_INICIALES)
 let siguienteHiloId = 3
 let siguienteMensajeId = 103
+let correosForoRegistrados = new Set<string>(['rosa@correo.com'])
+let siguienteUsuarioForoId = 200
 
 export function reiniciarMocksForo(): void {
   hilosMock = structuredClone(HILOS_INICIALES)
   siguienteHiloId = 3
   siguienteMensajeId = 103
+  correosForoRegistrados = new Set<string>(['rosa@correo.com'])
+  siguienteUsuarioForoId = 200
+}
+
+const REGEX_CORREO_MOCK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const REGEX_PASSWORD_MOCK = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}$/
+
+function esMayorDeEdadMock(fechaIso: string): boolean {
+  const [anioTexto, mesTexto, diaTexto] = fechaIso.split('-')
+  const anio = Number(anioTexto)
+  const mes = Number(mesTexto)
+  const dia = Number(diaTexto)
+  if (!anio || !mes || !dia) {
+    return false
+  }
+  const hoy = new Date()
+  let edad = hoy.getFullYear() - anio
+  const mesActual = hoy.getMonth() + 1
+  if (mesActual < mes || (mesActual === mes && hoy.getDate() < dia)) {
+    edad -= 1
+  }
+  return edad >= 18
+}
+
+function esFechaAnteriorAHoyMock(fechaIso: string): boolean {
+  const [anioTexto, mesTexto, diaTexto] = fechaIso.split('-')
+  const anio = Number(anioTexto)
+  const mes = Number(mesTexto)
+  const dia = Number(diaTexto)
+  if (!anio || !mes || !dia) {
+    return false
+  }
+  const hoy = new Date()
+  const hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+  const fecha = new Date(anio, mes - 1, dia)
+  return fecha.getTime() < hoySinHora.getTime()
 }
 
 function normalizar(texto: string): string {
@@ -79,6 +118,91 @@ const CATEGORIAS_VALIDAS: CategoriaForo[] = [
 ]
 
 export const foroMockHandlers = [
+  http.post('*/api/publico/foro/registro', async ({ request }) => {
+    const body = (await request.json()) as Partial<RegistrarUsuarioForoRequest>
+    const errores: Record<string, string> = {}
+
+    const nombreCompleto = body.nombreCompleto?.trim() ?? ''
+    if (!nombreCompleto) errores.nombreCompleto = 'El nombre completo es obligatorio'
+    else if (nombreCompleto.length > 120) {
+      errores.nombreCompleto = 'El nombre completo admite hasta 120 caracteres'
+    }
+
+    const correo = body.correo?.trim() ?? ''
+    if (!correo) errores.correo = 'El correo es obligatorio'
+    else if (correo.length > 180) errores.correo = 'El correo admite hasta 180 caracteres'
+    else if (!REGEX_CORREO_MOCK.test(correo)) errores.correo = 'Formato de correo inválido'
+
+    const fechaNacimiento = body.fechaNacimiento?.trim() ?? ''
+    if (!fechaNacimiento) errores.fechaNacimiento = 'La fecha de nacimiento es obligatoria'
+    else if (!esFechaAnteriorAHoyMock(fechaNacimiento)) {
+      errores.fechaNacimiento = 'La fecha de nacimiento debe ser anterior a hoy'
+    }
+
+    const password = body.password ?? ''
+    if (!password.trim()) errores.password = 'La contraseña es obligatoria'
+    else if (!REGEX_PASSWORD_MOCK.test(password)) {
+      errores.password =
+        'La contraseña debe tener al menos 12 caracteres, incluyendo al menos una mayúscula, una minúscula y un número'
+    }
+
+    const confirmarPassword = body.confirmarPassword ?? ''
+    if (!confirmarPassword.trim()) {
+      errores.confirmarPassword = 'La confirmación de la contraseña es obligatoria'
+    }
+
+    if (!body.aceptaTerminos) errores.aceptaTerminos = 'Debe aceptar los Términos y Condiciones'
+    if (!body.consentimientoDatos) {
+      errores.consentimientoDatos =
+        'Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP'
+    }
+    if (!body.aceptaReglasForo) {
+      errores.aceptaReglasForo = 'Debe aceptar las Reglas de participación del Foro'
+    }
+
+    if (Object.keys(errores).length > 0) {
+      return HttpResponse.json({ detail: 'Datos inválidos', errores }, { status: 400 })
+    }
+
+    if (password !== confirmarPassword) {
+      return HttpResponse.json(
+        { detail: 'La contraseña y su confirmación no coinciden' },
+        { status: 400 },
+      )
+    }
+
+    if (!esMayorDeEdadMock(fechaNacimiento)) {
+      return HttpResponse.json(
+        { detail: 'El usuario debe ser mayor de 18 años para ser registrado en la plataforma' },
+        { status: 400 },
+      )
+    }
+
+    const correoNormalizado = correo.toLowerCase()
+    if (correosForoRegistrados.has(correoNormalizado)) {
+      return HttpResponse.json(
+        { detail: 'Ya existe un usuario registrado con el correo electrónico ingresado' },
+        { status: 409 },
+      )
+    }
+
+    correosForoRegistrados.add(correoNormalizado)
+    const creado: UsuarioForoResponse = {
+      id: siguienteUsuarioForoId++,
+      nombreCompleto,
+      identificacion: null,
+      fechaNacimiento,
+      genero: null,
+      correo: correoNormalizado,
+      telefono: null,
+      rol: 'USUARIO_FORO',
+      activo: true,
+      requiereCambioClave: false,
+      creadoEn: '2026-12-13T18:00:00',
+    }
+    return HttpResponse.json(creado, { status: 201 })
+  }),
+
   http.get('*/api/publico/foro/hilos', ({ request }) => {
     const url = new URL(request.url)
     const q = normalizar((url.searchParams.get('q') ?? '').trim())
