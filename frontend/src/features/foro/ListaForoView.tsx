@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useSesion } from '../../api/sesion'
 import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -33,6 +33,9 @@ const OPCIONES_CATEGORIA_FILTRO: OpcionSelector[] = [
 export function ListaForoView() {
   const sesion = useSesion()
   const navegar = useNavigate()
+  const ubicacion = useLocation()
+  const estadoRuta = ubicacion.state as { mensajeExito?: string } | null
+  const [mensajeExito] = useState<string | null>(estadoRuta?.mensajeExito ?? null)
   const botonNuevaConsultaRef = useRef<HTMLElement | null>(null)
   const solicitudActivaRef = useRef(0)
 
@@ -151,6 +154,7 @@ export function ListaForoView() {
 
   return (
     <div className="foro-contenedor">
+      {mensajeExito && <Notificacion tipo="exito" mensaje={mensajeExito} />}
       <div className="foro-aviso-educativo" role="note">
         <KintiGuia variante="dia" tamano="sm" />
         <p className="foro-aviso-educativo-texto">{AVISO_EDUCATIVO_FORO}</p>

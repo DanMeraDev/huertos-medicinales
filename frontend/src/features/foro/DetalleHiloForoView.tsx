@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useSesion } from '../../api/sesion'
 import { Boton } from '../../components/Boton'
@@ -31,6 +31,7 @@ export interface DetalleHiloForoViewProps {
 export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
   const sesion = useSesion()
   const ubicacion = useLocation()
+  const navegar = useNavigate()
   const idResponder = useId()
   const idErrorResponder = `${idResponder}-error`
   const idNotaOficial = `${idResponder}-nota-oficial`
@@ -148,9 +149,9 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
     try {
       if (accionModeracion.tipo === 'OCULTAR_HILO') {
         await ocultarHiloForo(accionModeracion.id, { motivo })
-        setHilo(null)
-        setNoEncontrado(true)
-        setMensajeExito('Publicación ocultada.')
+        setAccionModeracion(null)
+        navegar('/foro', { state: { mensajeExito: 'Publicación ocultada.' } })
+        return
       } else if (accionModeracion.tipo === 'OCULTAR_MENSAJE') {
         const idOculto = accionModeracion.id
         await ocultarMensajeForo(idOculto, { motivo })

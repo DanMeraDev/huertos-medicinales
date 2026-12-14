@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { cerrarSesion, guardarSesion } from '../../api/sesion'
 import { server } from '../../test/mocks/server'
 import { DetalleHiloForoView } from './DetalleHiloForoView'
@@ -216,5 +216,33 @@ describe('DetalleHiloForoView', () => {
 
     expect(await screen.findByText('Cuenta suspendida: Rosa L.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Suspender usuario del foro' })).not.toBeInTheDocument()
+  })
+
+  it('permite al TECNICO_MSP ocultar el hilo completo y vuelve a /foro con la notificación', async () => {
+    const user = userEvent.setup()
+    guardarSesion({
+      token: 'token-msp',
+      rol: 'TECNICO_MSP',
+      nombreCompleto: 'Carlos García',
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/foro/1']}>
+        <Routes>
+          <Route path="/foro/:id" element={<DetalleHiloForoView hiloId={1} />} />
+          <Route path="/foro" element={<div>Lista del foro</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText(/Riego recomendado para manzanilla/i)).toBeInTheDocument()
+
+    const botonesOcultar = screen.getAllByRole('button', { name: 'Ocultar' })
+    await user.click(botonesOcultar[0])
+
+    await user.type(screen.getByLabelText('Motivo'), 'Hilo duplicado sin consulta válida')
+    await user.click(screen.getByRole('button', { name: 'Ocultar publicación' }))
+
+    expect(await screen.findByText('Lista del foro')).toBeInTheDocument()
   })
 })

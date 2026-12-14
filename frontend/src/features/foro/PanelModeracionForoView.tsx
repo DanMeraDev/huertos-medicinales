@@ -34,7 +34,7 @@ type AccionModeracion =
 export function PanelModeracionForoView() {
   const [estado, setEstado] = useState<EstadoModeracionForo>('TODAS')
   const [pagina, setPagina] = useState(0)
-  const [tamano, setTamano] = useState(12)
+  const [tamano, setTamano] = useState(10)
   const [publicaciones, setPublicaciones] = useState<PublicacionModeracionResponse[]>([])
   const [totalPaginas, setTotalPaginas] = useState(0)
   const [cargando, setCargando] = useState(true)
