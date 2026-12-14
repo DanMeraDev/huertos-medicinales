@@ -34,6 +34,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
@@ -267,6 +268,25 @@ class ModeracionForoServiceImplTest {
 
         assertThat(pagina.contenido()).isEmpty();
         assertThat(pagina.totalElementos()).isZero();
+    }
+
+    @Test
+    void listarPublicacionesConPaginaEnormeAcotaLaPaginaAlMaximoYReportaLaEfectiva() {
+        when(foroHiloRepository.buscarParaModeracion(isNull(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+        when(foroMensajeRepository.buscarParaModeracion(isNull(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        PaginaResponse<PublicacionModeracionResponse> pagina =
+                service.listarPublicaciones(EstadoPublicacionesModeracion.TODAS, 100000, 50);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(foroHiloRepository).buscarParaModeracion(isNull(), pageableCaptor.capture());
+        verify(foroMensajeRepository).buscarParaModeracion(isNull(), pageableCaptor.capture());
+        assertThat(pageableCaptor.getAllValues())
+                .allSatisfy(pageable -> assertThat(pageable.getPageSize()).isEqualTo(5050));
+        assertThat(pagina.pagina()).isEqualTo(100);
+        assertThat(pagina.tamanio()).isEqualTo(50);
     }
 
     private Usuario crearUsuario(Long id, String nombre, Rol rol) {
