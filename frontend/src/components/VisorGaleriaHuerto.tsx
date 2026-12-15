@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { urlFoto } from '../api/fotos'
 import { Boton } from './Boton'
 import { KintiGuia } from './KintiGuia'
@@ -42,7 +42,18 @@ export function VisorGaleriaHuerto({ items, indiceInicial = 0, alCerrar }: Visor
     setIndice((actual) => normalizarIndice(actual + 1, total))
   }
 
-  function alPresionarTecla(evento: KeyboardEvent<HTMLElement>) {
+  const alPresionarTecla = useEffectEvent((evento: KeyboardEvent) => {
+    if (evento.defaultPrevented || total <= 1) return
+    const destino = evento.target
+    if (
+      destino instanceof HTMLElement &&
+      (destino.tagName === 'INPUT' ||
+        destino.tagName === 'TEXTAREA' ||
+        destino.tagName === 'SELECT' ||
+        destino.isContentEditable)
+    ) {
+      return
+    }
     if (evento.key === 'ArrowLeft') {
       evento.preventDefault()
       irAnterior()
@@ -50,7 +61,16 @@ export function VisorGaleriaHuerto({ items, indiceInicial = 0, alCerrar }: Visor
       evento.preventDefault()
       irSiguiente()
     }
-  }
+  })
+
+  useEffect(() => {
+    if (total <= 1) return
+    function escucharTecla(evento: KeyboardEvent) {
+      alPresionarTecla(evento)
+    }
+    window.addEventListener('keydown', escucharTecla)
+    return () => window.removeEventListener('keydown', escucharTecla)
+  }, [total])
 
   function renderizarContenido() {
     if (!itemActual) {
@@ -125,7 +145,6 @@ export function VisorGaleriaHuerto({ items, indiceInicial = 0, alCerrar }: Visor
       aria-label="Galería multimedia del huerto"
       className="visor-galeria-huerto"
       tabIndex={0}
-      onKeyDown={alPresionarTecla}
     >
       <div className="visor-galeria-cabecera">
         {total > 0 && (
