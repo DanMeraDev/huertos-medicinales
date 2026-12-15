@@ -61,4 +61,16 @@ describe('VisorGaleriaHuerto', () => {
     await user.click(screen.getByRole('button', { name: 'Cerrar' }))
     expect(alCerrar).toHaveBeenCalledTimes(1)
   })
+
+  it('navega con flechas del teclado inmediatamente al montarse sin requerir clic previo', () => {
+    render(<VisorGaleriaHuerto items={MEDIOS_EJEMPLO} />)
+
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
+    expect(screen.getByText('2 / 2')).toBeInTheDocument()
+
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+  })
 })

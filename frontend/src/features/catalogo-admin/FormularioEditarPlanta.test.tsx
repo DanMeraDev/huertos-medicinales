@@ -23,7 +23,7 @@ const SOLICITUD_SIN_CAMBIOS = {
   contraindicaciones: 'No usar en embarazo',
   categorias: ['DIURETICA', 'SEDANTE'],
   fotografiaUrl: 'plantas/hierba-editable.jpg',
-  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
 }
 
 function simularPantalla(esEscritorio: boolean) {
@@ -252,7 +252,7 @@ describe('FormularioEditarPlanta', () => {
       expect(screen.getByLabelText('Preparación y dosificación')).toHaveValue('Infusión de 5 g en una taza')
       expect(screen.getByLabelText('Contraindicaciones')).toHaveValue('No usar en embarazo')
       expect(screen.getByLabelText('Fuente de información')).toHaveValue(
-        'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
+        'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
       )
       expect(screen.getByRole('img', { name: 'Fotografía de la planta' })).toHaveAttribute(
         'src',

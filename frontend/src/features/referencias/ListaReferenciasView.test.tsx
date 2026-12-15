@@ -56,7 +56,7 @@ describe('ListaReferenciasView', () => {
         }
         return HttpResponse.json([
           {
-            referenciaApa: 'Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.',
+            referenciaApa: 'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
             totalPlantas: 20,
             totalSaberes: 0,
             usadoEnCalendarioLunar: false,
@@ -75,7 +75,7 @@ describe('ListaReferenciasView', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.'),
+        screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.'),
       ).toBeInTheDocument()
     })
   })

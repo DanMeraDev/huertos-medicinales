@@ -61,7 +61,7 @@ export function ConsultarCalendarioLunar() {
         </>
       )}
       <BloqueFuenteInformacion
-        fuenteInformacion="Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP. / Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell."
+        fuenteInformacion="Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP. / Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell."
         mostrarAvisoMedico={false}
       />
     </section>

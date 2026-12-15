@@ -221,7 +221,7 @@ describe('FichaTecnicaView', () => {
       expect(contraindicaciones.compareDocumentPosition(fuente) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(derecha.lastElementChild).toBe(fuente)
       expect(
-        screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.'),
+        screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.'),
       ).toBeInTheDocument()
       expect(
         screen.getByText(

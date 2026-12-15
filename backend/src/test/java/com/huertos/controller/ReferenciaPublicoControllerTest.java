@@ -37,7 +37,7 @@ class ReferenciaPublicoControllerTest {
                         "Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell.", 0, 0, true,
                         "Se usa en: Calendario lunar"),
                 new ReferenciaBibliograficaResponse(
-                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.",
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.",
                         20, 0, false, "Se usa en: 20 plantas")));
 
         mockMvc.perform(get("/api/publico/referencias"))
@@ -49,7 +49,7 @@ class ReferenciaPublicoControllerTest {
                 .andExpect(jsonPath("$[0].usadoEnCalendarioLunar").value(true))
                 .andExpect(jsonPath("$[0].detalleUso").value("Se usa en: Calendario lunar"))
                 .andExpect(jsonPath("$[1].referenciaApa").value(
-                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."))
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."))
                 .andExpect(jsonPath("$[1].totalPlantas").value(20))
                 .andExpect(jsonPath("$[1].detalleUso").value("Se usa en: 20 plantas"));
     }
@@ -58,12 +58,12 @@ class ReferenciaPublicoControllerTest {
     void devuelveLasSugerenciasSinToken() throws Exception {
         when(referenciaService.obtenerSugerenciasFuentes()).thenReturn(List.of(
                 "Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell.",
-                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
 
         mockMvc.perform(get("/api/publico/referencias/sugerencias"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0]").value("Meeus, J. (1998). Astronomical Algorithms. Willmann-Bell."))
                 .andExpect(jsonPath("$[1]").value(
-                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
     }
 }

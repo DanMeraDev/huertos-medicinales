@@ -141,7 +141,7 @@ class PlantaAdminControllerTest {
                 .andExpect(jsonPath("$.categorias", contains("SEDANTE")))
                 .andExpect(jsonPath("$.fotografiaUrl").value("plantas/foto.jpg"))
                 .andExpect(jsonPath("$.fuenteInformacion").value(
-                        "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP."));
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
     }
 
     @Test
@@ -453,14 +453,14 @@ class PlantaAdminControllerTest {
         return new CrearPlantaRequest("Hierba de prueba", null, "Herba ficticia", "Ficticiaceae",
                 CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
                 "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg",
-                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.");
     }
 
     private static PlantaDetalleResponse fichaRegistrada() {
         return new PlantaDetalleResponse(50L, "Hierba de prueba", null, "Herba ficticia", "Ficticiaceae",
                 CualidadTermica.FRIA, CicloCultivo.CORTO, OrigenPlanta.NATIVA, 2000, 3200, "Costa, Sierra",
                 "Alivia el dolor", null, null, Set.of(CategoriaUso.SEDANTE), "plantas/foto.jpg",
-                "Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.");
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.");
     }
 
     private static ActualizarPlantaRequest solicitudDeActualizacion() {

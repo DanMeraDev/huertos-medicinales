@@ -129,7 +129,7 @@ public class ForoServiceImpl implements ForoService {
     @Override
     @Transactional
     public HiloForoDetalleResponse crearHilo(String correoAutor, CrearHiloForoRequest request) {
-        Usuario autor = usuarioRepository.findByCorreo(correoAutor)
+        Usuario autor = usuarioRepository.findByCorreoParaActualizar(correoAutor)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         validarLimitePublicaciones(autor);
@@ -162,10 +162,10 @@ public class ForoServiceImpl implements ForoService {
     @Override
     @Transactional
     public MensajeForoResponse responderHilo(String correoAutor, Long hiloId, CrearMensajeForoRequest request) {
-        Usuario autor = usuarioRepository.findByCorreo(correoAutor)
+        Usuario autor = usuarioRepository.findByCorreoParaActualizar(correoAutor)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        ForoHilo hilo = foroHiloRepository.findByIdAndOcultoFalse(hiloId)
+        ForoHilo hilo = foroHiloRepository.buscarVisibleParaResponder(hiloId)
                 .orElseThrow(() -> new RecursoNoEncontradoException(MENSAJE_HILO_NO_EXISTE));
 
         validarLimitePublicaciones(autor);
