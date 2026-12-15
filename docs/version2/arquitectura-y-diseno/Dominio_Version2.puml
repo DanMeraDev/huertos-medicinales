@@ -2,7 +2,7 @@
 ' ==========================================================
 ' MODELO DE DOMINIO - REPRESENTACIÓN CONCEPTUAL
 ' Sistema de Huertos Medicinales Comunitarios del Ecuador
-' Versión 2.0 (Iteración C2)
+' Versión 2.0 (Iteración C3)
 '
 ' Fuentes: docs/version2/arquitectura-y-diseno/MER_Version2.puml
 '         docs/version2/requisitos/CU_Version2.puml
@@ -58,8 +58,11 @@ package "Organización comunitaria" {
         + fecha aceptación términos
         + fecha consentimiento LOPDP
         + fecha aceptación reglas del foro
+        + fecha de suspensión
+        + motivo de suspensión
     }
 
+    class "Usuario del Foro" as UsuarioForo
     class "Responsable de comunidad" as Responsable
     class "Técnico MSP" as TecnicoMSP
     class "Técnico SIS" as TecnicoSIS
@@ -505,10 +508,44 @@ package "Gamificación y reconocimiento" {
 }
 
 ' ==========================================================
+' 7. FORO COMUNITARIO
+' ==========================================================
+package "Foro comunitario" {
+
+    class "Hilo del foro" as HiloForo {
+        + título
+        + contenido
+        + categoría : Categoría del foro
+        + oculto : booleano
+        + motivo de ocultación
+        + fecha de ocultación
+        + fecha de creación
+        + fecha de última actividad
+    }
+
+    class "Mensaje del foro" as MensajeForo {
+        + contenido
+        + es nota oficial MSP : booleano
+        + oculto : booleano
+        + motivo de ocultación
+        + fecha de ocultación
+        + fecha de creación
+    }
+
+    class "Categoría del foro" as CategoriaForo <<enumeracion>> {
+        Cultivo
+        Plantas medicinales
+        Saberes ancestrales
+        General
+    }
+}
+
+' ==========================================================
 ' RELACIONES
 ' ==========================================================
 
 ' --- Herencia de los tipos de usuario
+Usuario <|-- UsuarioForo
 Usuario <|-- Responsable
 Usuario <|-- TecnicoMSP
 Usuario <|-- TecnicoSIS
@@ -566,6 +603,14 @@ Comunidad "1" -- "0..*" Insignia : "> reconoce"
 Saber "0..1" -- "0..*" InsigniaOficial : "> otorga"
 Talento "0..1" -- "0..*" MedallaTalento : "> otorga"
 
+' --- Foro comunitario
+Usuario "1" -- "0..*" HiloForo : "> publica"
+Usuario "1" -- "0..*" MensajeForo : "> responde"
+HiloForo "1" *-- "0..*" MensajeForo : "> contiene"
+TecnicoMSP "0..1" -- "0..*" HiloForo : "> modera"
+TecnicoMSP "0..1" -- "0..*" MensajeForo : "> modera"
+TecnicoMSP "0..1" -- "0..*" UsuarioForo : "> suspende"
+
 ' --- Catálogos que clasifican los conceptos
 EstadoSolicitud ..> Solicitud : > estados
 TipoOrganizacion ..> Comunidad : > tipo
@@ -589,6 +634,7 @@ UnidadAbono ..> AbonoBodega : > unidad
 CategoriaSaber ..> Saber : > categoría
 EstadoVerificacion ..> ActividadAncestral : > estado
 CategoriaActividad ..> ActividadCotidiana : > categoría
+CategoriaForo ..> HiloForo : > categoría
 
 ' ==========================================================
 ' REGLAS DEL NEGOCIO
@@ -722,6 +768,14 @@ note bottom of Insignia
     verificado por el MSP.
   * La medalla de talento comunitario proviene del
     cumplimiento de una meta de repeticiones.
+end note
+
+note right of HiloForo
+  * Límite de 10 publicaciones por hora por usuario
+    (excepto Técnico MSP) y filtro de palabras prohibidas.
+  * Solo el Técnico MSP puede ocultar publicaciones o
+    suspender cuentas USUARIO_FORO con motivo auditable,
+    y marcar sus respuestas como Nota Oficial MSP.
 end note
 
 note "PUNTUACIÓN Y RECONOCIMIENTO\n\n* 1 hora trabajada = 1 punto.\n* La minka aprobada acredita a la comunidad y a su\n  huerto los puntos base del saber; en el segundo\n  intento se acreditan el 70%.\n* El ranking público ordena a las comunidades por\n  puntos acumulados.\n* El medallero muestra las insignias obtenidas\n  por cada miembro." as NotaPuntos

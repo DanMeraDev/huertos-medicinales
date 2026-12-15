@@ -13,9 +13,9 @@ entity "usuarios" as usuarios {
   * **id** : BIGINT <<PK>>
   --
   * nombre_completo : VARCHAR(120)
-  * identificacion : VARCHAR(13) <<UK>>
+  identificacion : VARCHAR(13) <<UK>>
   * fecha_nacimiento : DATE
-  * genero : VARCHAR(20)
+  genero : VARCHAR(20)
   * correo : VARCHAR(180) <<UK>>
   telefono : VARCHAR(20)
   * password_hash : VARCHAR(255)
@@ -25,6 +25,9 @@ entity "usuarios" as usuarios {
   acepta_terminos_en : DATETIME
   consentimiento_datos_en : DATETIME
   acepta_reglas_foro_en : DATETIME
+  suspendido_por_id : BIGINT <<FK>>
+  suspendido_en : DATETIME
+  motivo_suspension : VARCHAR(300)
   * creado_en : DATETIME
 }
 
@@ -375,6 +378,35 @@ entity "miembro_insignias" as insignias {
   * fecha_obtencion : DATE
 }
 
+entity "foro_hilos" as foro_hilos {
+  * **id** : BIGINT <<PK>>
+  --
+  * autor_id : BIGINT <<FK>>
+  * titulo : VARCHAR(150)
+  * contenido : TEXT
+  * categoria : VARCHAR(50)
+  * oculto : BOOLEAN
+  motivo_ocultacion : VARCHAR(300)
+  moderado_por_id : BIGINT <<FK>>
+  moderado_en : DATETIME
+  * creado_en : DATETIME
+  * actualizado_en : DATETIME
+}
+
+entity "foro_mensajes" as foro_mensajes {
+  * **id** : BIGINT <<PK>>
+  --
+  * hilo_id : BIGINT <<FK>>
+  * autor_id : BIGINT <<FK>>
+  * contenido : TEXT
+  * es_nota_oficial_msp : BOOLEAN
+  * oculto : BOOLEAN
+  motivo_ocultacion : VARCHAR(300)
+  moderado_por_id : BIGINT <<FK>>
+  moderado_en : DATETIME
+  * creado_en : DATETIME
+}
+
 ' Relaciones
 usuarios |o--o{ solicitudes : "revisa"
 usuarios ||--o| comunidades : "es responsable"
@@ -412,4 +444,10 @@ miembros ||--o{ insignias : "gana"
 comunidades ||--o{ insignias : "reconoce"
 saberes |o--o{ insignias : "otorga"
 talentos |o--o{ insignias : "otorga"
+usuarios |o--o{ usuarios : "suspende"
+usuarios ||--o{ foro_hilos : "publica"
+usuarios |o--o{ foro_hilos : "modera"
+foro_hilos ||--o{ foro_mensajes : "contiene"
+usuarios ||--o{ foro_mensajes : "responde"
+usuarios |o--o{ foro_mensajes : "modera"
 @enduml
