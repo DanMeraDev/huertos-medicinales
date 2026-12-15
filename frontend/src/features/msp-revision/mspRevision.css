@@ -191,10 +191,16 @@
     border-bottom: none;
   }
 
+  .msp-bandeja .tabla th,
+  .msp-bandeja .tabla td {
+    padding: var(--espacio-2);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
   .msp-bandeja .tabla td {
     display: table-cell;
     width: auto;
-    padding: var(--espacio-3) var(--espacio-4);
     border-bottom: 1px solid #e3eedb;
   }
 
@@ -202,28 +208,23 @@
     border-bottom: none;
   }
 
+  .msp-bandeja .tabla .insignia {
+    white-space: normal;
+    text-align: center;
+  }
+
   .msp-bandeja .boton {
     width: auto;
     min-height: 0;
+    padding: var(--espacio-2) var(--espacio-3);
+    white-space: normal;
+    text-align: center;
   }
 
   .msp-auditoria-encabezado {
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
-  }
-
-  .msp-auditoria-evidencias {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-
-  .msp-auditoria-fotografia {
-    flex: 0 0 22rem;
-  }
-
-  .msp-auditoria-detalle {
-    flex: 1 1 auto;
   }
 }
 
