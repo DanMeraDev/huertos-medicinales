@@ -111,7 +111,7 @@ class ForoServiceImplTest {
     @Test
     void crearHiloGuardaAutorDelTokenYDevuelveDetalle() {
         Usuario autor = crearUsuario(5L, "Segundo Tránsito Amaguaña", Rol.RESPONSABLE_COMUNIDAD);
-        when(usuarioRepository.findByCorreo("resp@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("resp@correo.com")).thenReturn(Optional.of(autor));
         when(foroHiloRepository.save(any(ForoHilo.class))).thenAnswer(inv -> {
             ForoHilo guardado = inv.getArgument(0);
             guardado.setId(25L);
@@ -140,8 +140,8 @@ class ForoServiceImplTest {
         LocalDateTime antes = LocalDateTime.of(2026, 12, 10, 10, 0);
         ForoHilo hilo = crearHilo(12L, autorHilo, "Duda de compost", CategoriaForo.GENERAL, antes);
 
-        when(usuarioRepository.findByCorreo("msp@correo.com")).thenReturn(Optional.of(autorRespuesta));
-        when(foroHiloRepository.findByIdAndOcultoFalse(12L)).thenReturn(Optional.of(hilo));
+        when(usuarioRepository.findByCorreoParaActualizar("msp@correo.com")).thenReturn(Optional.of(autorRespuesta));
+        when(foroHiloRepository.buscarVisibleParaResponder(12L)).thenReturn(Optional.of(hilo));
         when(foroMensajeRepository.save(any(ForoMensaje.class))).thenAnswer(inv -> {
             ForoMensaje guardado = inv.getArgument(0);
             guardado.setId(44L);
@@ -164,8 +164,8 @@ class ForoServiceImplTest {
     @Test
     void responderHiloInexistenteUOcultoLanzaNotFound() {
         Usuario autor = crearUsuario(1L, "Ana Torres", Rol.USUARIO_FORO);
-        when(usuarioRepository.findByCorreo("ana@correo.com")).thenReturn(Optional.of(autor));
-        when(foroHiloRepository.findByIdAndOcultoFalse(77L)).thenReturn(Optional.empty());
+        when(usuarioRepository.findByCorreoParaActualizar("ana@correo.com")).thenReturn(Optional.of(autor));
+        when(foroHiloRepository.buscarVisibleParaResponder(77L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.responderHilo(
                 "ana@correo.com",
@@ -178,7 +178,7 @@ class ForoServiceImplTest {
     @Test
     void crearHiloRechazaTituloConPalabraProhibidaSinGuardar() {
         Usuario autor = crearUsuario(1L, "Ana Torres", Rol.USUARIO_FORO);
-        when(usuarioRepository.findByCorreo("ana@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("ana@correo.com")).thenReturn(Optional.of(autor));
 
         assertThatThrownBy(() -> service.crearHilo("ana@correo.com", new CrearHiloForoRequest(
                 CategoriaForo.GENERAL,
@@ -195,8 +195,8 @@ class ForoServiceImplTest {
         Usuario autorRespuesta = crearUsuario(2L, "Carlos Mendoza", Rol.USUARIO_FORO);
         ForoHilo hilo = crearHilo(
                 12L, autorHilo, "Duda de compost", CategoriaForo.GENERAL, LocalDateTime.of(2026, 12, 10, 10, 0));
-        when(usuarioRepository.findByCorreo("carlos@correo.com")).thenReturn(Optional.of(autorRespuesta));
-        when(foroHiloRepository.findByIdAndOcultoFalse(12L)).thenReturn(Optional.of(hilo));
+        when(usuarioRepository.findByCorreoParaActualizar("carlos@correo.com")).thenReturn(Optional.of(autorRespuesta));
+        when(foroHiloRepository.buscarVisibleParaResponder(12L)).thenReturn(Optional.of(hilo));
 
         assertThatThrownBy(() -> service.responderHilo(
                 "carlos@correo.com",
@@ -210,7 +210,7 @@ class ForoServiceImplTest {
     @Test
     void crearHiloPermitePalabraQueContieneTerminoProhibidoDentroDeOtraMasLarga() {
         Usuario autor = crearUsuario(1L, "Ana Torres", Rol.USUARIO_FORO);
-        when(usuarioRepository.findByCorreo("ana@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("ana@correo.com")).thenReturn(Optional.of(autor));
         when(foroHiloRepository.save(any(ForoHilo.class))).thenAnswer(inv -> {
             ForoHilo guardado = inv.getArgument(0);
             guardado.setId(30L);
@@ -228,7 +228,7 @@ class ForoServiceImplTest {
     @Test
     void crearHiloRechazaAlAlcanzarLimiteDePublicacionesSinGuardar() {
         Usuario autor = crearUsuario(1L, "Ana Torres", Rol.USUARIO_FORO);
-        when(usuarioRepository.findByCorreo("ana@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("ana@correo.com")).thenReturn(Optional.of(autor));
         when(foroHiloRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(1L), any(LocalDateTime.class)))
                 .thenReturn(6L);
         when(foroMensajeRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(1L), any(LocalDateTime.class)))
@@ -249,8 +249,8 @@ class ForoServiceImplTest {
         Usuario autorRespuesta = crearUsuario(2L, "Carlos Mendoza", Rol.USUARIO_FORO);
         ForoHilo hilo = crearHilo(
                 12L, autorHilo, "Duda de compost", CategoriaForo.GENERAL, LocalDateTime.of(2026, 12, 10, 10, 0));
-        when(usuarioRepository.findByCorreo("carlos@correo.com")).thenReturn(Optional.of(autorRespuesta));
-        when(foroHiloRepository.findByIdAndOcultoFalse(12L)).thenReturn(Optional.of(hilo));
+        when(usuarioRepository.findByCorreoParaActualizar("carlos@correo.com")).thenReturn(Optional.of(autorRespuesta));
+        when(foroHiloRepository.buscarVisibleParaResponder(12L)).thenReturn(Optional.of(hilo));
         when(foroHiloRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(2L), any(LocalDateTime.class)))
                 .thenReturn(10L);
         when(foroMensajeRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(2L), any(LocalDateTime.class)))
@@ -268,7 +268,7 @@ class ForoServiceImplTest {
     @Test
     void crearHiloPermitePublicarConNuevePublicacionesEnLaUltimaHora() {
         Usuario autor = crearUsuario(1L, "Ana Torres", Rol.USUARIO_FORO);
-        when(usuarioRepository.findByCorreo("ana@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("ana@correo.com")).thenReturn(Optional.of(autor));
         when(foroHiloRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(1L), any(LocalDateTime.class)))
                 .thenReturn(9L);
         when(foroMensajeRepository.countByAutorIdAndCreadoEnGreaterThanEqual(eq(1L), any(LocalDateTime.class)))
@@ -290,7 +290,7 @@ class ForoServiceImplTest {
     @Test
     void tecnicoMspEstaExentoDelLimiteDePublicaciones() {
         Usuario autor = crearUsuario(9L, "María Pérez", Rol.TECNICO_MSP);
-        when(usuarioRepository.findByCorreo("msp@correo.com")).thenReturn(Optional.of(autor));
+        when(usuarioRepository.findByCorreoParaActualizar("msp@correo.com")).thenReturn(Optional.of(autor));
         when(foroHiloRepository.save(any(ForoHilo.class))).thenAnswer(inv -> {
             ForoHilo guardado = inv.getArgument(0);
             guardado.setId(32L);
@@ -313,8 +313,8 @@ class ForoServiceImplTest {
         Usuario autorRespuesta = crearUsuario(3L, "Luis Vega", Rol.USUARIO_FORO);
         ForoHilo hilo = crearHilo(
                 12L, autorHilo, "Duda de compost", CategoriaForo.GENERAL, LocalDateTime.of(2026, 12, 10, 10, 0));
-        when(usuarioRepository.findByCorreo("luis@correo.com")).thenReturn(Optional.of(autorRespuesta));
-        when(foroHiloRepository.findByIdAndOcultoFalse(12L)).thenReturn(Optional.of(hilo));
+        when(usuarioRepository.findByCorreoParaActualizar("luis@correo.com")).thenReturn(Optional.of(autorRespuesta));
+        when(foroHiloRepository.buscarVisibleParaResponder(12L)).thenReturn(Optional.of(hilo));
         when(foroMensajeRepository.save(any(ForoMensaje.class))).thenAnswer(inv -> {
             ForoMensaje guardado = inv.getArgument(0);
             guardado.setId(45L);

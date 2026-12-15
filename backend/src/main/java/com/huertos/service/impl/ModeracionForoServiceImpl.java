@@ -39,6 +39,7 @@ public class ModeracionForoServiceImpl implements ModeracionForoService {
     private static final String MENSAJE_CUENTA_YA_SUSPENDIDA = "La cuenta ya está suspendida";
     private static final int TAMANO_POR_DEFECTO = 10;
     private static final int TAMANO_MAXIMO = 50;
+    private static final int PAGINA_MAXIMA = 100;
     private static final int MAXIMO_EXTRACTO = 120;
 
     private final ForoHiloRepository foroHiloRepository;
@@ -101,7 +102,7 @@ public class ModeracionForoServiceImpl implements ModeracionForoService {
     @Transactional(readOnly = true)
     public PaginaResponse<PublicacionModeracionResponse> listarPublicaciones(
             EstadoPublicacionesModeracion estado, int page, int size) {
-        int paginaSegura = Math.max(0, page);
+        int paginaSegura = Math.min(Math.max(0, page), PAGINA_MAXIMA);
         int tamanoSeguro = size <= 0 ? TAMANO_POR_DEFECTO : Math.min(size, TAMANO_MAXIMO);
         Boolean oculto = estado == EstadoPublicacionesModeracion.VISIBLES
                 ? Boolean.FALSE
