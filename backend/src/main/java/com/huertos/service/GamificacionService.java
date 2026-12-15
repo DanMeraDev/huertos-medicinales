@@ -4,10 +4,27 @@ import com.huertos.model.NivelMiembro;
 
 public interface GamificacionService {
 
+    /**
+     * Acredita los puntos comunitarios e individuales correspondientes a una actividad
+     * ancestral aprobada por el Técnico MSP y evalúa ascensos de nivel.
+     *
+     * @param actividadId identificador de la actividad ancestral verificada
+     */
     void procesarPuntosActividadMsp(Long actividadId);
 
+    /**
+     * Evalúa y actualiza el nivel del miembro según sus puntos individuales acumulados.
+     *
+     * @param miembroId identificador del miembro evaluado
+     * @return nivel resultante del miembro tras la evaluación
+     */
     NivelMiembro evaluarAscensoNivel(Long miembroId);
 
+    /**
+     * Otorga la insignia oficial de reconocimiento comunitario asociada a una actividad verificada.
+     *
+     * @param actividadId identificador de la actividad ancestral
+     */
     void otorgarInsigniaOficial(Long actividadId);
 
     /**
