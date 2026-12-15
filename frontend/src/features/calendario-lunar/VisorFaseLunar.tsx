@@ -26,7 +26,7 @@ export function VisorFaseLunar({ fase, vigente }: VisorFaseLunarProps) {
         aria-label={`Ilustración de ${fase.nombreEspanol}`}
       />
       <div className="visor-fase-datos">
-        <h2 className="visor-fase-kichwa">{fase.nombreKichwa}</h2>
+        <h2 className="visor-fase-kichwa" lang="qu">{fase.nombreKichwa}</h2>
         <p className="visor-fase-espanol">{fase.nombreEspanol}</p>
         <Insignia
           texto={vigente ? 'Fase vigente' : 'Fecha consultada'}
