@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Boton } from '../../components/Boton'
 import { Modal } from '../../components/Modal'
 import './ModalMotivoModeracion.css'
@@ -32,12 +32,15 @@ export function ModalMotivoModeracion({
   const [motivo, setMotivo] = useState('')
   const [errorLocal, setErrorLocal] = useState<string | null>(null)
 
-  useEffect(() => {
+  const [abiertoAnterior, setAbiertoAnterior] = useState(abierto)
+
+  if (abierto !== abiertoAnterior) {
+    setAbiertoAnterior(abierto)
     if (abierto) {
       setMotivo('')
       setErrorLocal(null)
     }
-  }, [abierto])
+  }
 
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()

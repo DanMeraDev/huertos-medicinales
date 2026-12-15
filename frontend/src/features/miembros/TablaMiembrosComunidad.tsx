@@ -28,7 +28,6 @@ export function TablaMiembrosComunidad() {
   const [enviando, setEnviando] = useState(false)
 
   const cargar = useCallback(() => {
-    setCargando(true)
     listarMiembrosDeMiComunidad()
       .then((datos) => {
         setMiembros(datos)

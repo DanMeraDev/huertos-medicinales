@@ -13,24 +13,23 @@ export interface SeccionChecklistPasosProps {
 }
 
 export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionChecklistPasosProps) {
-  const [pasos, setPasos] = useState<PasoChecklistDto[]>([])
-  const [respuestas, setRespuestas] = useState<RespuestaPasoChecklistDto[]>([])
+  const [estado, setEstado] = useState<{
+    saberId: number | null
+    pasos: PasoChecklistDto[]
+    respuestas: RespuestaPasoChecklistDto[]
+  }>({ saberId: null, pasos: [], respuestas: [] })
   const publicarRespuestas = useEffectEvent((siguientes: RespuestaPasoChecklistDto[]) => {
     alCambiar(siguientes)
   })
 
   useEffect(() => {
+    publicarRespuestas([])
+
     if (saberId === null) {
-      setPasos([])
-      setRespuestas([])
-      publicarRespuestas([])
       return
     }
 
     let vigente = true
-    setPasos([])
-    setRespuestas([])
-    publicarRespuestas([])
 
     obtenerPasosChecklistSaber(saberId)
       .then((lista) => {
@@ -40,14 +39,12 @@ export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionCheckl
           realizado: false,
           observacion: null,
         }))
-        setPasos(lista)
-        setRespuestas(nuevas)
+        setEstado({ saberId, pasos: lista, respuestas: nuevas })
         publicarRespuestas(nuevas)
       })
       .catch(() => {
         if (!vigente) return
-        setPasos([])
-        setRespuestas([])
+        setEstado({ saberId, pasos: [], respuestas: [] })
       })
 
     return () => {
@@ -55,13 +52,16 @@ export function SeccionChecklistPasos({ saberId, alCambiar, ref }: SeccionCheckl
     }
   }, [saberId])
 
+  const pasos = estado.saberId === saberId ? estado.pasos : []
+  const respuestas = estado.saberId === saberId ? estado.respuestas : []
+
   if (pasos.length === 0) return null
 
   function responder(indice: number, siguiente: RespuestaPasoChecklistDto) {
     const nuevas = respuestas.map((respuesta, posicion) =>
       posicion === indice ? siguiente : respuesta,
     )
-    setRespuestas(nuevas)
+    setEstado({ saberId, pasos, respuestas: nuevas })
     alCambiar(nuevas)
   }
 
