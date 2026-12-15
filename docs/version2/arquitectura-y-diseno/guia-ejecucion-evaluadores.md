@@ -203,7 +203,7 @@ Para evaluar las funcionalidades de la Versión 2 sin omitir ningún módulo:
 3. **Catálogo de plantas, fuentes APA y referencias (`CP-CU09`):** abrir `/catalogo-plantas`, ingresar a una ficha técnica (verificar cita bibliográfica del MSP y aviso médico preventivo) y revisar `/referencias`.
 4. **Saberes ancestrales y calendario lunar:** explorar `/saberes-ancestrales` y `/calendario-lunar` comprobando la cita oficial del MSP y la de Meeus (1998).
 5. **Ranking normalizado (`GM-CU07`):** abrir `/ranking/comunidades`, verificar la nota de fórmula (`puntosComunidad / max(1, miembrosActivos)`) y probar los filtros por tipo y diseño de huerto.
-6. **Foro comunitario en lectura pública (`FO-CU02`):** abrir `/foro`, probar buscador, filtro por categoría y paginación; intentar pulsar *Nueva consulta* y confirmar el aviso con enlaces a `/login` y `/foro/registro`.
+6. **Foro comunitario en lectura pública (`FO-CU02`):** abrir `/foro`, probar buscador, filtro por categoría y paginación *(antes de la semilla demo de `#208`, el listado iniciará vacío hasta que un usuario cree el primer hilo en el Perfil 2)*; intentar pulsar *Nueva consulta* y confirmar el aviso con enlaces a `/login` y `/foro/registro`.
 7. **Solicitud de comunidad (`US-CU04` / `US-CU08`):** abrir `/solicitar-comunidad` y verificar las 3 casillas legales obligatorias.
 
 ### Perfil 2 — Usuario del Foro (`USUARIO_FORO`)
@@ -215,7 +215,7 @@ Para evaluar las funcionalidades de la Versión 2 sin omitir ningún módulo:
 ### Perfil 3 — Responsable de Comunidad (`RESPONSABLE_COMUNIDAD`)
 1. Iniciar sesión con `responsable.comunidad@huertos.gob.ec` / `Pruebas123!` y completar `/aceptacion-legal` si aparece.
 2. **Galería multimedia 1–10 (`HR-CU09`):** abrir *Mi Panel → Configurar Huerto* (`/huerto/configuracion?seccion=multimedia`), subir una foto local (JPG/PNG/WEBP ≤ 5 MB), agregar un enlace válido de YouTube, probar el visor con flechas del teclado (`ArrowLeft`/`ArrowRight`) y eliminar con confirmación.
-3. **Siembras y estados del cultivo (`HR-CU10`):** abrir *Mi Panel → Siembras del Huerto* (`/huerto/siembras`), filtrar por estado y actualizar el estado de una siembra (comprobar que `PERDIDO` exige causa de pérdida).
+3. **Siembras y estados del cultivo (`HR-CU10`):** abrir *Mi Panel → Siembras del Huerto* (`/huerto/siembras`), filtrar por estado y actualizar el estado de una siembra (comprobar que `PERDIDO` exige causa de pérdida). *(Antes de la semilla demo de `#208`, crea primero un subhuerto en `/huerto/subhuertos` y registra una siembra en `/huerto/siembras/nueva`.)*
 4. **Bodega 3 pestañas (`BO-CU04`–`BO-CU08`, `BO-CU10`):** abrir *Mi Panel → Bodega* (`/bodega/inventario`), verificar las pestañas *Material Vegetal*, *Herramientas* y *Abonos*, registrar un ingreso y realizar una reducción con motivo.
 5. **Checklist educativo sin bloqueo (`SA-CU11`):** abrir *Mi Panel → Saberes del Huerto* (`/actividades-ancestrales/nueva`), seleccionar un saber ancestral y comprobar que el checklist permite marcar pasos sin bloquear el envío.
 
@@ -289,9 +289,9 @@ Comprueba en vista móvil:
 - Encabezado sin desborde horizontal, menú hamburguesa (`☰`) y pie legal con `BottomSheet` para leer Términos, LOPDP y Reglas del Foro.
 - Mapa interactivo de Ecuador (`/comunidades`) y visor de galería funcionando sin WebGL.
 - Fichas de plantas, rankings y foro legibles sin cortes.
+- Inicio de sesión y envío de formularios (`POST`/`PUT`/`PATCH`) desde el celular funcionando con normalidad a través del proxy `/api/` de Nginx (que reenvía `Host $http_host`).
 
-> **Pendiente por redacción hasta que:**
-> - Se habilite en `docker-compose.yml` la variable `CORS_ORIGINS` (o `proxy_set_header Host $http_host;` en `frontend/nginx.conf`) dentro de **`#208` / `#205`**, porque actualmente `docker-compose.yml` fija `CORS_ORIGINS: http://localhost:${WEB_PORT:-5173}`. Mientras no se parametrice, desde `http://<IP_LOCAL>:5173` en celular funcionan todas las vistas públicas de lectura (`GET`), pero peticiones con escritura (`POST`/`PUT`/`PATCH` como iniciar sesión desde el celular) pueden ser rechazadas con `403 Invalid CORS request` si el origen del navegador no coincide con `CORS_ORIGINS`.
+> **Nota sobre acceso directo al puerto `8080`:** si además necesitas consultar Swagger o endpoints directos en `http://<IP_LOCAL>:8080` desde otro origen distinto al proxy de Nginx, agrega `CORS_ORIGINS=http://localhost:5173,http://<IP_LOCAL>:5173` en `.env` y recrea el servicio `api` con `docker compose up -d api`.
 
 ---
 
@@ -378,6 +378,5 @@ npm run build
 - [ ] Se fusione **PR #238 (`FO-CU03` frontend)** → completar el paso a paso de moderación MSP en la Sección 6 (Perfil 4).
 - [ ] Se fusione **PR #244 (`#205` / `RNF-02`)** → actualizar la Sección 4.2/4.4 con `api` en estado `healthy` y la verificación `curl -I` de las 3 cabeceras HTTP de seguridad en `/` y `/api/ping`.
 - [ ] Se implemente y fusione la **semilla demo enriquecida de `#208`** (5 comunidades reales en Pichincha, Imbabura, Chimborazo, Azuay y Loja, cuenta precargada `USUARIO_FORO`, fotos locales de huertos + YouTube, bodega, siembras y 4 hilos de foro) → actualizar la tabla de credenciales y datos esperados en la Sección 5 y Sección 6.
-- [ ] Se habilite **`CORS_ORIGINS` configurable** en `docker-compose.yml` (o `Host $http_host` en `nginx.conf`) → completar y validar el inicio de sesión desde celular/tablet en la Sección 7.
 - [ ] Se fusione **`#206` (`RNF-03`)** → registrar los umbrales y porcentajes reales de cobertura (`JaCoCo ≥ 80 %`, `Vitest ≥ 75 %`) y `0 warnings` en la Sección 9.
 - [ ] Se fusione `develop` → `main` y se cree el **tag `v2.0`** (`#209`) → actualizar la Sección 3.2 a `git checkout v2.0` (con referencia a `v1.0`).
