@@ -22,7 +22,7 @@ export interface CrearTalentoFormProps {
 const REGEX_NOMBRE_INSIGNIA = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]+$/
 
 export function CrearTalentoForm({ actividades, alExito }: CrearTalentoFormProps) {
-  const [listaActividades, setListaActividades] = useState<ActividadOpcion[]>(actividades ?? [])
+  const [actividadesCargadas, setActividadesCargadas] = useState<ActividadOpcion[]>([])
   const [actividadComunidadId, setActividadComunidadId] = useState('')
   const [nombreInsignia, setNombreInsignia] = useState('')
   const [metaRepeticiones, setMetaRepeticiones] = useState('')
@@ -36,17 +36,18 @@ export function CrearTalentoForm({ actividades, alExito }: CrearTalentoFormProps
   const [mensajeExito, setMensajeExito] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
+  const listaActividades = actividades && actividades.length > 0 ? actividades : actividadesCargadas
+
   const idDescripcion = useId()
   const idErrorDescripcion = `${idDescripcion}-error`
 
   useEffect(() => {
     if (actividades && actividades.length > 0) {
-      setListaActividades(actividades)
       return
     }
 
     obtenerActividadesParaTalentos()
-      .then((resultado) => setListaActividades(resultado))
+      .then((resultado) => setActividadesCargadas(resultado))
       .catch(() => {
         setMensajeError('No se pudo cargar la lista de actividades de la comunidad')
       })

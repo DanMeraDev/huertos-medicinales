@@ -1,0 +1,124 @@
+.moderacion-foro-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.moderacion-foro-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.moderacion-foro-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-6) var(--espacio-4);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  text-align: center;
+}
+
+.moderacion-foro-estado-texto {
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+.moderacion-foro-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.moderacion-foro-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-sm);
+}
+
+.moderacion-foro-tarjeta-oculta {
+  background-color: var(--color-superficie-alt);
+}
+
+.moderacion-foro-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.moderacion-foro-insignias {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.moderacion-foro-fecha {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.moderacion-foro-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-texto);
+}
+
+.moderacion-foro-extracto {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.moderacion-foro-autor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-size: var(--texto-sm);
+}
+
+.moderacion-foro-autor-nombre {
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.moderacion-foro-auditoria {
+  padding: var(--espacio-2) var(--espacio-3);
+  background-color: var(--color-superficie);
+  border-left: 3px solid var(--color-primario);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+}
+
+.moderacion-foro-auditoria p {
+  margin: 0;
+}
+
+.moderacion-foro-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-1);
+}
+
+.moderacion-foro-enlace {
+  color: var(--color-primario);
+  font-weight: var(--peso-seminegrita);
+  text-decoration: underline;
+}

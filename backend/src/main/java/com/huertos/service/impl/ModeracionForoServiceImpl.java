@@ -1,5 +1,7 @@
 package com.huertos.service.impl;
 
+import com.huertos.dto.HiloForoModeracionDetalleResponse;
+import com.huertos.dto.MensajeForoModeracionResponse;
 import com.huertos.dto.MotivoModeracionRequest;
 import com.huertos.dto.PaginaResponse;
 import com.huertos.dto.PublicacionModeracionResponse;
@@ -32,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ModeracionForoServiceImpl implements ModeracionForoService {
 
+    private static final String MENSAJE_HILO_NO_EXISTE = "El hilo indicado no existe";
     private static final String MENSAJE_PUBLICACION_NO_EXISTE = "La publicación indicada no existe";
     private static final String MENSAJE_PUBLICACION_YA_OCULTA = "La publicación ya está oculta";
     private static final String MENSAJE_USUARIO_NO_EXISTE = "El usuario indicado no existe";
@@ -128,6 +131,43 @@ public class ModeracionForoServiceImpl implements ModeracionForoService {
                 .toList();
 
         return PaginaResponse.de(new PageImpl<>(contenido, PageRequest.of(paginaSegura, tamanoSeguro), total));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public HiloForoModeracionDetalleResponse obtenerDetalleHiloParaModeracion(Long hiloId) {
+        ForoHilo hilo = foroHiloRepository.findByIdAndOcultoFalse(hiloId)
+                .orElseThrow(() -> new RecursoNoEncontradoException(MENSAJE_HILO_NO_EXISTE));
+
+        List<MensajeForoModeracionResponse> mensajes = foroMensajeRepository
+                .findByHiloIdAndOcultoFalseOrderByCreadoEnAscIdAsc(hilo.getId())
+                .stream()
+                .map(this::aMensajeModeracion)
+                .toList();
+
+        return new HiloForoModeracionDetalleResponse(
+                hilo.getId(),
+                hilo.getTitulo(),
+                hilo.getContenido(),
+                hilo.getCategoria(),
+                hilo.getAutor().getId(),
+                formatearNombreCorto(hilo.getAutor().getNombreCompleto()),
+                hilo.getAutor().getRol(),
+                hilo.getAutor().isActivo(),
+                hilo.getCreadoEn(),
+                mensajes);
+    }
+
+    private MensajeForoModeracionResponse aMensajeModeracion(ForoMensaje mensaje) {
+        return new MensajeForoModeracionResponse(
+                mensaje.getId(),
+                mensaje.getContenido(),
+                mensaje.getAutor().getId(),
+                formatearNombreCorto(mensaje.getAutor().getNombreCompleto()),
+                mensaje.getAutor().getRol(),
+                mensaje.getAutor().isActivo(),
+                mensaje.isEsNotaOficialMsp(),
+                mensaje.getCreadoEn());
     }
 
     private PublicacionModeracionResponse aPublicacionModeracion(ForoHilo hilo) {

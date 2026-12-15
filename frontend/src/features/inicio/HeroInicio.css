@@ -79,7 +79,7 @@
   padding: var(--espacio-3) var(--espacio-6);
   min-height: 48px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-dark);
   color: #ffffff;
   font-size: var(--texto-base);
   font-weight: var(--peso-negrita);
@@ -88,7 +88,7 @@
 }
 
 .hero-inicio-cta:hover {
-  background-color: var(--color-accent-dark);
+  background-color: #944000;
   transform: translateY(-2px);
 }
 

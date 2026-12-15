@@ -1,5 +1,6 @@
 package com.huertos.service;
 
+import com.huertos.dto.HiloForoModeracionDetalleResponse;
 import com.huertos.dto.MotivoModeracionRequest;
 import com.huertos.dto.PaginaResponse;
 import com.huertos.dto.PublicacionModeracionResponse;
@@ -31,4 +32,9 @@ public interface ModeracionForoService {
      */
     PaginaResponse<PublicacionModeracionResponse> listarPublicaciones(
             EstadoPublicacionesModeracion estado, int page, int size);
+
+    /**
+     * Obtiene el detalle de un hilo visible con datos de autor requeridos para la moderación del Técnico MSP.
+     */
+    HiloForoModeracionDetalleResponse obtenerDetalleHiloParaModeracion(Long hiloId);
 }

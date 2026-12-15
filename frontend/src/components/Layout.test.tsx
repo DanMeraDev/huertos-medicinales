@@ -109,6 +109,7 @@ describe('Layout', () => {
       '/actividades-ancestrales/observadas',
     )
     expect(screen.queryByRole('link', { name: 'Solicitudes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Moderación del Foro' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar menú' }))
@@ -138,6 +139,10 @@ describe('Layout', () => {
     expect(screen.getByRole('link', { name: 'Nueva Planta' })).toHaveAttribute(
       'href',
       '/admin/plantas/nueva',
+    )
+    expect(screen.getByRole('link', { name: 'Moderación del Foro' })).toHaveAttribute(
+      'href',
+      '/msp/foro-moderacion',
     )
     expect(screen.queryByRole('link', { name: 'Mi Comunidad' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
