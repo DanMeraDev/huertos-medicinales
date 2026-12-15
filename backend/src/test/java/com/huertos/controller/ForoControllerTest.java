@@ -57,7 +57,7 @@ class ForoControllerTest {
         when(foroService.crearHilo(eq("ciudadana@correo.com"), any(CrearHiloForoRequest.class)))
                 .thenReturn(new HiloForoDetalleResponse(
                         3L, "Riego en verano", "¿Cada cuántos días regar?", CategoriaForo.CULTIVO,
-                        5L, "María P.", Rol.USUARIO_FORO, true, fecha, List.of()));
+                        "María P.", Rol.USUARIO_FORO, fecha, List.of()));
 
         mockMvc.perform(post("/api/foro/hilos")
                         .with(user("ciudadana@correo.com").roles("USUARIO_FORO"))
@@ -95,8 +95,8 @@ class ForoControllerTest {
         LocalDateTime fecha = LocalDateTime.of(2026, 12, 12, 15, 10);
         when(foroService.responderHilo(eq("resp@correo.com"), eq(3L), any(CrearMensajeForoRequest.class)))
                 .thenReturn(new MensajeForoResponse(
-                        8L, "Conviene regar temprano en la mañana.", 7L, "Juan R.",
-                        Rol.RESPONSABLE_COMUNIDAD, true, false, fecha));
+                        8L, "Conviene regar temprano en la mañana.", "Juan R.",
+                        Rol.RESPONSABLE_COMUNIDAD, false, fecha));
 
         mockMvc.perform(post("/api/foro/hilos/3/mensajes")
                         .with(user("resp@correo.com").roles("RESPONSABLE_COMUNIDAD"))

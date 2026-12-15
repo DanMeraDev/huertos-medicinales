@@ -118,10 +118,8 @@ public class ForoServiceImpl implements ForoService {
                 hilo.getTitulo(),
                 hilo.getContenido(),
                 hilo.getCategoria(),
-                hilo.getAutor().getId(),
                 formatearNombreCorto(hilo.getAutor().getNombreCompleto()),
                 hilo.getAutor().getRol(),
-                hilo.getAutor().isActivo(),
                 hilo.getCreadoEn(),
                 mensajes);
     }
@@ -151,10 +149,8 @@ public class ForoServiceImpl implements ForoService {
                 guardado.getTitulo(),
                 guardado.getContenido(),
                 guardado.getCategoria(),
-                autor.getId(),
                 formatearNombreCorto(autor.getNombreCompleto()),
                 autor.getRol(),
-                autor.isActivo(),
                 guardado.getCreadoEn(),
                 List.of());
     }
@@ -243,10 +239,8 @@ public class ForoServiceImpl implements ForoService {
         return new MensajeForoResponse(
                 mensaje.getId(),
                 mensaje.getContenido(),
-                mensaje.getAutor().getId(),
                 formatearNombreCorto(mensaje.getAutor().getNombreCompleto()),
                 mensaje.getAutor().getRol(),
-                mensaje.getAutor().isActivo(),
                 mensaje.isEsNotaOficialMsp(),
                 mensaje.getCreadoEn());
     }

@@ -1,5 +1,6 @@
 package com.huertos.controller;
 
+import com.huertos.dto.HiloForoModeracionDetalleResponse;
 import com.huertos.dto.MotivoModeracionRequest;
 import com.huertos.dto.PaginaResponse;
 import com.huertos.dto.PublicacionModeracionResponse;
@@ -36,6 +37,12 @@ public class ForoModeracionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return moderacionForoService.listarPublicaciones(estado, page, size);
+    }
+
+    @GetMapping("/hilos/{id}")
+    @Operation(summary = "Obtiene el detalle de un hilo visible con datos de autor para moderación MSP")
+    public HiloForoModeracionDetalleResponse obtenerDetalleHilo(@PathVariable Long id) {
+        return moderacionForoService.obtenerDetalleHiloParaModeracion(id);
     }
 
     @PatchMapping("/hilos/{id}/ocultar")

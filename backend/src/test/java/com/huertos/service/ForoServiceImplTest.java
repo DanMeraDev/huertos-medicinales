@@ -128,10 +128,8 @@ class ForoServiceImplTest {
         assertThat(detalle.id()).isEqualTo(25L);
         assertThat(detalle.titulo()).isEqualTo("Cuidados de la hierba luisa");
         assertThat(detalle.contenido()).isEqualTo("¿Cada cuántos días recomiendan regar en verano?");
-        assertThat(detalle.autorId()).isEqualTo(5L);
         assertThat(detalle.autorNombre()).isEqualTo("Segundo T.");
         assertThat(detalle.autorRol()).isEqualTo(Rol.RESPONSABLE_COMUNIDAD);
-        assertThat(detalle.autorActivo()).isTrue();
         assertThat(detalle.mensajes()).isEmpty();
     }
 
@@ -157,10 +155,8 @@ class ForoServiceImplTest {
 
         assertThat(respuesta.id()).isEqualTo(44L);
         assertThat(respuesta.contenido()).isEqualTo("Conviene voltear el compost cada semana.");
-        assertThat(respuesta.autorId()).isEqualTo(2L);
         assertThat(respuesta.autorNombre()).isEqualTo("Carlos M.");
         assertThat(respuesta.autorRol()).isEqualTo(Rol.TECNICO_MSP);
-        assertThat(respuesta.autorActivo()).isTrue();
         assertThat(respuesta.esNotaOficialMsp()).isTrue();
         assertThat(hilo.getActualizadoEn()).isEqualTo(LocalDateTime.ofInstant(INSTANTE, ZoneOffset.UTC));
     }

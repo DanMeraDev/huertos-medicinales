@@ -10,10 +10,8 @@ public record HiloForoDetalleResponse(
         String titulo,
         String contenido,
         CategoriaForo categoria,
-        Long autorId,
         String autorNombre,
         Rol autorRol,
-        boolean autorActivo,
         LocalDateTime creadoEn,
         List<MensajeForoResponse> mensajes) {
 }

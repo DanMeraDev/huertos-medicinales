@@ -5,6 +5,7 @@ import type {
   CrearMensajeForoRequest,
   EstadoModeracionForo,
   HiloForoDetalleResponse,
+  HiloForoModeracionDetalleResponse,
   HiloForoResumenResponse,
   MensajeForoResponse,
   MotivoModeracionRequest,
@@ -45,6 +46,10 @@ export function listarHilosForo({
 
 export function obtenerHiloForo(id: number): Promise<HiloForoDetalleResponse> {
   return apiGet<HiloForoDetalleResponse>(`/publico/foro/hilos/${id}`)
+}
+
+export function obtenerHiloForoModeracion(id: number): Promise<HiloForoModeracionDetalleResponse> {
+  return apiGet<HiloForoModeracionDetalleResponse>(`/msp/foro/hilos/${id}`)
 }
 
 export function crearHiloForo(datos: CrearHiloForoRequest): Promise<HiloForoDetalleResponse> {

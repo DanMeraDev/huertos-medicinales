@@ -65,16 +65,20 @@ class ForoPublicoControllerTest {
     void obtieneDetallePublicoDeHiloVisible() throws Exception {
         LocalDateTime fecha = LocalDateTime.of(2026, 12, 12, 14, 0);
         MensajeForoResponse mensaje = new MensajeForoResponse(
-                10L, "Recomendamos riego matutino.", 2L, "Carlos M.", Rol.TECNICO_MSP, true, true, fecha);
+                10L, "Recomendamos riego matutino.", "Carlos M.", Rol.TECNICO_MSP, true, fecha);
         HiloForoDetalleResponse detalle = new HiloForoDetalleResponse(
                 1L, "Riego de menta", "¿A qué hora regar?", CategoriaForo.CULTIVO,
-                5L, "María P.", Rol.USUARIO_FORO, true, fecha, List.of(mensaje));
+                "María P.", Rol.USUARIO_FORO, fecha, List.of(mensaje));
         when(foroService.obtenerDetalleHiloPublico(1L)).thenReturn(detalle);
 
         mockMvc.perform(get("/api/publico/foro/hilos/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.mensajes[0].esNotaOficialMsp").value(true));
+                .andExpect(jsonPath("$.autorId").doesNotExist())
+                .andExpect(jsonPath("$.autorActivo").doesNotExist())
+                .andExpect(jsonPath("$.mensajes[0].esNotaOficialMsp").value(true))
+                .andExpect(jsonPath("$.mensajes[0].autorId").doesNotExist())
+                .andExpect(jsonPath("$.mensajes[0].autorActivo").doesNotExist());
     }
 
     @Test

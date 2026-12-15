@@ -245,4 +245,72 @@ describe('DetalleHiloForoView', () => {
 
     expect(await screen.findByText('Lista del foro')).toBeInTheDocument()
   })
+
+  it('no muestra insignia de cuenta suspendida ni consulta el endpoint MSP para visitantes', async () => {
+    let llamoEndpointMsp = false
+    server.use(
+      http.get('*/api/msp/foro/hilos/77', () => {
+        llamoEndpointMsp = true
+        return HttpResponse.json({ detail: 'No autorizado' }, { status: 403 })
+      }),
+      http.get('*/api/publico/foro/hilos/77', () =>
+        HttpResponse.json({
+          id: 77,
+          titulo: 'Consulta de ciudadana',
+          contenido: 'Contenido público sin datos de moderación.',
+          categoria: 'GENERAL',
+          autorNombre: 'Rosa L.',
+          autorRol: 'USUARIO_FORO',
+          creadoEn: '2026-12-12T10:00:00',
+          mensajes: [],
+        }),
+      ),
+    )
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={77} />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Consulta de ciudadana' })).toBeInTheDocument()
+    expect(screen.queryByText('Cuenta suspendida')).not.toBeInTheDocument()
+    expect(llamoEndpointMsp).toBe(false)
+  })
+
+  it('muestra la insignia Cuenta suspendida solo al TECNICO_MSP usando el endpoint /api/msp/foro/hilos/:id', async () => {
+    guardarSesion({
+      token: 'token-msp',
+      rol: 'TECNICO_MSP',
+      nombreCompleto: 'Carlos García',
+    })
+    server.use(
+      http.get('*/api/msp/foro/hilos/78', () =>
+        HttpResponse.json({
+          id: 78,
+          titulo: 'Consulta con cuenta suspendida',
+          contenido: 'Contenido visible para auditoría del técnico.',
+          categoria: 'GENERAL',
+          autorId: 40,
+          autorNombre: 'Rosa L.',
+          autorRol: 'USUARIO_FORO',
+          autorActivo: false,
+          creadoEn: '2026-12-12T10:00:00',
+          mensajes: [],
+        }),
+      ),
+    )
+
+    render(
+      <MemoryRouter>
+        <DetalleHiloForoView hiloId={78} />
+      </MemoryRouter>,
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Consulta con cuenta suspendida' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Cuenta suspendida')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Suspender usuario del foro' })).not.toBeInTheDocument()
+  })
 })

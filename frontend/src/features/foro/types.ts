@@ -20,10 +20,8 @@ export interface HiloForoResumenResponse {
 export interface MensajeForoResponse {
   id: number
   contenido: string
-  autorId: number
   autorNombre: string
   autorRol: RolAutorForo
-  autorActivo: boolean
   esNotaOficialMsp: boolean
   creadoEn: string
 }
@@ -33,12 +31,22 @@ export interface HiloForoDetalleResponse {
   titulo: string
   contenido: string
   categoria: CategoriaForo
-  autorId: number
   autorNombre: string
   autorRol: RolAutorForo
-  autorActivo: boolean
   creadoEn: string
   mensajes: MensajeForoResponse[]
+}
+
+export interface MensajeForoModeracionResponse extends MensajeForoResponse {
+  autorId: number
+  autorActivo: boolean
+}
+
+export interface HiloForoModeracionDetalleResponse
+  extends Omit<HiloForoDetalleResponse, 'mensajes'> {
+  autorId: number
+  autorActivo: boolean
+  mensajes: MensajeForoModeracionResponse[]
 }
 
 export interface PublicacionModeracionResponse {

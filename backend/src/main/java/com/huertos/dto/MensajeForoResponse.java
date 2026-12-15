@@ -6,10 +6,8 @@ import java.time.LocalDateTime;
 public record MensajeForoResponse(
         Long id,
         String contenido,
-        Long autorId,
         String autorNombre,
         Rol autorRol,
-        boolean autorActivo,
         boolean esNotaOficialMsp,
         LocalDateTime creadoEn) {
 }

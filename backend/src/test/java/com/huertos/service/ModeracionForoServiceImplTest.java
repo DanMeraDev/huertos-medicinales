@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.huertos.dto.HiloForoModeracionDetalleResponse;
 import com.huertos.dto.MotivoModeracionRequest;
 import com.huertos.dto.PaginaResponse;
 import com.huertos.dto.PublicacionModeracionResponse;
@@ -287,6 +288,39 @@ class ModeracionForoServiceImplTest {
                 .allSatisfy(pageable -> assertThat(pageable.getPageSize()).isEqualTo(5050));
         assertThat(pagina.pagina()).isEqualTo(100);
         assertThat(pagina.tamanio()).isEqualTo(50);
+    }
+
+    @Test
+    void obtenerDetalleHiloParaModeracionDevuelveAutorIdYEstadoDeActividadDeHiloYMensajes() {
+        Usuario autorHilo = crearUsuario(5L, "María Paredes", Rol.USUARIO_FORO);
+        autorHilo.setActivo(false);
+        Usuario autorMensaje = crearUsuario(12L, "Rosa López", Rol.USUARIO_FORO);
+        ForoHilo hilo = crearHilo(10L, autorHilo);
+        hilo.setCreadoEn(LocalDateTime.ofInstant(INSTANTE, ZoneOffset.UTC));
+        ForoMensaje mensaje = crearMensaje(20L, hilo, autorMensaje);
+        mensaje.setCreadoEn(LocalDateTime.ofInstant(INSTANTE, ZoneOffset.UTC));
+
+        when(foroHiloRepository.findByIdAndOcultoFalse(10L)).thenReturn(Optional.of(hilo));
+        when(foroMensajeRepository.findByHiloIdAndOcultoFalseOrderByCreadoEnAscIdAsc(10L))
+                .thenReturn(List.of(mensaje));
+
+        HiloForoModeracionDetalleResponse detalle = service.obtenerDetalleHiloParaModeracion(10L);
+
+        assertThat(detalle.id()).isEqualTo(10L);
+        assertThat(detalle.autorId()).isEqualTo(5L);
+        assertThat(detalle.autorActivo()).isFalse();
+        assertThat(detalle.mensajes()).hasSize(1);
+        assertThat(detalle.mensajes().get(0).autorId()).isEqualTo(12L);
+        assertThat(detalle.mensajes().get(0).autorActivo()).isTrue();
+    }
+
+    @Test
+    void obtenerDetalleHiloParaModeracionInexistenteUOcultoLanzaNotFound() {
+        when(foroHiloRepository.findByIdAndOcultoFalse(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.obtenerDetalleHiloParaModeracion(99L))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("El hilo indicado no existe");
     }
 
     private Usuario crearUsuario(Long id, String nombre, Rol rol) {

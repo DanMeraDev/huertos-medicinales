@@ -8,6 +8,7 @@ import { KintiGuia } from '../../components/KintiGuia'
 import { Notificacion } from '../../components/Notificacion'
 import {
   obtenerHiloForo,
+  obtenerHiloForoModeracion,
   ocultarHiloForo,
   ocultarMensajeForo,
   publicarRespuestaForo,
@@ -21,8 +22,20 @@ import {
   TONO_ROL_FORO,
   formatearFechaForo,
   type HiloForoDetalleResponse,
+  type MensajeForoResponse,
 } from './types'
 import './DetalleHiloForoView.css'
+
+type MensajeVistaDetalle = MensajeForoResponse & {
+  autorId?: number
+  autorActivo?: boolean
+}
+
+type HiloVistaDetalle = Omit<HiloForoDetalleResponse, 'mensajes'> & {
+  autorId?: number
+  autorActivo?: boolean
+  mensajes: MensajeVistaDetalle[]
+}
 
 export interface DetalleHiloForoViewProps {
   hiloId: number
@@ -39,7 +52,7 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
 
   const estadoRuta = ubicacion.state as { mensajeExito?: string } | null
   const [mensajeExito, setMensajeExito] = useState<string | null>(estadoRuta?.mensajeExito ?? null)
-  const [hilo, setHilo] = useState<HiloForoDetalleResponse | null>(null)
+  const [hilo, setHilo] = useState<HiloVistaDetalle | null>(null)
   const [cargando, setCargando] = useState(true)
   const [noEncontrado, setNoEncontrado] = useState(false)
   const [errorCarga, setErrorCarga] = useState(false)
@@ -60,7 +73,8 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
   const [errorModeracion, setErrorModeracion] = useState<string | null>(null)
 
   const cargarHilo = useCallback((activoRef?: { current: boolean }) => {
-    obtenerHiloForo(hiloId)
+    const solicitud = esTecnicoMsp ? obtenerHiloForoModeracion(hiloId) : obtenerHiloForo(hiloId)
+    solicitud
       .then((datos) => {
         if (activoRef && !activoRef.current) return
         setHilo(datos)
@@ -79,7 +93,7 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
         if (activoRef && !activoRef.current) return
         setCargando(false)
       })
-  }, [hiloId])
+  }, [hiloId, esTecnicoMsp])
 
   useEffect(() => {
     const activoRef = { current: true }
@@ -238,7 +252,9 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                   texto={ETIQUETAS_ROL_FORO[hilo.autorRol]}
                   tono={TONO_ROL_FORO[hilo.autorRol]}
                 />
-                {!hilo.autorActivo && <Insignia texto="Cuenta suspendida" tono="error" />}
+                {esTecnicoMsp && hilo.autorActivo === false && (
+                  <Insignia texto="Cuenta suspendida" tono="error" />
+                )}
               </div>
               {esTecnicoMsp && (
                 <div className="detalle-foro-acciones-msp">
@@ -255,21 +271,23 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                   >
                     Ocultar
                   </Boton>
-                  {hilo.autorRol === 'USUARIO_FORO' && hilo.autorActivo && (
-                    <Boton
-                      variante="secundario"
-                      onClick={() => {
-                        setErrorModeracion(null)
-                        setAccionModeracion({
-                          tipo: 'SUSPENDER',
-                          autorId: hilo.autorId,
-                          autorNombre: hilo.autorNombre,
-                        })
-                      }}
-                    >
-                      Suspender usuario del foro
-                    </Boton>
-                  )}
+                  {hilo.autorRol === 'USUARIO_FORO' &&
+                    hilo.autorActivo === true &&
+                    hilo.autorId !== undefined && (
+                      <Boton
+                        variante="secundario"
+                        onClick={() => {
+                          setErrorModeracion(null)
+                          setAccionModeracion({
+                            tipo: 'SUSPENDER',
+                            autorId: hilo.autorId!,
+                            autorNombre: hilo.autorNombre,
+                          })
+                        }}
+                      >
+                        Suspender usuario del foro
+                      </Boton>
+                    )}
                 </div>
               )}
             </div>
@@ -307,6 +325,9 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                         {mensaje.esNotaOficialMsp && (
                           <Insignia texto="Nota Oficial MSP" tono="exito" />
                         )}
+                        {esTecnicoMsp && mensaje.autorActivo === false && (
+                          <Insignia texto="Cuenta suspendida" tono="error" />
+                        )}
                       </div>
                       <time dateTime={mensaje.creadoEn} className="foro-fecha">
                         {formatearFechaForo(mensaje.creadoEn)}
@@ -328,21 +349,23 @@ export function DetalleHiloForoView({ hiloId }: DetalleHiloForoViewProps) {
                         >
                           Ocultar
                         </Boton>
-                        {mensaje.autorRol === 'USUARIO_FORO' && mensaje.autorActivo && (
-                          <Boton
-                            variante="secundario"
-                            onClick={() => {
-                              setErrorModeracion(null)
-                              setAccionModeracion({
-                                tipo: 'SUSPENDER',
-                                autorId: mensaje.autorId,
-                                autorNombre: mensaje.autorNombre,
-                              })
-                            }}
-                          >
-                            Suspender usuario del foro
-                          </Boton>
-                        )}
+                        {mensaje.autorRol === 'USUARIO_FORO' &&
+                          mensaje.autorActivo === true &&
+                          mensaje.autorId !== undefined && (
+                            <Boton
+                              variante="secundario"
+                              onClick={() => {
+                                setErrorModeracion(null)
+                                setAccionModeracion({
+                                  tipo: 'SUSPENDER',
+                                  autorId: mensaje.autorId!,
+                                  autorNombre: mensaje.autorNombre,
+                                })
+                              }}
+                            >
+                              Suspender usuario del foro
+                            </Boton>
+                          )}
                       </div>
                     )}
                   </li>

@@ -6,20 +6,22 @@ import type {
   CrearMensajeForoRequest,
   EstadoModeracionForo,
   HiloForoDetalleResponse,
+  HiloForoModeracionDetalleResponse,
   HiloForoResumenResponse,
+  MensajeForoModeracionResponse,
   MensajeForoResponse,
   MotivoModeracionRequest,
   PublicacionModeracionResponse,
 } from './types'
 
-interface MensajeMockInterno extends MensajeForoResponse {
+interface MensajeMockInterno extends MensajeForoModeracionResponse {
   oculto: boolean
   motivoOcultacion: string | null
   moderadoPorNombre: string | null
   moderadoEn: string | null
 }
 
-interface HiloMockInterno extends Omit<HiloForoDetalleResponse, 'mensajes'> {
+interface HiloMockInterno extends Omit<HiloForoModeracionDetalleResponse, 'mensajes'> {
   actualizadoEn: string
   oculto: boolean
   motivoOcultacion: string | null
@@ -297,6 +299,34 @@ export const foroMockHandlers = [
       titulo: hilo.titulo,
       contenido: hilo.contenido,
       categoria: hilo.categoria,
+      autorNombre: hilo.autorNombre,
+      autorRol: hilo.autorRol,
+      creadoEn: hilo.creadoEn,
+      mensajes: hilo.mensajes
+        .filter((m) => !m.oculto)
+        .map(({ id: mId, contenido, autorNombre, autorRol, esNotaOficialMsp, creadoEn }) => ({
+          id: mId,
+          contenido,
+          autorNombre,
+          autorRol,
+          esNotaOficialMsp,
+          creadoEn,
+        })),
+    }
+    return HttpResponse.json(respuesta)
+  }),
+
+  http.get('*/api/msp/foro/hilos/:id', ({ params }) => {
+    const id = Number(params.id)
+    const hilo = hilosMock.find((item) => item.id === id && !item.oculto)
+    if (!hilo) {
+      return HttpResponse.json({ detail: 'El hilo indicado no existe' }, { status: 404 })
+    }
+    const respuesta: HiloForoModeracionDetalleResponse = {
+      id: hilo.id,
+      titulo: hilo.titulo,
+      contenido: hilo.contenido,
+      categoria: hilo.categoria,
       autorId: hilo.autorId,
       autorNombre: hilo.autorNombre,
       autorRol: hilo.autorRol,
@@ -361,10 +391,8 @@ export const foroMockHandlers = [
         titulo: nuevo.titulo,
         contenido: nuevo.contenido,
         categoria: nuevo.categoria,
-        autorId: nuevo.autorId,
         autorNombre: nuevo.autorNombre,
         autorRol: nuevo.autorRol,
-        autorActivo: nuevo.autorActivo,
         creadoEn: nuevo.creadoEn,
         mensajes: [],
       },
@@ -416,10 +444,8 @@ export const foroMockHandlers = [
     const respuestaMensaje: MensajeForoResponse = {
       id: mensajeInterno.id,
       contenido: mensajeInterno.contenido,
-      autorId: mensajeInterno.autorId,
       autorNombre: mensajeInterno.autorNombre,
       autorRol: mensajeInterno.autorRol,
-      autorActivo: mensajeInterno.autorActivo,
       esNotaOficialMsp: mensajeInterno.esNotaOficialMsp,
       creadoEn: mensajeInterno.creadoEn,
     }
