@@ -64,7 +64,7 @@ class SaberAncestralPublicoControllerTest {
                 .andExpect(jsonPath("$.puntosBaseComunidad").value(20))
                 .andExpect(jsonPath("$.nombreInsigniaOficial").value("Guardián de la tierra"))
                 .andExpect(jsonPath("$.fuenteInformacion").value(
-                        "Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP."));
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
     }
 
     @Test
@@ -106,6 +106,6 @@ class SaberAncestralPublicoControllerTest {
                 CategoriaSaber.PREPARACION_TIERRA, FaseLunar.YANA_KILLA_OSCURA,
                 "05:00 a 07:00 AM - Salida del sol", "Prepara la tierra con abono natural.",
                 "Chakana, chaquetaclla", 20, "Guardián de la tierra",
-                "Ministerio de Salud Pública del Ecuador. (2017). Saberes y Prácticas Tradicionales de Salud Ancestral. Quito: MSP.");
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.");
     }
 }

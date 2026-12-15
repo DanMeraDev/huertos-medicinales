@@ -12,12 +12,12 @@ function renderConRouter(ui: React.ReactElement) {
 describe('BloqueFuenteInformacion', () => {
   it('muestra el título, la fuente APA, el aviso médico y el enlace a referencias', () => {
     renderConRouter(
-      <BloqueFuenteInformacion fuenteInformacion="Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP." />,
+      <BloqueFuenteInformacion fuenteInformacion="Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP." />,
     )
 
     expect(screen.getByRole('heading', { level: 4, name: 'Fuente de información' })).toBeInTheDocument()
     expect(
-      screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Plantas Medicinales del Ecuador. Quito: MSP.'),
+      screen.getByText('Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.'),
     ).toBeInTheDocument()
     expect(screen.getByText(AVISO_MEDICO)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver todas las referencias' })).toHaveAttribute('href', '/referencias')
