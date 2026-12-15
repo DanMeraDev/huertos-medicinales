@@ -44,22 +44,23 @@ export function PanelModeracionForoView() {
   const [enviandoAccion, setEnviandoAccion] = useState(false)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
 
-  const cargarPublicaciones = useCallback(async () => {
-    setCargando(true)
-    setErrorCarga(null)
-    try {
-      const respuesta = await listarPublicacionesModeracion({
-        estado,
-        page: pagina,
-        size: tamano,
+  const cargarPublicaciones = useCallback(() => {
+    return listarPublicacionesModeracion({
+      estado,
+      page: pagina,
+      size: tamano,
+    })
+      .then((respuesta) => {
+        setPublicaciones(respuesta.contenido)
+        setTotalPaginas(respuesta.totalPaginas)
+        setErrorCarga(null)
       })
-      setPublicaciones(respuesta.contenido)
-      setTotalPaginas(respuesta.totalPaginas)
-    } catch {
-      setErrorCarga('No se pudieron cargar las publicaciones para moderación.')
-    } finally {
-      setCargando(false)
-    }
+      .catch(() => {
+        setErrorCarga('No se pudieron cargar las publicaciones para moderación.')
+      })
+      .finally(() => {
+        setCargando(false)
+      })
   }, [estado, pagina, tamano])
 
   useEffect(() => {
@@ -91,6 +92,7 @@ export function PanelModeracionForoView() {
         setNotificacion(`Cuenta suspendida: ${pub.autorNombre}${sufijo}`)
       }
       setAccionActiva(null)
+      setCargando(true)
       await cargarPublicaciones()
     } catch (error) {
       if (error instanceof ApiError) {
@@ -129,7 +131,14 @@ export function PanelModeracionForoView() {
           <p role="alert" className="moderacion-foro-estado-texto">
             {errorCarga}
           </p>
-          <Boton variante="secundario" onClick={() => void cargarPublicaciones()}>
+          <Boton
+            variante="secundario"
+            onClick={() => {
+              setCargando(true)
+              setErrorCarga(null)
+              void cargarPublicaciones()
+            }}
+          >
             Reintentar
           </Boton>
         </div>
