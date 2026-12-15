@@ -1,6 +1,6 @@
 # Arquitectura y diseño
 
-- `documento-arquitectura-v2.md`: decisiones de la V2 (IA/RAG, seguridad, Docker local).
+- `documento-arquitectura-v2.md`: decisiones de la V2 (foro humano, seguridad, Docker local).
 - `herramientas-y-tecnologias-v2.md`: stack completo actualizado con versiones.
 - `guia-ejecucion-evaluadores.md`: pasos con Docker, `.env`, credenciales demo y prueba en móvil.
 - `C4/`: diagramas C4 de la V2.
