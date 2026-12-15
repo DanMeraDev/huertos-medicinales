@@ -44,6 +44,7 @@ const OPCIONES_POR_ROL: Record<RolUsuario, OpcionMenu[]> = {
   TECNICO_MSP: [
     { nombre: 'Solicitudes', ruta: '/solicitudes' },
     { nombre: 'Revisión Actividades', ruta: '/msp/revision-actividades' },
+    { nombre: 'Moderación del Foro', ruta: '/msp/foro-moderacion' },
     { nombre: 'Nueva Planta', ruta: '/admin/plantas/nueva' },
     { nombre: 'Bodega', ruta: '/bodega/inventario' },
   ],

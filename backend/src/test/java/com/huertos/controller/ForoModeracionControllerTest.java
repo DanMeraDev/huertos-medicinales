@@ -11,9 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.huertos.config.SecurityConfig;
+import com.huertos.dto.HiloForoModeracionDetalleResponse;
+import com.huertos.dto.MensajeForoModeracionResponse;
 import com.huertos.dto.MotivoModeracionRequest;
 import com.huertos.dto.PaginaResponse;
 import com.huertos.dto.PublicacionModeracionResponse;
+import com.huertos.model.CategoriaForo;
 import com.huertos.model.EstadoPublicacionesModeracion;
 import com.huertos.model.Rol;
 import com.huertos.model.TipoPublicacionForo;
@@ -164,6 +167,36 @@ class ForoModeracionControllerTest {
                         .with(user("ciudadana@correo.com").roles("USUARIO_FORO"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"motivo\":\"Lenguaje inapropiado\"}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(moderacionForoService);
+    }
+
+    @Test
+    void obtieneDetalleHiloParaModeracionConTecnicoMspYResponde200() throws Exception {
+        LocalDateTime fecha = LocalDateTime.of(2026, 12, 12, 14, 0);
+        MensajeForoModeracionResponse mensaje = new MensajeForoModeracionResponse(
+                20L, "Respuesta de ciudadana.", 12L, "Rosa L.", Rol.USUARIO_FORO, false, false, fecha);
+        HiloForoModeracionDetalleResponse detalle = new HiloForoModeracionDetalleResponse(
+                10L, "Consulta sobre riego", "¿Cada cuántos días regar?", CategoriaForo.CULTIVO,
+                5L, "María P.", Rol.USUARIO_FORO, true, fecha, List.of(mensaje));
+        when(moderacionForoService.obtenerDetalleHiloParaModeracion(10L)).thenReturn(detalle);
+
+        mockMvc.perform(get("/api/msp/foro/hilos/10")
+                        .with(user("tecnico@msp.gob.ec").roles("TECNICO_MSP")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.autorId").value(5))
+                .andExpect(jsonPath("$.autorActivo").value(true))
+                .andExpect(jsonPath("$.mensajes[0].autorId").value(12))
+                .andExpect(jsonPath("$.mensajes[0].autorActivo").value(false));
+    }
+
+    @Test
+    void rechazaDetalleHiloModeracionSinAutenticacionOConOtroRolCon403() throws Exception {
+        mockMvc.perform(get("/api/msp/foro/hilos/10"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/msp/foro/hilos/10")
+                        .with(user("ciudadana@correo.com").roles("USUARIO_FORO")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(moderacionForoService);
     }

@@ -74,7 +74,11 @@ class ForoPublicoControllerTest {
         mockMvc.perform(get("/api/publico/foro/hilos/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.mensajes[0].esNotaOficialMsp").value(true));
+                .andExpect(jsonPath("$.autorId").doesNotExist())
+                .andExpect(jsonPath("$.autorActivo").doesNotExist())
+                .andExpect(jsonPath("$.mensajes[0].esNotaOficialMsp").value(true))
+                .andExpect(jsonPath("$.mensajes[0].autorId").doesNotExist())
+                .andExpect(jsonPath("$.mensajes[0].autorActivo").doesNotExist());
     }
 
     @Test

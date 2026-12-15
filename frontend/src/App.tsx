@@ -41,6 +41,7 @@ import { SubsanarEvidenciaPage } from './pages/SubsanarEvidenciaPage'
 import { ConsultaMiembroPage } from './pages/ConsultaMiembroPage'
 import { ReferenciasPage } from './pages/ReferenciasPage'
 import { ForoPage } from './pages/ForoPage'
+import { PanelModeracionForoPage } from './pages/PanelModeracionForoPage'
 import { DetalleHiloForoPage } from './pages/DetalleHiloForoPage'
 import { RegistroForoPage } from './pages/RegistroForoPage'
 
@@ -120,6 +121,7 @@ export default function App() {
         <Route path="/actividades-ancestrales/observadas" element={<BandejaObservadasPage />} />
         <Route path="/actividades-ancestrales/:id/subsanar" element={<SubsanarEvidenciaPage />} />
         <Route path="/msp/revision-actividades" element={<RevisionActividadesPage />} />
+        <Route path="/msp/foro-moderacion" element={<PanelModeracionForoPage />} />
         <Route path="/referencias" element={<ReferenciasPage />} />
         <Route path="/foro" element={<ForoPage />} />
         <Route path="/foro/registro" element={<RegistroForoPage />} />
