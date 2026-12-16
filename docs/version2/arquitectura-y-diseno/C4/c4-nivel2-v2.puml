@@ -17,7 +17,7 @@ System_Boundary(huertos_boundary, "Huertos Medicinales Comunitarios (Docker Comp
 
     ContainerDb(mariadb, "Base de Datos (db)", "MariaDB 11.4 + Flyway (V1–V20)", "Persiste usuarios, comunidades, huertos, galería multimedia, bodega avanzada, siembras, saberes/checklist, foro comunitario e insignias.")
 
-    ContainerDb(fotos_fs, "Almacenamiento de Fotos", "Volumen Docker fotos-data (/app/fotos)", "Guarda fotografías locales en subcarpetas plantas/, evidencias/ y huertos/.")
+    ContainerDb(fotos_fs, "Almacenamiento de Fotos", "Volumen Docker fotos-data (/app/fotos)", "Guarda fotografías locales en subcarpetas plantas/, actividades/ y huertos/.")
 }
 
 System_Ext(smtp_ext, "Servidor de Correo", "SMTP", "Notificaciones de aprobación y rechazo de solicitudes.")

@@ -38,7 +38,7 @@ package "3. Capa de Negocio — Backend (Spring Boot 4.1 / Capas)" as tier_back 
 
 package "4. Capa de Datos y Servicios Externos" as tier_data #F4ECF7 {
     database "Base de Datos (db)\nMariaDB 11.4 + Flyway (V1–V20)" as db
-    folder "Almacenamiento de Fotos\nVolumen fotos-data (plantas/, evidencias/, huertos/)" as fs
+    folder "Almacenamiento de Fotos\nVolumen fotos-data (plantas/, actividades/, huertos/)" as fs
     cloud "Servicios Externos\nSMTP, OpenStreetMap/Nominatim y YouTube Embed" as ext
 }
 

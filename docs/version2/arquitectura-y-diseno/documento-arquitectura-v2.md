@@ -8,6 +8,7 @@ Relacionados:
 - [Contexto C4 Nivel 1](C4/c4-nivel1-v2.puml) · [Contenedores C4 Nivel 2](C4/c4-nivel2-v2.puml) · [Arquitectura en capas](arquitectura-capas-v2.puml)
 - [Modelo de dominio](Dominio_Version2.puml) · [MER V2](MER_Version2.puml) · [Casos de uso V2](../requisitos/CU_Version2.puml)
 - [Herramientas y tecnologías V2](herramientas-y-tecnologias-v2.md) · [Índice de casos de uso](../requisitos/casos-de-uso-v2.md)
+- [Matriz ISO/IEC 25010 y 25019](../requisitos/matriz-iso-25010-25019.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
 
 ## 2. Alcance delimitado de la Versión 2 y trabajo futuro (V3)
 
@@ -45,16 +46,16 @@ Se mantiene una arquitectura **N-Tier + MVC en capas** con separación estricta 
 
 ### 4.1. Seguridad, privacidad (LOPDP) y control de acceso
 - **JWT sin estado y roles:** `TECNICO_SIS`, `TECNICO_MSP`, `RESPONSABLE_COMUNIDAD` y `USUARIO_FORO`. Las rutas `/api/publico/**` son abiertas sin exponer datos personales internos (`autorId` ni `autorActivo` en detalle público del foro); `/api/msp/**` exige `TECNICO_MSP` y `/api/foro/**` exige usuario autenticado y activo (`JwtAuthenticationFilter` rechaza cuentas inactivas).
-- **Evidencia legal LOPDP:** `usuarios` y `solicitudes_comunidad` conservan las fechas de aceptación (`acepta_terminos_en`, `consentimiento_datos_en`, `acepta_reglas_foro_en`) sin sobrescribirlas.
+- **Evidencia legal LOPDP:** `usuarios` conserva las tres fechas de aceptación (`acepta_terminos_en`, `consentimiento_datos_en`, `acepta_reglas_foro_en`) sin sobrescribirlas; `solicitudes_comunidad` registra `acepta_terminos_en` y `acepta_reglas_foro_en` (V16), mientras que su consentimiento LOPDP se guarda en `consentimiento_en` (V1).
 - **Protección contra abuso en foro:** límite de 10 publicaciones por hora en ventana continua (`Clock`) con `429 Too Many Requests` (`DemasiadosIntentosException`), filtro de palabras prohibidas por palabra completa configurable en `app.foro.palabras-prohibidas`, y renderizado como texto plano en React sin `dangerouslySetInnerHTML`.
 - **Endurecimiento en Nginx (`frontend/nginx.conf`):** cabeceras `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin`, límite de subida de `6m` para imágenes y ocultación de cabeceras duplicadas del upstream.
 
 ### 4.2. Persistencia, migraciones y multimedia
 - **Esquema versionado con Flyway:** `V1`–`V11` (V1) y `V12`–`V20` (V2) sobre **MariaDB 11.4**, con `ddl-auto: validate` y sin edición de migraciones ya fusionadas.
-- **Almacenamiento local de imágenes:** `AlmacenamientoServiceImpl` valida magic bytes (JPG, PNG, WEBP ≤ 5 MB) y previene *path traversal*, persistiendo en el volumen Docker `fotos-data` (`/app/fotos`) organizado en `plantas/`, `evidencias/` y `huertos/`. Los videos de YouTube almacenan únicamente su `youtube_video_id` y se reproducen con `youtube-nocookie.com`.
+- **Almacenamiento local de imágenes:** `AlmacenamientoServiceImpl` valida magic bytes (JPG, PNG, WEBP ≤ 5 MB) y previene *path traversal*, persistiendo en el volumen Docker `fotos-data` (`/app/fotos`) organizado en `plantas/`, `actividades/` y `huertos/`. Los videos de YouTube almacenan únicamente su `youtube_video_id` y se reproducen con `youtube-nocookie.com`.
 
 ### 4.3. Mapas 2D y accesibilidad (WCAG 2.1 AA)
-- **Leaflet 2D sin WebGL (`DEF-31`):** reemplazo definitivo de `<iframe>` y componentes dependientes de WebGL por mapas Leaflet 2D con teselas de OpenStreetMap tanto en configuración de huerto (`MapaUbicacion`) como en el mapa nacional (`MapaComunidadesEcuador`), asegurando compatibilidad multi-navegador sin aceleración por hardware.
+- **Leaflet 2D sin WebGL (`DEF-31`):** reemplazo definitivo del `<iframe>` del mapa y componentes dependientes de WebGL por mapas Leaflet 2D con teselas de OpenStreetMap tanto en configuración de huerto (`MapaUbicacion`) como en el mapa nacional (`MapaComunidadesEcuador`), asegurando compatibilidad multi-navegador sin aceleración por hardware (los videos de YouTube de la galería siguen usando `<iframe>` con `youtube-nocookie.com`).
 - **Accesibilidad:** contraste WCAG 2.1 AA (`>= 4.5:1`), `lang="qu"` en términos kichwas, cierre con `Escape` y retorno de foco en modales, y auditorías Lighthouse Accessibility ≥ 90 en móvil y escritorio (`docs/version2/pruebas-y-calidad/lighthouse/`).
 
 ## 5. Despliegue en Docker Compose
@@ -65,3 +66,16 @@ El sistema se ejecuta localmente con tres servicios orquestados en `docker-compo
 3. **`web` (Nginx `1.28-alpine`):** espera a `api` (`condition: service_healthy`), sirve la SPA y hace proxy de `/api/` hacia `api:8080`.
 
 La configuración sensible y de puertos se centraliza en `.env` (a partir de `.env.example`), permitiendo acceso desde PC y dispositivos móviles en la misma red Wi-Fi mediante `CORS_ORIGINS` y `FRONTEND_URL`.
+
+## 6. Atributos de calidad
+
+La arquitectura responde a las prioridades de la [matriz ISO/IEC 25010 y 25019](../requisitos/matriz-iso-25010-25019.md) (23 subcaracterísticas en prioridad Alta) y a los requisitos de calidad [RNF-01 a RNF-04](../requisitos/requisitos-calidad-rnf.md), verificados contra el código de `develop`:
+
+| Requisito | Característica ISO 25010 | Cómo lo resuelve la arquitectura |
+|---|---|---|
+| RNF-01 | Mantenibilidad (modularidad) | Capas `controller` → `service` → `repository`, con las 28 implementaciones en `service/impl/` y ningún controller que acceda a `repository`. |
+| RNF-02 | Seguridad y fiabilidad | Cabeceras de seguridad y `proxy_read_timeout` en Nginx, `healthcheck` de `db` y `api`, perfil `prod` sin stacktraces ni Swagger y límite de 10 publicaciones por hora en el foro. |
+| RNF-03 | Mantenibilidad y fiabilidad | Javadoc en todas las interfaces de `service/`, `@Tag` en todos los controllers, Oxlint sin advertencias y umbrales de cobertura que hacen fallar el CI (JaCoCo ≥ 80 % y Vitest ≥ 75 %). |
+| RNF-04 | Capacidad de interacción y flexibilidad | Diseño mobile-first de 360 a 1920 px, mapas Leaflet sin WebGL, contraste WCAG 2.1 AA y Lighthouse Accessibility entre 94 y 100. |
+
+La calidad en uso (ISO/IEC 25019) se evalúa con la prueba piloto de TAREA-07.
