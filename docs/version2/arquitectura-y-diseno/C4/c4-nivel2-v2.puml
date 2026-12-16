@@ -1,0 +1,36 @@
+@startuml C4_Container_Huertos_Medicinales_V2
+!include <C4/C4_Container>
+
+LAYOUT_WITH_LEGEND()
+
+title Diagrama de Contenedores (C4 Nivel 2) - Huertos Medicinales Comunitarios (V2)
+
+Person(usuarios, "Usuarios del Sistema", "Visitante, Usuario del Foro, Responsable de Comunidad, Técnico MSP y Técnico SIS.")
+
+System_Boundary(huertos_boundary, "Huertos Medicinales Comunitarios (Docker Compose)") {
+
+    Container(spa, "Aplicación Web (Frontend)", "React 19 + TypeScript + Vite + Leaflet 1.9", "SPA modular por features aisladas: mapa 2D sin WebGL, galería multimedia, bodega avanzada, foro humano y aceptación legal LOPDP.")
+
+    Container(nginx, "Servidor Web / Proxy (web)", "Nginx 1.28 Alpine", "Sirve el compilado estático, agrega cabeceras de seguridad HTTP (nosniff, DENY, Referrer-Policy) y redirige /api/ hacia api:8080.")
+
+    Container(api, "API REST (api)", "Java 21 + Spring Boot 4.1.1", "Seguridad JWT sin estado por roles, validación de imágenes, rate-limit (429) y filtro en foro, Actuator (/actuator/health) y acceso a datos.")
+
+    ContainerDb(mariadb, "Base de Datos (db)", "MariaDB 11.4 + Flyway (V1–V20)", "Persiste usuarios, comunidades, huertos, galería multimedia, bodega avanzada, siembras, saberes/checklist, foro comunitario e insignias.")
+
+    ContainerDb(fotos_fs, "Almacenamiento de Fotos", "Volumen Docker fotos-data (/app/fotos)", "Guarda fotografías locales en subcarpetas plantas/, evidencias/ y huertos/.")
+}
+
+System_Ext(smtp_ext, "Servidor de Correo", "SMTP", "Notificaciones de aprobación y rechazo de solicitudes.")
+System_Ext(osm_ext, "OpenStreetMap / Nominatim", "HTTPS", "Teselas cartográficas 2D y geocodificación inversa.")
+System_Ext(youtube_ext, "YouTube (youtube-nocookie.com)", "HTTPS", "Reproducción embebida de videos de la galería.")
+
+Rel(usuarios, spa, "Usa la aplicación en PC o móvil", "HTTP / HTTPS")
+Rel(spa, nginx, "Solicita vistas estáticas y API", "HTTP / JSON")
+Rel(nginx, api, "Proxy inverso /api/ (espera api healthy)", "HTTP :8080")
+Rel(api, mariadb, "Lee y escribe datos (espera db healthy)", "JDBC :3306")
+Rel(api, fotos_fs, "Guarda y entrega imágenes", "Sistema de archivos")
+Rel(api, smtp_ext, "Envía notificaciones", "SMTP")
+Rel(spa, osm_ext, "Carga teselas 2D y consulta lugares", "HTTPS")
+Rel(spa, youtube_ext, "Reproduce videos embebidos", "HTTPS")
+
+@enduml
