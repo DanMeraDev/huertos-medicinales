@@ -1,0 +1,52 @@
+@startuml Arquitectura_Capas_NTier_MVC_Huertos_Medicinales_V2
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI", "Helvetica", sans-serif
+skinparam defaultFontSize 13
+skinparam ArrowColor #1B4F72
+skinparam ArrowThickness 1.5
+
+title Arquitectura Lógica (N-Tier + MVC) - Huertos Medicinales Comunitarios (V2)
+
+package "1. Capa de Presentación — Frontend (React 19 + TypeScript + Vite)" as tier_front #EBF5FB {
+    component "Páginas y Rutas (pages/ + React Router 8)\nRutas públicas, protegidas y guardia de aceptación legal" as pages
+    component "Features Aisladas (features/)\nbodega, huerto-galeria, huerto-siembras, comunidades-publico, foro, msp-revision, ranking..." as features
+    component "Componentes Compartidos (components/)\nLayout, Modal, BottomSheet, Paginador, VisorGaleriaHuerto, ModalDocumentoLegal, KintiGuia" as ui
+    component "Cliente HTTP Centralizado (api/client.ts + sesion.ts)\nPeticiones fetch con Bearer JWT y manejo de ApiError" as client
+
+    pages -down-> features
+    features -right-> ui
+    features -down-> client
+}
+
+package "2. Capa de Borde — Proxy Inverso (Nginx 1.28 Alpine)" as tier_edge #FEF9E7 {
+    component "Servidor Web y Proxy (web)\nSirve la SPA, aplica cabeceras (nosniff, DENY, Referrer-Policy)\ny redirige /api/ (límite 6 MB) al Backend" as nginx
+}
+
+package "3. Capa de Negocio — Backend (Spring Boot 4.1 / Capas)" as tier_back #EAFAF1 {
+    component "Configuración, Seguridad y Errores (config/, exception/)\nSecurityConfig (JWT por roles), ClockConfig y GlobalExceptionHandler (ProblemDetail RFC 9457)" as sec
+    component "Controladores REST (controller/ + dto/ record)\nEndpoints documentados con @Tag/@Operation (OpenAPI) y validación Jakarta" as ctrl
+    component "Servicios y Mappers (service/, service/impl/, mapper/)\nLógica de negocio @Transactional, rate-limit 429, MapStruct, correos y archivos" as srv
+    component "Persistencia (repository/ + model/)\nSpring Data JPA, especificaciones dinámicas y bloqueos pesimistas" as repo
+
+    sec -right-> ctrl
+    ctrl -down-> srv
+    srv -down-> repo
+}
+
+package "4. Capa de Datos y Servicios Externos" as tier_data #F4ECF7 {
+    database "Base de Datos (db)\nMariaDB 11.4 + Flyway (V1–V20)" as db
+    folder "Almacenamiento de Fotos\nVolumen fotos-data (plantas/, evidencias/, huertos/)" as fs
+    cloud "Servicios Externos\nSMTP, OpenStreetMap/Nominatim y YouTube Embed" as ext
+}
+
+client -down-> nginx : "HTTP / JSON"
+nginx -down-> sec : "HTTP (/api)"
+repo -down-> db : "JDBC / SQL"
+srv -down-> fs : "Imágenes (magic bytes)"
+srv -down-> ext : "Correo SMTP"
+ui -down-> ext : "Teselas 2D / YouTube"
+
+@enduml
