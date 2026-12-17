@@ -4,6 +4,7 @@ import { CampoTexto } from '../../components/CampoTexto'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Notificacion } from '../../components/Notificacion'
 import { Selector, type OpcionSelector } from '../../components/Selector'
+import { fechaHoyEcuador } from '../../components/fechas'
 import { ApiError } from '../../api/client'
 import { obtenerPlantasActivas, registrarMaterialVegetal } from './bodegaApi'
 import type { MaterialVegetalResponse, PlantaResumen, TipoMaterialVegetal, UnidadMedida } from './types'
@@ -37,7 +38,7 @@ export function FormularioIngresoMaterial({
   const [cantidad, setCantidad] = useState('')
   const [unidadMedida, setUnidadMedida] = useState<UnidadMedida | ''>('')
   const [loteOrigen, setLoteOrigen] = useState('')
-  const [fechaIngreso, setFechaIngreso] = useState(() => new Date().toISOString().split('T')[0])
+  const [fechaIngreso, setFechaIngreso] = useState(fechaHoyEcuador)
   const [cargando, setCargando] = useState(false)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [notificacion, setNotificacion] = useState<{ tipo: 'exito' | 'error'; mensaje: string } | null>(null)
