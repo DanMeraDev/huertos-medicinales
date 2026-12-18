@@ -46,7 +46,7 @@ docker compose up -d --build
 
 `GET /api/ping` recorre Controller, Service, Repository y la base de datos, y responde 200 con la versión de MariaDB. Si responde, la arquitectura está conectada de punta a punta.
 
-Para evaluar la aplicación (credenciales de los 5 perfiles, recorrido por perfil y prueba desde el celular), sigue la [guía de ejecución para evaluadores](docs/version2/arquitectura-y-diseno/guia-ejecucion-evaluadores.md). Para instalar las herramientas en Windows y desarrollar en local, sigue [Primeros pasos](docs/primeros-pasos.md).
+Para evaluar la aplicación (credenciales de los 5 perfiles, recorrido por perfil y prueba desde el celular), sigue la [guía de ejecución para evaluadores](docs/version2/arquitectura-y-diseno/guia-ejecucion-evaluadores.md). También está disponible una **demo pública en AWS** en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue en AWS](docs/version2/arquitectura-y-diseno/despliegue-aws.md)); la evaluación reproducible se puede ejecutar en Docker local o sobre la demo desplegada. Para instalar las herramientas en Windows y desarrollar en local, sigue [Primeros pasos](docs/primeros-pasos.md).
 
 ## Verificación antes de un Pull Request
 
@@ -75,7 +75,7 @@ npm run build
 | Front | React 19, TypeScript, Vite, React Router, Leaflet |
 | Base de datos | MariaDB 11.4 |
 | Pruebas | JUnit, Mockito, Testcontainers, JaCoCo, Vitest, Testing Library, MSW, Oxlint |
-| Infraestructura | Docker Compose, Nginx, GitHub Actions |
+| Infraestructura | Docker Compose, Nginx, GitHub Actions, AWS Lightsail, CloudFormation, Caddy |
 
 Las versiones exactas y las herramientas de cada fase del desarrollo están en [herramientas y tecnologías de V2](docs/version2/arquitectura-y-diseno/herramientas-y-tecnologias-v2.md).
 
@@ -122,7 +122,7 @@ Documentación de la V2:
 | Carpeta | Contenido |
 |---|---|
 | [Requisitos](docs/version2/requisitos/README.md) | Casos de uso, diagrama de casos de uso, matriz ISO/IEC 25010 y 25019 y requisitos de calidad (RNF). |
-| [Arquitectura y diseño](docs/version2/arquitectura-y-diseno/README.md) | Arquitectura, herramientas y tecnologías, guía para evaluadores y diagramas C4, de dominio y de base de datos. |
+| [Arquitectura y diseño](docs/version2/arquitectura-y-diseno/README.md) | Arquitectura, herramientas y tecnologías, guía para evaluadores, despliegue en AWS y diagramas C4, de dominio y de base de datos. |
 | [Pruebas y calidad](docs/version2/pruebas-y-calidad/README.md) | Casos de prueba, reporte de defectos y evaluación de calidad en uso. |
 | [Issues](docs/version2/issues/README.md) | Respaldo de las Issues de cada caso de uso. |
 
