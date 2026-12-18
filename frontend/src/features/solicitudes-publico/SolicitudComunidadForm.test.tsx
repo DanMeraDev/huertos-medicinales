@@ -93,16 +93,20 @@ describe('SolicitudComunidadForm', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('pide el consentimiento LOPDP y solo deja continuar con la casilla marcada', async () => {
+  it('pide las 3 aceptaciones legales y solo deja continuar con las 3 casillas marcadas', async () => {
     renderizar()
 
     const usuario = await llenarFormulario()
     await usuario.click(screen.getByRole('button', { name: 'Enviar solicitud de huerto' }))
 
-    expect(screen.getByRole('dialog', { name: 'Protección de Datos Personales (LOPDP Ecuador)' })).toBeInTheDocument()
-    const aceptar = screen.getByRole('button', { name: 'Aceptar y Continuar' })
+    expect(screen.getByRole('dialog', { name: 'Aceptación legal obligatoria' })).toBeInTheDocument()
+    const aceptar = screen.getByRole('button', { name: 'Confirmar y enviar' })
     expect(aceptar).toBeDisabled()
-    await usuario.click(screen.getByRole('checkbox', { name: /Declaro que soy mayor de 18 años/ }))
+    await usuario.click(screen.getByLabelText(/Acepto los Términos y Condiciones de uso de Hampi Muyu/i))
+    expect(aceptar).toBeDisabled()
+    await usuario.click(screen.getByLabelText(/Autorizo el tratamiento de mis datos personales conforme a la LOPDP/i))
+    expect(aceptar).toBeDisabled()
+    await usuario.click(screen.getByLabelText(/Acepto las Reglas de participación del Foro Comunitario/i))
     expect(aceptar).toBeEnabled()
   })
 
@@ -128,8 +132,10 @@ describe('SolicitudComunidadForm', () => {
 
     const usuario = await llenarFormulario()
     await usuario.click(screen.getByRole('button', { name: 'Enviar solicitud de huerto' }))
-    await usuario.click(screen.getByRole('checkbox', { name: /Declaro que soy mayor de 18 años/ }))
-    await usuario.click(screen.getByRole('button', { name: 'Aceptar y Continuar' }))
+    await usuario.click(screen.getByLabelText(/Acepto los Términos y Condiciones de uso de Hampi Muyu/i))
+    await usuario.click(screen.getByLabelText(/Autorizo el tratamiento de mis datos personales conforme a la LOPDP/i))
+    await usuario.click(screen.getByLabelText(/Acepto las Reglas de participación del Foro Comunitario/i))
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar y enviar' }))
 
     const confirmacion = await screen.findByRole('dialog', { name: '¡Felicidades por sembrar esperanza!' })
     expect(confirmacion).toHaveTextContent('Huerto Comunitario Allpa Viva')
@@ -154,8 +160,10 @@ describe('SolicitudComunidadForm', () => {
 
     const usuario = await llenarFormulario()
     await usuario.click(screen.getByRole('button', { name: 'Enviar solicitud de huerto' }))
-    await usuario.click(screen.getByRole('checkbox', { name: /Declaro que soy mayor de 18 años/ }))
-    await usuario.click(screen.getByRole('button', { name: 'Aceptar y Continuar' }))
+    await usuario.click(screen.getByLabelText(/Acepto los Términos y Condiciones de uso de Hampi Muyu/i))
+    await usuario.click(screen.getByLabelText(/Autorizo el tratamiento de mis datos personales conforme a la LOPDP/i))
+    await usuario.click(screen.getByLabelText(/Acepto las Reglas de participación del Foro Comunitario/i))
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar y enviar' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe una solicitud pendiente')
     expect(screen.getByLabelText('Cédula de identidad')).toHaveValue('1710034065')

@@ -15,5 +15,6 @@ public record SaberAncestralDetalleResponse(
         String contenidoEducativo,
         String ingredientesHerramientas,
         Integer puntosBaseComunidad,
-        String nombreInsigniaOficial) {
+        String nombreInsigniaOficial,
+        String fuenteInformacion) {
 }

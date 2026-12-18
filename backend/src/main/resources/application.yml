@@ -63,3 +63,25 @@ app:
     fecha-nacimiento: ${ADMIN_FECHA_NACIMIENTO:}
   fotos:
     directorio: ${FOTOS_DIRECTORIO:${user.home}/huertos-medicinales/fotos}
+  foro:
+    palabras-prohibidas:
+      - mierda
+      - carajo
+      - puta
+      - puto
+      - coño
+      - joder
+      - hostia
+      - gilipollas
+      - cabrón
+      - maricón
+      - zorra
+      - perra
+      - idiota
+      - imbécil
+      - estúpido
+      - cretino
+      - baboso
+      - verga
+      - huevón
+      - maldito

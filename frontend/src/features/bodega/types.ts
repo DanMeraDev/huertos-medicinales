@@ -61,3 +61,59 @@ export interface BajaMaterialResponse {
   fechaBaja: string
 }
 
+export type CategoriaHerramienta = 'HERRAMIENTA' | 'IMPLEMENTO'
+
+export interface HerramientaResponse {
+  id: number
+  comunidadId: number
+  categoria: CategoriaHerramienta
+  nombre: string
+  cantidad: number
+  actualizadoEn: string
+}
+
+export interface RegistrarIngresoHerramientaRequest {
+  categoria: CategoriaHerramienta | null
+  nombre: string
+  cantidadIngreso: number | null
+}
+
+export interface IngresoHerramientaResponse {
+  herramienta: HerramientaResponse
+  nueva: boolean
+}
+
+export interface ReducirCantidadHerramientaRequest {
+  cantidadReducir: number
+}
+
+export type CategoriaAbono = 'ABONO_ORGANICO' | 'COMPOST'
+export type UnidadAbono = 'KILOGRAMOS' | 'LITROS'
+
+export interface AbonoResponse {
+  id: number
+  comunidadId: number
+  categoria: CategoriaAbono
+  nombre: string
+  unidad: UnidadAbono
+  descripcion: string | null
+  cantidad: number
+  actualizadoEn: string
+}
+
+export interface RegistrarIngresoAbonoRequest {
+  categoria: CategoriaAbono | null
+  nombre: string
+  unidad: UnidadAbono
+  descripcion: string
+  cantidadIngreso: number | null
+}
+
+export interface IngresoAbonoResponse {
+  abono: AbonoResponse
+  nueva: boolean
+}
+
+export interface ReducirCantidadAbonoRequest {
+  cantidadReducir: number
+}

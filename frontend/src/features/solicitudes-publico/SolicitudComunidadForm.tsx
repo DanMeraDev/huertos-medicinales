@@ -136,7 +136,9 @@ function armarSolicitud(campos: Campos, subtipos: string[]): CrearSolicitudComun
     longitud: Number(campos.longitud),
     altitudMsnm: Number(campos.altitudMsnm),
     subtiposSolicitados: subtipos.join(','),
+    aceptaTerminos: true,
     consentimientoDatos: true,
+    aceptaReglasForo: true,
   }
 }
 
@@ -245,6 +247,13 @@ export function SolicitudComunidadForm() {
         throw falla
       }
       setErrorServidor(falla)
+      if (
+        falla.errores?.aceptaTerminos ||
+        falla.errores?.consentimientoDatos ||
+        falla.errores?.aceptaReglasForo
+      ) {
+        setPidiendoConsentimiento(true)
+      }
     } finally {
       setEnviando(false)
     }
@@ -352,6 +361,7 @@ export function SolicitudComunidadForm() {
         abierto={pidiendoConsentimiento}
         alCancelar={() => setPidiendoConsentimiento(false)}
         alAceptar={enviar}
+        errores={errorServidor?.errores}
       />
       <ModalConfirmacionSolicitud solicitud={registrada} alCerrar={() => navegar('/')} />
     </form>

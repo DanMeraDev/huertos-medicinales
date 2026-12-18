@@ -64,7 +64,8 @@ public interface ComunidadService {
 
     /**
      * Obtiene el directorio público consolidado de comunidades activas con su responsable,
-     * cantidad de miembros activos y datos territoriales del huerto base.
+     * cantidad de miembros activos, datos territoriales y características del huerto base,
+     * y el total de medios de su galería.
      *
      * @return lista de comunidades activas para consulta pública
      */

@@ -13,6 +13,7 @@ import com.huertos.config.JwtService;
 import com.huertos.config.SecurityConfig;
 import com.huertos.dto.ActividadRevisionResponse;
 import com.huertos.dto.ParticipanteRevisionResponse;
+import com.huertos.dto.RespuestaChecklistDetalleResponse;
 import com.huertos.dto.ResultadoVerificacionResponse;
 import com.huertos.dto.VerificarActividadMspRequest;
 import com.huertos.exception.ConflictoException;
@@ -66,6 +67,12 @@ class MspRevisionControllerTest {
                 null,
                 1,
                 EstadoVerificacion.PENDIENTE,
+                1,
+                2,
+                List.of(
+                        new RespuestaChecklistDetalleResponse(101L, 1, "Paso 1", true, null),
+                        new RespuestaChecklistDetalleResponse(102L, 2, "Paso 2", false,
+                                "No había agua en la comunidad")),
                 List.of(new ParticipanteRevisionResponse(7L, "María Tránsito Amaguaña Alba", 4))
         );
 
@@ -79,6 +86,10 @@ class MspRevisionControllerTest {
                 .andExpect(jsonPath("$[0].fechaRealizacion").value("2026-11-10"))
                 .andExpect(jsonPath("$[0].numeroIntento").value(1))
                 .andExpect(jsonPath("$[0].estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$[0].pasosRealizados").value(1))
+                .andExpect(jsonPath("$[0].totalPasos").value(2))
+                .andExpect(jsonPath("$[0].respuestasChecklist[0].descripcionPaso").value("Paso 1"))
+                .andExpect(jsonPath("$[0].respuestasChecklist[1].realizado").value(false))
                 .andExpect(jsonPath("$[0].participantes[0].nombreCompleto").value("María Tránsito Amaguaña Alba"))
                 .andExpect(jsonPath("$[0].participantes[0].horasTrabajadas").value(4));
     }

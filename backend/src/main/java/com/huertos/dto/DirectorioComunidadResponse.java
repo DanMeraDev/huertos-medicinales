@@ -1,5 +1,8 @@
 package com.huertos.dto;
 
+import com.huertos.model.DisenoPrincipal;
+import com.huertos.model.TipoCerca;
+import com.huertos.model.TipoHuerto;
 import java.math.BigDecimal;
 
 public record DirectorioComunidadResponse(
@@ -14,5 +17,9 @@ public record DirectorioComunidadResponse(
         String direccion,
         BigDecimal latitud,
         BigDecimal longitud,
-        Integer altitudMsnm
+        Integer altitudMsnm,
+        TipoHuerto tipoHuerto,
+        DisenoPrincipal disenoPrincipal,
+        TipoCerca tipoCerca,
+        int totalMediosGaleria
 ) {}

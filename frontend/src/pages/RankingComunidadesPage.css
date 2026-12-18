@@ -28,6 +28,31 @@
   line-height: var(--interlineado-normal);
 }
 
+.ranking-pagina-formula {
+  max-width: 650px;
+  margin: var(--espacio-3) auto 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 3px solid var(--color-primario);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  text-align: left;
+}
+
+.ranking-pagina-estado {
+  text-align: center;
+  color: var(--color-texto);
+}
+
+.ranking-pagina-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
 .ranking-pestanas {
   display: flex;
   justify-content: center;

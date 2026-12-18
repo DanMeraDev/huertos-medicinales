@@ -58,16 +58,16 @@
   padding: var(--espacio-3) var(--espacio-8);
   min-height: 52px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-dark);
   color: #ffffff;
   font-size: var(--texto-lg);
   font-weight: var(--peso-negrita);
-  box-shadow: 0 6px 18px rgba(217, 108, 0, 0.28);
+  box-shadow: 0 6px 18px rgba(179, 80, 0, 0.28);
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .cta-inicio-boton:hover {
-  background-color: var(--color-accent-dark);
+  background-color: #944000;
   transform: translateY(-2px);
 }
 

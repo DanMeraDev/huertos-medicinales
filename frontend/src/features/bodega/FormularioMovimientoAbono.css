@@ -1,0 +1,108 @@
+.formulario-abono {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+  box-sizing: border-box;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.formulario-abono-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.formulario-abono-enlace {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+}
+
+.formulario-abono-enlace:hover {
+  color: var(--color-primario-interaccion);
+}
+
+.formulario-abono-nombre,
+.formulario-abono-unidad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.formulario-abono-ayuda {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}
+
+.formulario-abono-descripcion {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.formulario-abono-cantidades {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-4);
+}
+
+.formulario-abono-actual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.formulario-abono-nuevo {
+  align-self: flex-start;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-light);
+  color: #8a3f00;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-seminegrita);
+}
+
+.formulario-abono-total {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  color: #244a13;
+  font-weight: var(--peso-seminegrita);
+}
+
+.formulario-abono-acciones {
+  display: flex;
+}
+
+.formulario-abono-acciones .boton {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .formulario-abono {
+    padding: var(--espacio-6);
+  }
+
+  .formulario-abono-cantidades {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .formulario-abono-acciones {
+    justify-content: flex-end;
+  }
+
+  .formulario-abono-acciones .boton {
+    width: auto;
+  }
+}

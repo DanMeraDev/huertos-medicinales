@@ -66,6 +66,8 @@ public class Planta {
     @Column(columnDefinition = "TEXT")
     private String contraindicaciones;
 
+    private String fuenteInformacion;
+
     /** Ruta relativa dentro de la carpeta de fotos (por ejemplo, plantas/12.jpg). */
     private String fotografiaUrl;
 

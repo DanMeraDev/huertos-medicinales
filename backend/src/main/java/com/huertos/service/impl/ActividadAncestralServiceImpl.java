@@ -5,27 +5,36 @@ import com.huertos.dto.ActividadParaCorregirResponse;
 import com.huertos.dto.ParticipanteActividadDto;
 import com.huertos.dto.RegistrarActividadAncestralRequest;
 import com.huertos.dto.ReenviarEvidenciasRequest;
+import com.huertos.dto.RespuestaChecklistRequest;
 import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.ActividadAncestralMapper;
+import com.huertos.mapper.ActividadChecklistMapper;
 import com.huertos.model.ActividadAncestralMsp;
+import com.huertos.model.ActividadChecklistRespuesta;
 import com.huertos.model.ActividadMspParticipante;
 import com.huertos.model.Comunidad;
 import com.huertos.model.EstadoVerificacion;
 import com.huertos.model.Huerto;
 import com.huertos.model.Miembro;
 import com.huertos.model.SaberAncestral;
+import com.huertos.model.SaberPasoChecklist;
 import com.huertos.repository.ActividadAncestralMspRepository;
+import com.huertos.repository.ActividadChecklistRespuestaRepository;
 import com.huertos.repository.ComunidadMiembroRepository;
 import com.huertos.repository.ComunidadRepository;
 import com.huertos.repository.HuertoRepository;
 import com.huertos.repository.MiembroRepository;
 import com.huertos.repository.SaberAncestralRepository;
+import com.huertos.repository.SaberPasoChecklistRepository;
 import com.huertos.service.ActividadAncestralService;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +44,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ActividadAncestralServiceImpl implements ActividadAncestralService {
 
     private static final int INTENTOS_MAXIMOS = 2;
+    private static final String MENSAJE_CHECKLIST_INVALIDO =
+            "El checklist no corresponde al saber ancestral seleccionado";
 
     private final ActividadAncestralMspRepository actividadAncestralRepository;
     private final SaberAncestralRepository saberAncestralRepository;
@@ -42,7 +53,10 @@ public class ActividadAncestralServiceImpl implements ActividadAncestralService 
     private final HuertoRepository huertoRepository;
     private final MiembroRepository miembroRepository;
     private final ComunidadMiembroRepository comunidadMiembroRepository;
+    private final SaberPasoChecklistRepository saberPasoChecklistRepository;
+    private final ActividadChecklistRespuestaRepository actividadChecklistRespuestaRepository;
     private final ActividadAncestralMapper actividadAncestralMapper;
+    private final ActividadChecklistMapper actividadChecklistMapper;
 
     @Override
     @Transactional
@@ -89,7 +103,49 @@ public class ActividadAncestralServiceImpl implements ActividadAncestralService 
         }
 
         ActividadAncestralMsp guardada = actividadAncestralRepository.save(actividad);
+        guardarChecklist(guardada, request.respuestasChecklist());
         return actividadAncestralMapper.toActividadAncestralResponse(guardada);
+    }
+
+    /**
+     * Valida y persiste las respuestas al checklist en la misma transacción de la actividad.
+     * Si el saber no tiene pasos registrados, el envío continúa sin respuestas.
+     */
+    private void guardarChecklist(ActividadAncestralMsp actividad, List<RespuestaChecklistRequest> respuestas) {
+        List<SaberPasoChecklist> pasos = saberPasoChecklistRepository
+                .findBySaberAncestralIdOrderByOrdenAsc(actividad.getSaberAncestral().getId());
+
+        if (pasos.isEmpty()) {
+            if (respuestas != null && !respuestas.isEmpty()) {
+                throw new ReglaNegocioException(MENSAJE_CHECKLIST_INVALIDO);
+            }
+            return;
+        }
+
+        if (respuestas == null || respuestas.size() != pasos.size()) {
+            throw new ReglaNegocioException(MENSAJE_CHECKLIST_INVALIDO);
+        }
+
+        Map<Long, SaberPasoChecklist> pasosPorId = pasos.stream()
+                .collect(Collectors.toMap(SaberPasoChecklist::getId, Function.identity()));
+
+        Set<Long> pasosRespondidos = new HashSet<>();
+        for (RespuestaChecklistRequest respuesta : respuestas) {
+            if (!pasosPorId.containsKey(respuesta.pasoId()) || !pasosRespondidos.add(respuesta.pasoId())) {
+                throw new ReglaNegocioException(MENSAJE_CHECKLIST_INVALIDO);
+            }
+        }
+
+        List<ActividadChecklistRespuesta> guardadas = respuestas.stream()
+                .map(respuesta -> {
+                    ActividadChecklistRespuesta entidad = actividadChecklistMapper.toEntidad(respuesta);
+                    entidad.setActividadAncestral(actividad);
+                    entidad.setPaso(pasosPorId.get(respuesta.pasoId()));
+                    return entidad;
+                })
+                .toList();
+
+        actividadChecklistRespuestaRepository.saveAll(guardadas);
     }
 
     @Override

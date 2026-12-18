@@ -34,5 +34,7 @@ public record RegistrarActividadAncestralRequest(
         String evidenciaVideoUrl,
 
         @NotEmpty(message = "Debe registrar al menos un miembro participante en la actividad ancestral")
-        List<@Valid ParticipanteActividadDto> participantes
+        List<@Valid ParticipanteActividadDto> participantes,
+
+        List<@Valid RespuestaChecklistRequest> respuestasChecklist
 ) {}

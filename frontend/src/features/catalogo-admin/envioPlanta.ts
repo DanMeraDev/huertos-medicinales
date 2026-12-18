@@ -23,7 +23,7 @@ export const CAMPOS_POR_SECCION: (keyof ErroresPlanta)[][] = [
   ['nombreComun', 'nombreCientifico', 'nombreKichwa', 'familiaBotanica', 'fotografiaUrl'],
   ['cualidadTermica', 'cicloCultivo', 'origen', 'altitudMinMsnm', 'altitudMaxMsnm', 'rangoAltitud',
     'regionesDistribucion'],
-  ['categorias', 'usosMedicinales', 'preparacionDosificacion', 'contraindicaciones'],
+  ['categorias', 'usosMedicinales', 'preparacionDosificacion', 'contraindicaciones', 'fuenteInformacion'],
 ]
 
 export function seccionConError(errores: ErroresPlanta) {

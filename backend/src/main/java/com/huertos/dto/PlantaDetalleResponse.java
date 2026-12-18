@@ -22,5 +22,6 @@ public record PlantaDetalleResponse(
         String preparacionDosificacion,
         String contraindicaciones,
         Set<CategoriaUso> categorias,
-        String fotografiaUrl) {
+        String fotografiaUrl,
+        String fuenteInformacion) {
 }

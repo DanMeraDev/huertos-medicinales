@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { InventarioBodegaPage } from '../../pages/InventarioBodegaPage'
 import { TablaInventarioBodega } from './TablaInventarioBodega'
@@ -127,7 +128,11 @@ describe('TablaInventarioBodega', () => {
 
 describe('InventarioBodegaPage', () => {
   it('para RESPONSABLE_COMUNIDAD carga automáticamente su comunidad sin mostrar selector', async () => {
-    render(<InventarioBodegaPage rolInicial="RESPONSABLE_COMUNIDAD" />)
+    render(
+      <MemoryRouter>
+        <InventarioBodegaPage rolInicial="RESPONSABLE_COMUNIDAD" />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText('Huerto Comunitario Allpa Viva')).toBeInTheDocument()
     expect(screen.queryByLabelText(/seleccionar comunidad/i)).not.toBeInTheDocument()
@@ -141,11 +146,13 @@ describe('InventarioBodegaPage', () => {
     ]
 
     render(
-      <InventarioBodegaPage
-        rolInicial="TECNICO_MSP"
-        comunidadesDisponibles={comunidadesSimuladas}
-        comunidadIdInicial={1}
-      />,
+      <MemoryRouter>
+        <InventarioBodegaPage
+          rolInicial="TECNICO_MSP"
+          comunidadesDisponibles={comunidadesSimuladas}
+          comunidadIdInicial={1}
+        />
+      </MemoryRouter>,
     )
 
     const selector = await screen.findByLabelText(/seleccionar comunidad/i)
@@ -162,10 +169,12 @@ describe('InventarioBodegaPage', () => {
 
   it('muestra mensaje informativo cuando el técnico aún no ha seleccionado comunidad', () => {
     render(
-      <InventarioBodegaPage
-        rolInicial="TECNICO_MSP"
-        comunidadesDisponibles={[{ id: 1, nombre: 'Comunidad San Francisco' }]}
-      />,
+      <MemoryRouter>
+        <InventarioBodegaPage
+          rolInicial="TECNICO_MSP"
+          comunidadesDisponibles={[{ id: 1, nombre: 'Comunidad San Francisco' }]}
+        />
+      </MemoryRouter>,
     )
 
     expect(

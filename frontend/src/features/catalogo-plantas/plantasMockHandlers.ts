@@ -65,6 +65,7 @@ export const colaDeCaballoDetalle: PlantaDetalle = {
     'No usar por más de 4 semanas seguidas. No usar en embarazo, lactancia, ni en personas con enfermedad del corazón o del riñón.',
   categorias: ['DIURETICA'],
   fotografiaUrl: 'plantas/cola-de-caballo.jpg',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
 }
 
 export const achicoriaSinDatosDetalle: PlantaDetalle = {
@@ -84,6 +85,7 @@ export const achicoriaSinDatosDetalle: PlantaDetalle = {
   contraindicaciones: null,
   categorias: ['DEPURATIVA'],
   fotografiaUrl: null,
+  fuenteInformacion: null,
 }
 
 const detallesMock = [colaDeCaballoDetalle, achicoriaSinDatosDetalle]

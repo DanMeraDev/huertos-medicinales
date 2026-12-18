@@ -40,7 +40,7 @@ class AuthControllerTest {
     void iniciaSesionSinTokenPrevioYDevuelve200() throws Exception {
         when(authService.iniciarSesion(new LoginRequest("rosa@correo.com", "Password123!")))
                 .thenReturn(new LoginResponse("token-jwt", "Bearer", 1L, "rosa@correo.com", "Rosa Quishpe",
-                        Rol.RESPONSABLE_COMUNIDAD, false));
+                        Rol.RESPONSABLE_COMUNIDAD, false, false));
 
         mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"rosa@correo.com\",\"password\":\"Password123!\"}"))
@@ -48,7 +48,20 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.token").value("token-jwt"))
                 .andExpect(jsonPath("$.tipoToken").value("Bearer"))
                 .andExpect(jsonPath("$.rol").value("RESPONSABLE_COMUNIDAD"))
-                .andExpect(jsonPath("$.requiereCambioClave").value(false));
+                .andExpect(jsonPath("$.requiereCambioClave").value(false))
+                .andExpect(jsonPath("$.requiereAceptacionLegal").value(false));
+    }
+
+    @Test
+    void devuelveRequiereAceptacionLegalEnTrueCuandoElUsuarioAunNoAcepto() throws Exception {
+        when(authService.iniciarSesion(new LoginRequest("rosa@correo.com", "Password123!")))
+                .thenReturn(new LoginResponse("token-jwt", "Bearer", 1L, "rosa@correo.com", "Rosa Quishpe",
+                        Rol.RESPONSABLE_COMUNIDAD, true, true));
+
+        mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"rosa@correo.com\",\"password\":\"Password123!\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.requiereAceptacionLegal").value(true));
     }
 
     @Test

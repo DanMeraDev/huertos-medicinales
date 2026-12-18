@@ -54,5 +54,9 @@ public record CrearPlantaRequest(
         Set<CategoriaUso> categorias,
 
         @Size(max = 500, message = "La ruta de la fotografía no puede superar los 500 caracteres")
-        String fotografiaUrl) {
+        String fotografiaUrl,
+
+        @NotBlank(message = "La fuente de información es obligatoria")
+        @Size(max = 500, message = "La fuente de información admite hasta 500 caracteres")
+        String fuenteInformacion) {
 }

@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Boton } from '../../components/Boton'
 import { CargadorImagen } from '../../components/CargadorImagen'
 import {
   CampoContraindicaciones,
+  CampoFuenteInformacion,
   CampoPreparacion,
   CamposCultivo,
   CamposIdentificacion,
@@ -20,7 +21,7 @@ import {
   type Aviso,
 } from './envioPlanta'
 import { AvisoFormulario, TarjetaFormulario } from './PartesFormularioPlanta'
-import { actualizarPlanta } from './plantasAdminApi'
+import { actualizarPlanta, listarSugerenciasFuentes } from './plantasAdminApi'
 import type { CualidadTermica, PlantaDetalleResponse } from './types'
 import { useEsEscritorio } from './useEsEscritorio'
 import { construirSolicitud, datosDesdePlanta, validarPlanta, type DatosPlanta, type ErroresPlanta } from './validacionPlanta'
@@ -78,6 +79,19 @@ export function FormularioEditarPlanta({ planta }: FormularioEditarPlantaProps) 
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [abiertos, setAbiertos] = useState([true, false, false])
   const [enviando, setEnviando] = useState(false)
+  const [sugerenciasFuentes, setSugerenciasFuentes] = useState<string[]>([])
+
+  useEffect(() => {
+    let vigente = true
+    listarSugerenciasFuentes()
+      .then((lista) => {
+        if (vigente) setSugerenciasFuentes(lista)
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [])
   const rutaFicha = `/catalogo-plantas/${planta.id}`
 
   function actualizar<K extends keyof DatosPlanta>(campo: K, valor: DatosPlanta[K]) {
@@ -165,6 +179,9 @@ export function FormularioEditarPlanta({ planta }: FormularioEditarPlantaProps) 
             <TarjetaFormulario titulo="Contraindicaciones">
               <CampoContraindicaciones {...campos} />
             </TarjetaFormulario>
+            <TarjetaFormulario titulo="Fuente de información">
+              <CampoFuenteInformacion {...campos} sugerencias={sugerenciasFuentes} />
+            </TarjetaFormulario>
           </div>
         </div>
         <AvisoFormulario aviso={aviso} />
@@ -195,6 +212,7 @@ export function FormularioEditarPlanta({ planta }: FormularioEditarPlantaProps) 
         <CamposUsos {...campos} />
         <CampoPreparacion {...campos} />
         <CampoContraindicaciones {...campos} />
+        <CampoFuenteInformacion {...campos} sugerencias={sugerenciasFuentes} />
       </>
     )
   }

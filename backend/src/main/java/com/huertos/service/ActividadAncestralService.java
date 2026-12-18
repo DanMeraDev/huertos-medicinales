@@ -12,9 +12,16 @@ public interface ActividadAncestralService {
      * Registra una actividad ancestral grande (hito oficial de la ruta MSP) con evidencias
      * y nómina de participantes; queda en estado PENDIENTE para la revisión del Técnico MSP.
      *
+     * <p>Principio de confianza educativa: la omisión de pasos recomendados en el checklist nunca
+     * bloquea el registro, no altera el estado PENDIENTE ni modifica el cálculo de puntos
+     * comunitarios.</p>
+     *
      * @param correo Correo electrónico del responsable de comunidad autenticado
-     * @param request Datos de la actividad, evidencias y participantes con sus horas trabajadas
+     * @param request Datos de la actividad, evidencias, participantes con sus horas trabajadas y
+     *                las respuestas al checklist de pasos del saber elegido
      * @return Actividad registrada con su estado inicial PENDIENTE y número de intento 1
+     * @throws com.huertos.exception.ReglaNegocioException si el checklist no corresponde al saber
+     *         ancestral seleccionado
      */
     ActividadAncestralResponse registrarActividadGrande(String correo, RegistrarActividadAncestralRequest request);
 

@@ -12,8 +12,11 @@ import { plantasHandlers } from '../../features/catalogo-plantas/plantasMockHand
 import { catalogoAdminHandlers } from '../../features/catalogo-admin/catalogoAdminMockHandlers'
 import { solicitudesMockHandlers } from '../../features/solicitudes/solicitudesMockHandlers'
 import { saberesMockHandlers } from '../../features/saberes-ancestrales/saberesMockHandlers'
+import { referenciasMockHandlers } from '../../features/referencias/referenciasMockHandlers'
 import { actividadesAncestralesMockHandlers } from '../../features/actividades-ancestrales/actividadesAncestralesMockHandlers'
 import { mspRevisionMockHandlers } from '../../features/msp-revision/mspRevisionMockHandlers'
+import { huertoGaleriaMockHandlers } from '../../features/huerto-galeria/huertoGaleriaMockHandlers'
+import { foroMockHandlers } from '../../features/foro/foroMockHandlers'
 import type { ActualizarComunidadRequest, ComunidadDetalleResponse } from '../../features/comunidades/comunidadesApi'
 import type { DirectorioComunidadResponse } from '../../features/comunidades-publico/comunidadesPublicoApi'
 
@@ -47,6 +50,10 @@ export const mockDirectorioComunidades: DirectorioComunidadResponse[] = [
     latitud: -0.0987123,
     longitud: -78.4321456,
     altitudMsnm: 2650,
+    tipoHuerto: 'BASICO',
+    disenoPrincipal: 'EN_TIERRA',
+    tipoCerca: 'CERCA_VIVA',
+    totalMediosGaleria: 0,
   },
 ]
 
@@ -64,8 +71,10 @@ export const handlers = [
   ...miembrosPublicoMockHandlers,
   ...talentosMockHandlers,
   ...saberesMockHandlers,
+  ...referenciasMockHandlers,
   ...actividadesAncestralesMockHandlers,
   ...mspRevisionMockHandlers,
+  ...huertoGaleriaMockHandlers,
   ...solicitudesMockHandlers,
 
   http.get('*/api/comunidades/mi-comunidad', () => HttpResponse.json(mockMiComunidad)),
@@ -121,6 +130,81 @@ export const handlers = [
     ]),
   ),
 
+  http.get('*/api/comunidad/siembras', () =>
+    HttpResponse.json([
+      {
+        id: 1,
+        subhuertoId: 1,
+        nombreSubhuerto: 'Surcos Norte',
+        bodegaMaterialId: 1,
+        plantaId: 1,
+        nombreComunPlanta: 'Manzanilla',
+        cualidadTermica: 'CALIENTE',
+        cantidadSembrada: 5,
+        fechaSiembra: '2026-11-01',
+        faseLunarSiembra: 'WINAK_KILLA_CRECIENTE',
+        tuvoAlertaAltitud: false,
+        estadoCultivo: 'SEMBRADO',
+        causaPerdida: null,
+        observacionPerdida: null,
+      },
+      {
+        id: 2,
+        subhuertoId: 1,
+        nombreSubhuerto: 'Surcos Norte',
+        bodegaMaterialId: 1,
+        plantaId: 2,
+        nombreComunPlanta: 'Cedrón',
+        cualidadTermica: 'FRIA',
+        cantidadSembrada: 3,
+        fechaSiembra: '2026-10-15',
+        faseLunarSiembra: 'PURA_KILLA_LLENA',
+        tuvoAlertaAltitud: false,
+        estadoCultivo: 'COSECHADO',
+        causaPerdida: null,
+        observacionPerdida: null,
+      },
+    ]),
+  ),
+
+  http.patch('*/api/comunidad/siembras/:id/estado', async ({ params, request }) => {
+    const payload = (await request.json()) as {
+      estadoCultivo: string
+      causaPerdida?: string | null
+      observacionPerdida?: string | null
+    }
+    const id = Number(params.id)
+    if (payload.estadoCultivo === 'PERDIDO' && !payload.causaPerdida) {
+      return HttpResponse.json(
+        { detail: 'La causa de pérdida es obligatoria cuando el cultivo se marca como perdido' },
+        { status: 400 },
+      )
+    }
+    if (id !== 1 && id !== 2) {
+      return HttpResponse.json(
+        { detail: 'La siembra no existe en el huerto de tu comunidad' },
+        { status: 404 },
+      )
+    }
+    return HttpResponse.json({
+      id,
+      subhuertoId: 1,
+      nombreSubhuerto: 'Surcos Norte',
+      bodegaMaterialId: 1,
+      plantaId: 1,
+      nombreComunPlanta: 'Manzanilla',
+      cualidadTermica: 'CALIENTE',
+      cantidadSembrada: 5,
+      fechaSiembra: '2026-11-01',
+      faseLunarSiembra: 'WINAK_KILLA_CRECIENTE',
+      tuvoAlertaAltitud: false,
+      estadoCultivo: payload.estadoCultivo,
+      causaPerdida: payload.estadoCultivo === 'PERDIDO' ? (payload.causaPerdida ?? null) : null,
+      observacionPerdida:
+        payload.estadoCultivo === 'PERDIDO' ? (payload.observacionPerdida ?? null) : null,
+    })
+  }),
+
   http.post('*/api/comunidad/siembras', async ({ request }) => {
     const payload = (await request.json()) as {
       subhuertoId: number
@@ -144,6 +228,8 @@ export const handlers = [
         faseLunarSiembra: payload.faseLunarSiembra,
         tuvoAlertaAltitud: payload.aceptaRiesgoAltitud,
         estadoCultivo: 'SEMBRADO',
+        causaPerdida: null,
+        observacionPerdida: null,
       },
       { status: 201 },
     )
@@ -198,10 +284,10 @@ export const handlers = [
   http.post('*/api/comunidad/actividades-miembros', async ({ request }) => {
     const payload = (await request.json()) as {
       miembroId: number
-      actividadId: number
+      actividadComunidadId: number
       horasTrabajadas: number
-      fechaLabor: string
-      observaciones?: string
+      fechaActividad: string
+      observacion?: string
     }
     const puntos = Math.round(payload.horasTrabajadas * 1)
     return HttpResponse.json(
@@ -222,4 +308,6 @@ export const handlers = [
   }),
 
   http.get('*/api/publico/comunidades', () => HttpResponse.json(mockDirectorioComunidades)),
+  http.get('*/api/publico/comunidades/:comunidadId/galeria', () => HttpResponse.json([])),
+  ...foroMockHandlers,
 ]

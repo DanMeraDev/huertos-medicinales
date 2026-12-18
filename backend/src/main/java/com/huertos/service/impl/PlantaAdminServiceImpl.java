@@ -92,6 +92,7 @@ public class PlantaAdminServiceImpl implements PlantaAdminService {
         planta.setPreparacionDosificacion(textoOpcional(planta.getPreparacionDosificacion()));
         planta.setContraindicaciones(textoOpcional(planta.getContraindicaciones()));
         planta.setFotografiaUrl(textoOpcional(planta.getFotografiaUrl()));
+        planta.setFuenteInformacion(planta.getFuenteInformacion().strip());
     }
 
     private String textoOpcional(String texto) {

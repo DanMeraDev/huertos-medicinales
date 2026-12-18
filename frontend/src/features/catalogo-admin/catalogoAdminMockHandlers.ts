@@ -20,6 +20,7 @@ export const plantaEditableMock: PlantaDetalleResponse = {
   contraindicaciones: 'No usar en embarazo',
   categorias: ['SEDANTE', 'DIURETICA'],
   fotografiaUrl: 'plantas/hierba-editable.jpg',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
 }
 
 export const plantaEditableHandler = http.get('*/api/publico/plantas/:id', ({ params }) =>

@@ -22,7 +22,7 @@ GUÍA RÁPIDA PARA EL EQUIPO (Y REGLAS PARA EL AGENTE DE IA):
 ## 1. Información General (PUDS)
 
 * **Código:** `[MÓDULO]-CUNN` <!-- Ej: CM-CU05 (Módulo: Comunidades y Miembros) -->
-* **Incremento:** `Incremento [X]` <!-- Ej: Incremento 1 -->
+* **Iteración:** `Iteración C[1-4]` <!-- Ej: Iteración C2 -->
 * **Actor Principal:** `[Nombre del Rol]` <!-- Ej: Responsable de Comunidad -->
 * **Descripción:** `[Qué permite hacer este caso de uso, para quién y con qué objetivo de negocio]` <!-- Ej: Permite al responsable de una comunidad de siembra dar de alta a un voluntario participante dentro de su comunidad, inicializando su ruta de evolución en el nivel Aprendiz. -->
 * **Dependencias:** `[Ninguna / Depende de #XX]`
@@ -107,6 +107,24 @@ respetando la estructura del repositorio (docs/backend/estructura.md, docs/front
   - Mapeo de `@Entity` y `@Table(name = "[nombre_tabla_plural]")`, enums asociados y relaciones.
 - [ ] **Repository (`com.huertos.repository.[Nombre]Repository.java`):**
   - Interfaz que extiende `JpaRepository<[NombreEntidad], [TipoId]>` y métodos de consulta derivados (ej: `existsBy...`, `findBy...`).
+
+### 4.4. Requisitos de Calidad ISO/IEC 25010:2023 Aplicables (Contrato Estricto para IA)
+
+<!--
+Marca con [x] las características de calidad que aplican a este Caso de Uso.
+Los requisitos transversales que no pertenecen a un solo CU van en una Issue
+"Requisito de Calidad" (RNF-NN) y no aquí.
+-->
+- [ ] **Capacidad de interacción (Operabilidad / Protección contra errores / Inclusividad):**
+  - Validaciones cliente y servidor con mensajes exactos en español, campos con `<label>` y `aria-*`, contraste WCAG AA y vista responsive funcional desde 360px (móvil) hasta escritorio.
+- [ ] **Seguridad (Confidencialidad / Integridad / Autenticidad):**
+  - Anotación `@PreAuthorize` exacta, verificación de pertenencia a la comunidad del usuario autenticado, sin exposición de entidades JPA ni datos sensibles; sanitización / validación de firma si recibe archivos.
+- [ ] **Fiabilidad (Ausencia de fallos / Tolerancia a fallos):**
+  - `@Transactional` en service, uso de `Clock` inyectado, manejo de excepciones vía `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`); timeout y mensaje de respaldo si consume un servicio externo.
+- [ ] **Mantenibilidad:**
+  - Javadoc obligatorio en la interfaz Service y en reglas de negocio no obvias; CERO comentarios obvios línea por línea; sin código muerto, sin `console.log`/`System.out`; respeto estricto de capas y features.
+- [ ] **Safety / Fuentes (si aplica a plantas, saberes o IA):**
+  - Mostrar fuente bibliográfica (MSP 2017) y aviso de precaución médica.
 
 ---
 

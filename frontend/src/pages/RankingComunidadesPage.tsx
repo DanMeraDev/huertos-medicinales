@@ -1,43 +1,50 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { Boton } from '../components/Boton'
 import { Notificacion } from '../components/Notificacion'
+import { FiltrosRanking } from '../features/ranking/FiltrosRanking'
 import { PodioComunidades } from '../features/ranking/PodioComunidades'
 import { TablaRankingComunidades } from '../features/ranking/TablaRankingComunidades'
 import { obtenerRankingComunidades } from '../features/ranking/rankingApi'
-import type { RankingComunidad } from '../features/ranking/types'
+import type { FiltrosRankingComunidades, RankingComunidad } from '../features/ranking/types'
 import { ConsejoKinti } from '../components/ConsejoKinti'
 import './RankingComunidadesPage.css'
 
 export function RankingComunidadesPage() {
+  const [filtros, setFiltros] = useState<FiltrosRankingComunidades>({})
   const [comunidades, setComunidades] = useState<RankingComunidad[]>([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando')
 
   useEffect(() => {
-    let montado = true
+    let vigente = true
 
-    obtenerRankingComunidades()
+    obtenerRankingComunidades(filtros)
       .then((datos) => {
-        if (montado) {
+        if (vigente) {
           setComunidades(datos)
-          setCargando(false)
+          setEstado('listo')
         }
       })
-      .catch((err: unknown) => {
-        if (montado) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'No se pudo cargar el ranking de comunidades. Por favor, intenta de nuevo.',
-          )
-          setCargando(false)
+      .catch(() => {
+        if (vigente) {
+          setEstado('error')
         }
       })
 
     return () => {
-      montado = false
+      vigente = false
     }
-  }, [])
+  }, [filtros])
+
+  const cargarRanking = (nuevosFiltros: FiltrosRankingComunidades) => {
+    setEstado('cargando')
+    setFiltros(nuevosFiltros)
+  }
+
+  const cargando = estado === 'cargando'
+  const hayComunidades = estado === 'listo' && comunidades.length > 0
+  const sinComunidades = estado === 'listo' && comunidades.length === 0
+  const hayFiltros = Boolean(filtros.tipoHuerto || filtros.disenoPrincipal)
 
   return (
     <div className="ranking-pagina">
@@ -45,6 +52,9 @@ export function RankingComunidadesPage() {
         <h1 className="ranking-pagina-titulo">Ranking General de Comunidades</h1>
         <p className="ranking-pagina-subtitulo">
           Tabla de posiciones de comunidades de huertos medicinales en Ecuador, visualizando los puntos acumulados por actividades oficiales y saberes ancestrales.
+        </p>
+        <p className="ranking-pagina-formula">
+          El puntaje se calcula dividiendo los puntos acumulados de la comunidad entre sus voluntarios activos (mínimo 1) para comparar de forma justa a huertos pequeños y grandes.
         </p>
       </header>
 
@@ -62,12 +72,37 @@ export function RankingComunidadesPage() {
         </Link>
       </nav>
 
-      {error && <Notificacion tipo="error" mensaje={error} />}
+      <FiltrosRanking
+        filtros={filtros}
+        alCambiar={cargarRanking}
+        total={estado === 'listo' ? comunidades.length : null}
+      />
 
-      <div className="ranking-pagina-contenido">
-        <PodioComunidades comunidades={comunidades} />
-        <TablaRankingComunidades comunidades={comunidades} cargando={cargando} />
-      </div>
+      {cargando && (
+        <p className="ranking-pagina-estado" role="status">
+          Cargando ranking…
+        </p>
+      )}
+
+      {estado === 'error' && (
+        <div className="ranking-pagina-error">
+          <Notificacion tipo="error" mensaje="No se pudo cargar el ranking. Intenta de nuevo." />
+          <Boton onClick={() => cargarRanking({ ...filtros })}>Reintentar</Boton>
+        </div>
+      )}
+
+      {sinComunidades && (
+        <p className="ranking-pagina-estado" role="status">
+          {hayFiltros ? 'No hay comunidades con esos filtros.' : 'Aún no hay comunidades en el ranking.'}
+        </p>
+      )}
+
+      {(cargando || hayComunidades) && (
+        <div className="ranking-pagina-contenido">
+          {hayComunidades && <PodioComunidades comunidades={comunidades} />}
+          <TablaRankingComunidades comunidades={comunidades} cargando={cargando} />
+        </div>
+      )}
     </div>
   )
 }

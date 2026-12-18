@@ -66,5 +66,14 @@ public interface ComunidadMapper {
     @Mapping(target = "latitud", source = "huerto.latitud")
     @Mapping(target = "longitud", source = "huerto.longitud")
     @Mapping(target = "altitudMsnm", source = "huerto.altitudMsnm")
-    DirectorioComunidadResponse toDirectorioResponse(Comunidad comunidad, String nombreResponsable, int totalMiembros, Huerto huerto);
+    @Mapping(target = "tipoHuerto", source = "huerto.tipoHuerto")
+    @Mapping(target = "disenoPrincipal", source = "huerto.disenoPrincipal")
+    @Mapping(target = "tipoCerca", source = "huerto.tipoCerca")
+    @Mapping(target = "totalMediosGaleria", source = "totalMediosGaleria")
+    DirectorioComunidadResponse toDirectorioResponse(
+            Comunidad comunidad,
+            String nombreResponsable,
+            int totalMiembros,
+            Huerto huerto,
+            int totalMediosGaleria);
 }

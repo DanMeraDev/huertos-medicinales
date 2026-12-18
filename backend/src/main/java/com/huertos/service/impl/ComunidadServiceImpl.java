@@ -14,6 +14,7 @@ import com.huertos.model.SolicitudComunidad;
 import com.huertos.model.Usuario;
 import com.huertos.repository.ComunidadMiembroRepository;
 import com.huertos.repository.ComunidadRepository;
+import com.huertos.repository.HuertoMultimediaRepository;
 import com.huertos.repository.HuertoRepository;
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.ComunidadService;
@@ -32,6 +33,7 @@ public class ComunidadServiceImpl implements ComunidadService {
     private final HuertoRepository huertoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ComunidadMiembroRepository comunidadMiembroRepository;
+    private final HuertoMultimediaRepository huertoMultimediaRepository;
     private final ComunidadMapper comunidadMapper;
     private final Clock clock;
 
@@ -103,7 +105,11 @@ public class ComunidadServiceImpl implements ComunidadService {
                             : null;
                     int totalMiembros = comunidadMiembroRepository.countMiembrosActivos(comunidad.getId());
                     Huerto huerto = huertoRepository.findByComunidadId(comunidad.getId()).orElse(null);
-                    return comunidadMapper.toDirectorioResponse(comunidad, nombreResponsable, totalMiembros, huerto);
+                    int totalMediosGaleria = huerto != null
+                            ? (int) huertoMultimediaRepository.countByHuertoId(huerto.getId())
+                            : 0;
+                    return comunidadMapper.toDirectorioResponse(
+                            comunidad, nombreResponsable, totalMiembros, huerto, totalMediosGaleria);
                 })
                 .toList();
     }

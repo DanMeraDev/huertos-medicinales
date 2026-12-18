@@ -60,4 +60,18 @@ describe('sesion', () => {
     cerrarSesion()
     expect(obtenerSesionActiva()).toBeNull()
   })
+
+  it('reconoce el rol USUARIO_FORO desde un JWT vigente', () => {
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    const token = crearJwtPrueba({ sub: 'ciudadana@correo.com', rol: 'USUARIO_FORO', exp })
+    localStorage.setItem('token', token)
+
+    const sesion = obtenerSesionActiva()
+    expect(sesion).toEqual({
+      token,
+      rol: 'USUARIO_FORO',
+      correo: 'ciudadana@correo.com',
+      nombreCompleto: undefined,
+    })
+  })
 })

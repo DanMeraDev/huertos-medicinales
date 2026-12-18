@@ -6,7 +6,8 @@ import com.huertos.dto.LoginResponse;
 public interface AuthService {
 
     /**
-     * Valida el correo y la contraseña y entrega un token JWT con el id, el rol y si debe cambiar la clave.
+     * Valida el correo y la contraseña y entrega un token JWT con el id, el rol, si debe cambiar la clave
+     * y si requiere aceptar los documentos legales vigentes.
      * La contraseña se comprueba antes que el estado de la cuenta, para no revelar si una cuenta existe.
      * Tras 5 intentos fallidos seguidos, el correo queda bloqueado 15 minutos.
      *

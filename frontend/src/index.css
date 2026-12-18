@@ -56,7 +56,7 @@ input[type='file']::file-selector-button {
 
   /* 30% - Textos y Estructura */
   --text-primary: #2D302A;
-  --text-secondary: #6A6E64;
+  --text-secondary: #595D54;
   --text-inverse: #FFFFFF;
 
   /* Marca Principal (Verdes) */
@@ -67,7 +67,7 @@ input[type='file']::file-selector-button {
 
   /* Acento (Naranja Gamificación) */
   --color-accent: #FF8A00;
-  --color-accent-dark: #D96C00;
+  --color-accent-dark: #B35000;
   --color-accent-light: #FFF4E6;
 
   /* Etiquetas de Plantas */

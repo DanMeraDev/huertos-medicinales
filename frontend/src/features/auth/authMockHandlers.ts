@@ -10,9 +10,11 @@ export const authMockHandlers = [
       nombreCompleto: 'Rosa Quishpe',
       rol: 'RESPONSABLE_COMUNIDAD',
       requiereCambioClave: false,
+      requiereAceptacionLegal: false,
     }),
   ),
   http.put('*/api/usuarios/cambiar-clave', () =>
     HttpResponse.json({ mensaje: 'Contraseña actualizada exitosamente', requiereCambioClave: false }),
   ),
+  http.put('*/api/usuarios/aceptacion-legal', () => new HttpResponse(null, { status: 204 })),
 ]

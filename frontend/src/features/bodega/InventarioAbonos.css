@@ -1,0 +1,49 @@
+.inventario-abonos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.inventario-abonos-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.inventario-abonos-acciones .boton {
+  min-height: 44px;
+}
+
+.inventario-abonos-mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: var(--espacio-6) var(--espacio-4);
+  text-align: center;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  font-size: var(--texto-base);
+}
+
+.inventario-abonos-mensaje p {
+  margin: 0;
+}
+
+.inventario-abonos-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+@media (min-width: 640px) {
+  .inventario-abonos-acciones {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

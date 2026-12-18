@@ -11,12 +11,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.huertos.dto.ActualizarEstadoSiembraRequest;
 import com.huertos.dto.RegistrarSiembraRequest;
 import com.huertos.dto.SiembraDetalleResponse;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.SiembraMapper;
 import com.huertos.model.BodegaMaterialVegetal;
+import com.huertos.model.CausaFracaso;
 import com.huertos.model.Comunidad;
 import com.huertos.model.CualidadTermica;
 import com.huertos.model.EstadoCultivo;
@@ -33,6 +35,7 @@ import com.huertos.repository.SubhuertoRepository;
 import com.huertos.service.impl.SiembraServiceImpl;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -140,7 +143,9 @@ class SiembraServiceImplTest {
                 request.fechaSiembra(),
                 FaseLunar.WINAK_KILLA_CRECIENTE,
                 false,
-                EstadoCultivo.SEMBRADO
+                EstadoCultivo.SEMBRADO,
+                null,
+                null
         );
 
         when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -332,6 +337,270 @@ class SiembraServiceImplTest {
 
         assertThrows(RecursoNoEncontradoException.class,
                 () -> service.registrarSiembra("resp@huertos.gob.ec", request));
+    }
+
+    private Siembra siembraConEstado(EstadoCultivo estado) {
+        Siembra siembra = new Siembra();
+        siembra.setId(99L);
+        siembra.setSubhuerto(subhuerto);
+        siembra.setBodegaMaterial(bodegaMaterial);
+        siembra.setCantidadSembrada(new BigDecimal("5.00"));
+        siembra.setFechaSiembra(LocalDate.now());
+        siembra.setFaseLunarSiembra(FaseLunar.WINAK_KILLA_CRECIENTE);
+        siembra.setEstadoCultivo(estado);
+        return siembra;
+    }
+
+    private SiembraDetalleResponse respuestaDe(Siembra siembra) {
+        return new SiembraDetalleResponse(
+                siembra.getId(),
+                siembra.getSubhuerto().getId(),
+                siembra.getSubhuerto().getNombreZona(),
+                siembra.getBodegaMaterial().getId(),
+                siembra.getBodegaMaterial().getPlanta().getId(),
+                siembra.getBodegaMaterial().getPlanta().getNombreComun(),
+                siembra.getBodegaMaterial().getPlanta().getCualidadTermica(),
+                siembra.getCantidadSembrada(),
+                siembra.getFechaSiembra(),
+                siembra.getFaseLunarSiembra(),
+                siembra.isTuvoAlertaAltitud(),
+                siembra.getEstadoCultivo(),
+                siembra.getCausaPerdida(),
+                siembra.getObservacionPerdida());
+    }
+
+    @Test
+    void listarPorResponsable_exitoso_retornaSiembrasDeLaComunidad() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findBySubhuertoHuertoComunidadIdOrderByFechaSiembraDescIdDesc(1L))
+                .thenReturn(List.of(siembra));
+        when(siembraMapper.toSiembraDetalleResponse(siembra)).thenReturn(respuestaDe(siembra));
+
+        var resultado = service.listarPorResponsable("resp@huertos.gob.ec");
+
+        assertEquals(1, resultado.size());
+        assertEquals(99L, resultado.get(0).id());
+        assertEquals(EstadoCultivo.SEMBRADO, resultado.get(0).estadoCultivo());
+    }
+
+    @Test
+    void listarPorResponsable_sinSiembras_retornaListaVacia() {
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findBySubhuertoHuertoComunidadIdOrderByFechaSiembraDescIdDesc(1L))
+                .thenReturn(List.of());
+
+        var resultado = service.listarPorResponsable("resp@huertos.gob.ec");
+
+        assertEquals(List.of(), resultado);
+    }
+
+    @Test
+    void listarPorResponsable_falla_comunidadNoExiste() {
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.empty());
+
+        RecursoNoEncontradoException ex = assertThrows(RecursoNoEncontradoException.class,
+                () -> service.listarPorResponsable("resp@huertos.gob.ec"));
+
+        assertEquals("No existe una comunidad asociada al usuario", ex.getMessage());
+    }
+
+    @Test
+    void actualizarEstado_siembraAEnCrecimiento_exitoso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+        when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(siembraMapper.toSiembraDetalleResponse(any(Siembra.class))).thenAnswer(inv -> respuestaDe(inv.getArgument(0)));
+
+        var resultado = service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                new ActualizarEstadoSiembraRequest(EstadoCultivo.EN_CRECIMIENTO, CausaFracaso.PLAGA_ENFERMEDAD, "observación previa"));
+
+        assertEquals(EstadoCultivo.EN_CRECIMIENTO, resultado.estadoCultivo());
+        assertEquals(null, resultado.causaPerdida());
+        assertEquals(null, resultado.observacionPerdida());
+        assertEquals(EstadoCultivo.EN_CRECIMIENTO, siembra.getEstadoCultivo());
+        assertEquals(null, siembra.getCausaPerdida());
+        assertEquals(null, siembra.getObservacionPerdida());
+        verify(bodegaService, never()).descontarStockPorSiembra(any(), any());
+    }
+
+    @Test
+    void actualizarEstado_siembraACOSECHADO_exitoso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+        when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                new ActualizarEstadoSiembraRequest(EstadoCultivo.COSECHADO, null, null));
+
+        assertEquals(EstadoCultivo.COSECHADO, siembra.getEstadoCultivo());
+        verify(siembraRepository).save(siembra);
+    }
+
+    @Test
+    void actualizarEstado_enCrecimientoACOSECHADO_exitoso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.EN_CRECIMIENTO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+        when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                new ActualizarEstadoSiembraRequest(EstadoCultivo.COSECHADO, null, null));
+
+        assertEquals(EstadoCultivo.COSECHADO, siembra.getEstadoCultivo());
+    }
+
+    @Test
+    void actualizarEstado_aPERDIDO_conCausaYObservacion_exitoso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+        when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                new ActualizarEstadoSiembraRequest(EstadoCultivo.PERDIDO, CausaFracaso.SEQUIA_FALTA_RIEGO, "Falta de riego por dos semanas"));
+
+        assertEquals(EstadoCultivo.PERDIDO, siembra.getEstadoCultivo());
+        assertEquals(CausaFracaso.SEQUIA_FALTA_RIEGO, siembra.getCausaPerdida());
+        assertEquals("Falta de riego por dos semanas", siembra.getObservacionPerdida());
+        verify(bodegaService, never()).descontarStockPorSiembra(any(), any());
+    }
+
+    @Test
+    void actualizarEstado_enCrecimientoAPERDIDO_exitoso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.EN_CRECIMIENTO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+        when(siembraRepository.save(any(Siembra.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                new ActualizarEstadoSiembraRequest(EstadoCultivo.PERDIDO, CausaFracaso.HELADA_CLIMA_EXTREMO, null));
+
+        assertEquals(EstadoCultivo.PERDIDO, siembra.getEstadoCultivo());
+        assertEquals(CausaFracaso.HELADA_CLIMA_EXTREMO, siembra.getCausaPerdida());
+        assertEquals(null, siembra.getObservacionPerdida());
+    }
+
+    @Test
+    void actualizarEstado_desdeCOSECHADO_fallaPorCicloFinalizado() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.COSECHADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.EN_CRECIMIENTO, null, null)));
+
+        assertEquals("La siembra ya finalizó su ciclo y no puede cambiar de estado", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_desdePERDIDO_fallaPorCicloFinalizado() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.PERDIDO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.COSECHADO, null, null)));
+
+        assertEquals("La siembra ya finalizó su ciclo y no puede cambiar de estado", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_mismoEstado_falla() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.SEMBRADO, null, null)));
+
+        assertEquals("La siembra ya se encuentra en el estado seleccionado", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_enCrecimientoASEMBRADO_fallaPorRetroceso() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.EN_CRECIMIENTO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.SEMBRADO, null, null)));
+
+        assertEquals("No se puede retroceder una siembra al estado sembrado", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_aPERDIDO_sinCausa_falla() {
+        Siembra siembra = siembraConEstado(EstadoCultivo.SEMBRADO);
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.of(siembra));
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.PERDIDO, null, "observación")));
+
+        assertEquals("La causa de pérdida es obligatoria cuando el cultivo se marca como perdido", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_siembraDeOtraComunidad_falla404() {
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(siembraRepository.findByIdAndSubhuertoHuertoComunidadId(99L, 1L))
+                .thenReturn(Optional.empty());
+
+        RecursoNoEncontradoException ex = assertThrows(RecursoNoEncontradoException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.COSECHADO, null, null)));
+
+        assertEquals("La siembra no existe en el huerto de tu comunidad", ex.getMessage());
+        verify(siembraRepository, never()).save(any());
+    }
+
+    @Test
+    void actualizarEstado_comunidadNoExiste_falla404() {
+        when(comunidadRepository.findByResponsableCorreo("resp@huertos.gob.ec"))
+                .thenReturn(Optional.empty());
+
+        RecursoNoEncontradoException ex = assertThrows(RecursoNoEncontradoException.class,
+                () -> service.actualizarEstado("resp@huertos.gob.ec", 99L,
+                        new ActualizarEstadoSiembraRequest(EstadoCultivo.COSECHADO, null, null)));
+
+        assertEquals("No existe una comunidad asociada al usuario", ex.getMessage());
     }
 }
 

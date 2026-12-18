@@ -14,6 +14,14 @@ const actividadEjemplo: ActividadRevision = {
   evidenciaVideoUrl: null,
   numeroIntento: 1,
   estado: 'PENDIENTE',
+  pasosRealizados: 2,
+  totalPasos: 4,
+  respuestasChecklist: [
+    { pasoId: 101, orden: 1, descripcionPaso: 'Paso 1', realizado: true, observacion: null },
+    { pasoId: 102, orden: 2, descripcionPaso: 'Paso 2', realizado: true, observacion: null },
+    { pasoId: 103, orden: 3, descripcionPaso: 'Paso 3', realizado: false, observacion: null },
+    { pasoId: 104, orden: 4, descripcionPaso: 'Paso 4', realizado: false, observacion: null },
+  ],
   participantes: [],
 }
 
@@ -45,6 +53,18 @@ describe('BandejaRevisionActividades', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Huerto Comunitario Allpa Viva')).toBeInTheDocument()
+  })
+
+  it('muestra el resumen de pasos MSP del saber en cada actividad', () => {
+    render(
+      <BandejaRevisionActividades
+        actividades={[actividadEjemplo]}
+        cargando={false}
+        alAuditar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Pasos MSP: 2/4')).toBeInTheDocument()
   })
 
   it('oculta el mensaje de Kinti mientras está cargando', () => {

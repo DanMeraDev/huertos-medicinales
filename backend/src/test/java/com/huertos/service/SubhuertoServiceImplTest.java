@@ -20,6 +20,7 @@ import com.huertos.model.SubtipoSubhuerto;
 import com.huertos.repository.ComunidadRepository;
 import com.huertos.repository.HuertoRepository;
 import com.huertos.repository.SubhuertoRepository;
+import com.huertos.service.impl.SubhuertoServiceImpl;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;

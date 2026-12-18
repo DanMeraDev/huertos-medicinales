@@ -86,6 +86,7 @@
 }
 
 .podio-puntos {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -105,11 +106,24 @@
   color: #b45309;
 }
 
-.podio-puntos-etiqueta {
+.podio-puntos-unidad {
   font-size: var(--texto-xs);
-  text-transform: uppercase;
   color: var(--color-texto-secundario);
-  letter-spacing: 0.05em;
+}
+
+.podio-puntos-accesible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.podio-detalle {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
 }
 
 /* Escalado para tablet y escritorio (Podio clásico 2º - 1º - 3º) */

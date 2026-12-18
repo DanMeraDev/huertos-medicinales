@@ -89,6 +89,6 @@ class EmailIntegrationTest {
         return new CrearSolicitudComunidadRequest("Huerto Pacha Mama", TipoOrganizacion.BARRIO, "Imbabura",
                 "Otavalo", "Calle Bolívar y Sucre", new BigDecimal("0.2341000"), new BigDecimal("-78.2610000"),
                 2550, DisenoPrincipal.EN_TIERRA, "SURCOS_WACHU", "1003004005", "Pacha Mama Yupanqui",
-                LocalDate.of(1988, 7, 21), Genero.FEMENINO, CORREO_SOLICITANTE, "0998877665", true);
+                LocalDate.of(1988, 7, 21), Genero.FEMENINO, CORREO_SOLICITANTE, "0998877665", true, true, true);
     }
 }

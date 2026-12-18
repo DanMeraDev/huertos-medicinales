@@ -1,4 +1,4 @@
-package com.huertos.service;
+package com.huertos.service.impl;
 
 import com.huertos.dto.ActividadCatalogoResponse;
 import com.huertos.dto.CrearActividadCatalogoRequest;
@@ -9,6 +9,7 @@ import com.huertos.model.ActividadComunidad;
 import com.huertos.model.Comunidad;
 import com.huertos.repository.ActividadComunidadRepository;
 import com.huertos.repository.ComunidadRepository;
+import com.huertos.service.ActividadCatalogoService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -86,9 +86,17 @@ public record CrearSolicitudComunidadRequest(
         @Pattern(regexp = "^09[0-9]{8}$", message = "El celular debe tener 10 dígitos y empezar con 09")
         String celularSolicitante,
 
+        @NotNull(message = "Debe aceptar los Términos y Condiciones")
+        @AssertTrue(message = "Debe aceptar los Términos y Condiciones")
+        Boolean aceptaTerminos,
+
         @NotNull(message = "Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP")
         @AssertTrue(message = "Debe autorizar el tratamiento de datos personales bajo los términos de la LOPDP")
-        Boolean consentimientoDatos) {
+        Boolean consentimientoDatos,
+
+        @NotNull(message = "Debe aceptar las Reglas de participación del Foro")
+        @AssertTrue(message = "Debe aceptar las Reglas de participación del Foro")
+        Boolean aceptaReglasForo) {
 
     private static final String SOLO_LETRAS = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$";
     private static final String FUERA_DEL_ECUADOR =

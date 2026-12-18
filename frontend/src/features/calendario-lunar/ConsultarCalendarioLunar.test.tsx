@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../test/mocks/server'
@@ -6,11 +7,14 @@ import { ConsultarCalendarioLunar } from './ConsultarCalendarioLunar'
 
 describe('ConsultarCalendarioLunar', () => {
   it('muestra la fase vigente cuando el back responde', async () => {
-    render(<ConsultarCalendarioLunar />)
+    render(<MemoryRouter><ConsultarCalendarioLunar /></MemoryRouter>)
 
     expect(await screen.findByRole('heading', { name: 'Pura Killa' })).toBeInTheDocument()
     expect(screen.getByText('Fase vigente')).toBeInTheDocument()
     expect(screen.getByText('Cosecha de raíces y hojas medicinales.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: 'Fuente de información' })).toBeInTheDocument()
+    expect(screen.getByText(/Meeus, J\. \(1998\)/)).toBeInTheDocument()
+    expect(screen.queryByText(/no reemplaza la consulta médica/i)).not.toBeInTheDocument()
   })
 
   it('consulta la fase de la fecha elegida', async () => {
@@ -30,7 +34,7 @@ describe('ConsultarCalendarioLunar', () => {
         })
       }),
     )
-    render(<ConsultarCalendarioLunar />)
+    render(<MemoryRouter><ConsultarCalendarioLunar /></MemoryRouter>)
 
     await userEvent.type(await screen.findByLabelText('Consultar otra fecha'), '2026-12-05')
 
@@ -47,7 +51,7 @@ describe('ConsultarCalendarioLunar', () => {
         ),
       ),
     )
-    render(<ConsultarCalendarioLunar />)
+    render(<MemoryRouter><ConsultarCalendarioLunar /></MemoryRouter>)
 
     await userEvent.type(await screen.findByLabelText('Consultar otra fecha'), '2027-06-01')
 

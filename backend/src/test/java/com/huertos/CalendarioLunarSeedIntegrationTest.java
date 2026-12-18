@@ -82,6 +82,18 @@ class CalendarioLunarSeedIntegrationTest {
     }
 
     @Test
+    void lasPracticasDeLaLunaMenguanteHablanDeTuberculosYRaices() {
+        Integer conErrorTipografico = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM calendario_lunar WHERE practicas_recomendadas LIKE '%arros%'", Integer.class);
+        Integer corregidas = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM calendario_lunar WHERE practicas_recomendadas LIKE '%siembra tubérculos y raíces,%'",
+                Integer.class);
+
+        assertThat(conErrorTipografico).isZero();
+        assertThat(corregidas).isEqualTo(25);
+    }
+
+    @Test
     void conservaLosNombresKichwaDeLasFases() {
         List<String> nombres = jdbcTemplate.queryForList(
                 "SELECT DISTINCT nombre_kichwa FROM calendario_lunar ORDER BY nombre_kichwa", String.class);

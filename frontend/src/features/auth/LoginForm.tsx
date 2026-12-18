@@ -6,16 +6,13 @@ import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Notificacion } from '../../components/Notificacion'
-import { iniciarSesion, type LoginResponse, type Rol } from './authApi'
+import { iniciarSesion, PANEL_POR_ROL, type LoginResponse } from './authApi'
 import './LoginForm.css'
 
-const PANEL_POR_ROL: Record<Rol, string> = {
-  TECNICO_SIS: '/usuarios/nuevo',
-  TECNICO_MSP: '/solicitudes',
-  RESPONSABLE_COMUNIDAD: '/mi-comunidad',
-}
-
 function rutaDespuesDelIngreso(sesion: LoginResponse) {
+  if (sesion.requiereAceptacionLegal) {
+    return '/aceptacion-legal'
+  }
   return sesion.requiereCambioClave ? '/cambiar-clave' : PANEL_POR_ROL[sesion.rol]
 }
 
@@ -36,6 +33,8 @@ export function LoginForm() {
         token: sesion.token,
         rol: sesion.rol,
         nombreCompleto: sesion.nombreCompleto,
+        requiereCambioClave: sesion.requiereCambioClave,
+        requiereAceptacionLegal: sesion.requiereAceptacionLegal,
       })
       navegar(rutaDespuesDelIngreso(sesion))
     } catch (falla) {

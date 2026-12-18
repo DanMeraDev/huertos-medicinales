@@ -64,7 +64,9 @@ public class SolicitudComunidadServiceImpl implements SolicitudComunidadService 
         validarCorreoSinCuenta(request.correoSolicitante());
         LocalDateTime ahora = LocalDateTime.now(clock);
         SolicitudComunidad solicitud = solicitudMapper.toSolicitudComunidad(request);
+        solicitud.setAceptaTerminosEn(ahora);
         solicitud.setConsentimientoEn(ahora);
+        solicitud.setAceptaReglasForoEn(ahora);
         solicitud.setCreadoEn(ahora);
         return solicitudMapper.toSolicitudComunidadResponse(solicitudRepository.save(solicitud));
     }
@@ -88,6 +90,10 @@ public class SolicitudComunidadServiceImpl implements SolicitudComunidadService 
         SolicitudComunidad solicitud = buscarPendiente(id);
         String claveTemporal = generarClaveTemporal();
         Usuario responsable = usuarioService.crearUsuarioInterno(cuentaDelResponsable(solicitud, claveTemporal));
+        responsable.setAceptaTerminosEn(solicitud.getAceptaTerminosEn());
+        responsable.setConsentimientoDatosEn(solicitud.getConsentimientoEn());
+        responsable.setAceptaReglasForoEn(solicitud.getAceptaReglasForoEn());
+        usuarioRepository.save(responsable);
         Long comunidadId = comunidadService.registrarComunidadDesdeSolicitud(solicitud, responsable).id();
         resolver(solicitud, EstadoSolicitud.APROBADA, correoTecnico);
         eventos.publishEvent(new CredencialesEmailDto(solicitud.getCorreoSolicitante(),

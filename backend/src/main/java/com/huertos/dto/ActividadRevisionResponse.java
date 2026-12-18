@@ -17,5 +17,8 @@ public record ActividadRevisionResponse(
         String evidenciaVideoUrl,
         Integer numeroIntento,
         EstadoVerificacion estado,
+        Integer pasosRealizados,
+        Integer totalPasos,
+        List<RespuestaChecklistDetalleResponse> respuestasChecklist,
         List<ParticipanteRevisionResponse> participantes) {
 }

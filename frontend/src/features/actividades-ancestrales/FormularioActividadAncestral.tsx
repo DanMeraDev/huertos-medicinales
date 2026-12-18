@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
 import { Notificacion } from '../../components/Notificacion'
@@ -10,9 +10,12 @@ import {
   subirFotografiaActividad,
   type FaseLunar,
   type MiembroComunidadOpcion,
+  type RespuestaPasoChecklistDto,
   type SaberAncestralOpcion,
 } from './actividadesAncestralesApi'
 import { ListaParticipantesHoras, type ParticipanteNominado } from './ListaParticipantesHoras'
+import { ModalAvisoChecklistIncompleto } from './ModalAvisoChecklistIncompleto'
+import { SeccionChecklistPasos } from './SeccionChecklistPasos'
 import './FormularioActividadAncestral.css'
 
 const OPCIONES_FASE_LUNAR: OpcionSelector[] = [
@@ -33,6 +36,9 @@ export function FormularioActividadAncestral() {
   const [archivoFoto, setArchivoFoto] = useState<File | null>(null)
   const [evidenciaVideoUrl, setEvidenciaVideoUrl] = useState('')
   const [participantes, setParticipantes] = useState<ParticipanteNominado[]>([])
+  const [respuestasChecklist, setRespuestasChecklist] = useState<RespuestaPasoChecklistDto[]>([])
+  const [avisoChecklistAbierto, setAvisoChecklistAbierto] = useState(false)
+  const seccionPasosRef = useRef<HTMLElement | null>(null)
 
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [notificacion, setNotificacion] = useState<{ tipo: 'exito' | 'error'; mensaje: string } | null>(null)
@@ -110,13 +116,7 @@ export function FormularioActividadAncestral() {
     return Object.keys(nuevosErrores).length === 0
   }
 
-  async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
-    setNotificacion(null)
-    if (!validar()) {
-      return
-    }
-
+  async function enviarActividad() {
     setCargando(true)
     try {
       await registrarActividadAncestral({
@@ -130,6 +130,7 @@ export function FormularioActividadAncestral() {
           miembroId: participante.miembroId,
           horasTrabajadas: participante.horasTrabajadas,
         })),
+        respuestasChecklist,
       })
       setNotificacion({
         tipo: 'exito',
@@ -143,6 +144,7 @@ export function FormularioActividadAncestral() {
       setArchivoFoto(null)
       setEvidenciaVideoUrl('')
       setParticipantes([])
+      setRespuestasChecklist([])
       setErrores({})
     } catch (error) {
       const mensaje = error instanceof Error ? error.message : 'Error al registrar la actividad ancestral'
@@ -150,6 +152,32 @@ export function FormularioActividadAncestral() {
     } finally {
       setCargando(false)
     }
+  }
+
+  async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setNotificacion(null)
+    if (!validar()) {
+      return
+    }
+
+    const pasosRealizados = respuestasChecklist.filter((respuesta) => respuesta.realizado).length
+    if (pasosRealizados < respuestasChecklist.length) {
+      setAvisoChecklistAbierto(true)
+      return
+    }
+
+    await enviarActividad()
+  }
+
+  function revisarPasos() {
+    setAvisoChecklistAbierto(false)
+    seccionPasosRef.current?.focus()
+  }
+
+  async function enviarIgual() {
+    setAvisoChecklistAbierto(false)
+    await enviarActividad()
   }
 
   return (
@@ -169,6 +197,12 @@ export function FormularioActividadAncestral() {
           alCambiar={setSaberAncestralId}
           error={errores.saberAncestralId}
           required
+        />
+
+        <SeccionChecklistPasos
+          saberId={saberAncestralId ? Number(saberAncestralId) : null}
+          alCambiar={setRespuestasChecklist}
+          ref={seccionPasosRef}
         />
 
         <CampoTexto
@@ -270,6 +304,14 @@ export function FormularioActividadAncestral() {
           </Boton>
         </div>
       </form>
+
+      <ModalAvisoChecklistIncompleto
+        abierto={avisoChecklistAbierto}
+        realizados={respuestasChecklist.filter((respuesta) => respuesta.realizado).length}
+        total={respuestasChecklist.length}
+        alRevisarPasos={revisarPasos}
+        alEnviarIgual={() => void enviarIgual()}
+      />
     </div>
   )
 }

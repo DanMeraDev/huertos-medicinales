@@ -1,16 +1,20 @@
 package com.huertos.service.impl;
 
 import com.huertos.dto.ActividadRevisionResponse;
+import com.huertos.dto.RespuestaChecklistDetalleResponse;
 import com.huertos.dto.ResultadoVerificacionResponse;
 import com.huertos.dto.VerificarActividadMspRequest;
 import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.ActividadAncestralMapper;
+import com.huertos.mapper.ActividadChecklistMapper;
 import com.huertos.model.ActividadAncestralMsp;
 import com.huertos.model.EstadoVerificacion;
 import com.huertos.model.Usuario;
 import com.huertos.repository.ActividadAncestralMspRepository;
+import com.huertos.repository.ActividadChecklistRespuestaRepository;
+import com.huertos.repository.SaberPasoChecklistRepository;
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.GamificacionService;
 import com.huertos.service.MspRevisionService;
@@ -26,9 +30,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class MspRevisionServiceImpl implements MspRevisionService {
 
     private final ActividadAncestralMspRepository actividadAncestralRepository;
+    private final ActividadChecklistRespuestaRepository actividadChecklistRespuestaRepository;
+    private final SaberPasoChecklistRepository saberPasoChecklistRepository;
     private final UsuarioRepository usuarioRepository;
     private final GamificacionService gamificacionService;
     private final ActividadAncestralMapper actividadAncestralMapper;
+    private final ActividadChecklistMapper actividadChecklistMapper;
     private final Clock clock;
 
     @Override
@@ -37,8 +44,41 @@ public class MspRevisionServiceImpl implements MspRevisionService {
         return actividadAncestralRepository
                 .findByEstadoVerificacionOrderByCreadoEnAsc(EstadoVerificacion.PENDIENTE)
                 .stream()
-                .map(actividadAncestralMapper::toActividadRevisionResponse)
+                .map(this::construirRevision)
                 .toList();
+    }
+
+    private ActividadRevisionResponse construirRevision(ActividadAncestralMsp actividad) {
+        ActividadRevisionResponse base = actividadAncestralMapper.toActividadRevisionResponse(actividad);
+
+        List<RespuestaChecklistDetalleResponse> respuestas = actividadChecklistRespuestaRepository
+                .findByActividadAncestralIdOrderByPasoOrdenAsc(actividad.getId())
+                .stream()
+                .map(actividadChecklistMapper::toDetalleResponse)
+                .toList();
+
+        int pasosRealizados = (int) respuestas.stream()
+                .filter(RespuestaChecklistDetalleResponse::realizado)
+                .count();
+        int totalPasos = (int) saberPasoChecklistRepository
+                .countBySaberAncestralId(actividad.getSaberAncestral().getId());
+
+        return new ActividadRevisionResponse(
+                base.id(),
+                base.comunidadId(),
+                base.nombreComunidad(),
+                base.tituloSaber(),
+                base.fechaRealizacion(),
+                base.faseLunarEjecucion(),
+                base.descripcionBitacora(),
+                base.evidenciaFotoUrl(),
+                base.evidenciaVideoUrl(),
+                base.numeroIntento(),
+                base.estado(),
+                pasosRealizados,
+                totalPasos,
+                respuestas,
+                base.participantes());
     }
 
     @Override

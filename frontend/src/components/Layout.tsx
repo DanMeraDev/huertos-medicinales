@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { cerrarSesion, useSesion, type RolUsuario } from '../api/sesion'
 import { KintiGuia } from './KintiGuia'
+import { PiePaginaLegal } from './PiePaginaLegal'
 import './Layout.css'
 
 interface LayoutProps {
@@ -20,6 +21,7 @@ const OPCIONES_PUBLICAS: OpcionMenu[] = [
   { nombre: 'Saberes Ancestrales', ruta: '/saberes-ancestrales' },
   { nombre: 'Calendario Lunar', ruta: '/calendario-lunar' },
   { nombre: 'Rankings', ruta: '/ranking/comunidades' },
+  { nombre: 'Foro', ruta: '/foro' },
   { nombre: 'Consultar Voluntario', ruta: '/consulta-miembro' },
 ]
 
@@ -30,6 +32,7 @@ const OPCIONES_POR_ROL: Record<RolUsuario, OpcionMenu[]> = {
     { nombre: 'Configurar Huerto', ruta: '/huerto/configuracion' },
     { nombre: 'Subhuertos', ruta: '/huerto/subhuertos' },
     { nombre: 'Registrar Siembra', ruta: '/huerto/siembras/nueva' },
+    { nombre: 'Siembras del Huerto', ruta: '/huerto/siembras' },
     { nombre: 'Bodega', ruta: '/bodega/inventario' },
     { nombre: 'Ingreso Material', ruta: '/bodega/ingreso-material' },
     { nombre: 'Catálogo de Labores', ruta: '/comunidad/actividades-catalogo' },
@@ -41,16 +44,19 @@ const OPCIONES_POR_ROL: Record<RolUsuario, OpcionMenu[]> = {
   TECNICO_MSP: [
     { nombre: 'Solicitudes', ruta: '/solicitudes' },
     { nombre: 'Revisión Actividades', ruta: '/msp/revision-actividades' },
+    { nombre: 'Moderación del Foro', ruta: '/msp/foro-moderacion' },
     { nombre: 'Nueva Planta', ruta: '/admin/plantas/nueva' },
     { nombre: 'Bodega', ruta: '/bodega/inventario' },
   ],
   TECNICO_SIS: [{ nombre: 'Crear Usuario', ruta: '/usuarios/nuevo' }],
+  USUARIO_FORO: [],
 }
 
 const ETIQUETA_ROL: Record<RolUsuario, string> = {
   RESPONSABLE_COMUNIDAD: 'Responsable de Comunidad',
   TECNICO_MSP: 'Técnico MSP',
   TECNICO_SIS: 'Técnico del Sistema',
+  USUARIO_FORO: 'Usuario del Foro',
 }
 
 function claseEnlace({ isActive }: { isActive: boolean }) {
@@ -67,6 +73,10 @@ export function Layout({ children }: LayoutProps) {
   const ubicacion = useLocation()
   const [rutaPanel, setRutaPanel] = useState<string | null>(null)
   const panelAbierto = rutaPanel === ubicacion.pathname
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [ubicacion.pathname])
 
   useEffect(() => {
     if (!panelAbierto) {
@@ -242,6 +252,7 @@ export function Layout({ children }: LayoutProps) {
       )}
 
       <main className="layout-contenido">{children}</main>
+      <PiePaginaLegal />
     </div>
   )
 }

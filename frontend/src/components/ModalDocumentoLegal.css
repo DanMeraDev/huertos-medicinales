@@ -1,0 +1,106 @@
+.modal-documento-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-4);
+  background-color: color-mix(in srgb, var(--color-texto) 50%, transparent);
+}
+
+.modal-documento {
+  width: 100%;
+  max-width: var(--ancho-lectura);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-lg);
+}
+
+.modal-documento:focus {
+  outline: none;
+}
+
+.modal-documento-titulo {
+  margin: 0 0 var(--espacio-3);
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  color: var(--color-texto);
+}
+
+.modal-documento-cuerpo {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: var(--espacio-2);
+  border-top: var(--borde-ancho) solid var(--color-borde);
+  border-bottom: var(--borde-ancho) solid var(--color-borde);
+  padding-top: var(--espacio-4);
+  padding-bottom: var(--espacio-4);
+}
+
+.modal-documento-cuerpo:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.modal-documento-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+}
+
+.modal-documento-vigencia {
+  margin: 0;
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+}
+
+.modal-documento-intro {
+  margin: 0;
+}
+
+.modal-documento-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.modal-documento-subtitulo {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: var(--peso-negrita);
+  color: var(--color-texto);
+}
+
+.modal-documento-parrafo {
+  margin: 0;
+}
+
+.modal-documento-lista {
+  margin: 0;
+  padding-left: var(--espacio-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.modal-documento-contacto {
+  margin: var(--espacio-2) 0 0;
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-texto);
+}
+
+.modal-documento-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-4);
+}

@@ -18,6 +18,14 @@ export interface ParticipanteRevision {
   horasTrabajadas: number
 }
 
+export interface RespuestaChecklistDetalle {
+  pasoId: number
+  orden: number
+  descripcionPaso: string
+  realizado: boolean
+  observacion: string | null
+}
+
 export interface ActividadRevision {
   id: number
   comunidadId: number
@@ -30,6 +38,9 @@ export interface ActividadRevision {
   evidenciaVideoUrl: string | null
   numeroIntento: number
   estado: EstadoVerificacion
+  pasosRealizados: number
+  totalPasos: number
+  respuestasChecklist: RespuestaChecklistDetalle[]
   participantes: ParticipanteRevision[]
 }
 

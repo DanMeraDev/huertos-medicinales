@@ -1,9 +1,11 @@
 package com.huertos.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -14,23 +16,29 @@ import com.huertos.dto.ActividadParaCorregirResponse;
 import com.huertos.dto.ParticipanteActividadDto;
 import com.huertos.dto.RegistrarActividadAncestralRequest;
 import com.huertos.dto.ReenviarEvidenciasRequest;
+import com.huertos.dto.RespuestaChecklistRequest;
 import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.ActividadAncestralMapper;
+import com.huertos.mapper.ActividadChecklistMapper;
 import com.huertos.model.ActividadAncestralMsp;
+import com.huertos.model.ActividadChecklistRespuesta;
 import com.huertos.model.Comunidad;
 import com.huertos.model.EstadoVerificacion;
 import com.huertos.model.FaseLunar;
 import com.huertos.model.Huerto;
 import com.huertos.model.Miembro;
 import com.huertos.model.SaberAncestral;
+import com.huertos.model.SaberPasoChecklist;
 import com.huertos.repository.ActividadAncestralMspRepository;
+import com.huertos.repository.ActividadChecklistRespuestaRepository;
 import com.huertos.repository.ComunidadMiembroRepository;
 import com.huertos.repository.ComunidadRepository;
 import com.huertos.repository.HuertoRepository;
 import com.huertos.repository.MiembroRepository;
 import com.huertos.repository.SaberAncestralRepository;
+import com.huertos.repository.SaberPasoChecklistRepository;
 import com.huertos.service.impl.ActividadAncestralServiceImpl;
 import java.time.LocalDate;
 import java.util.List;
@@ -40,12 +48,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class ActividadAncestralServiceImplTest {
+
+    private static final String MENSAJE_CHECKLIST_INVALIDO =
+            "El checklist no corresponde al saber ancestral seleccionado";
 
     @Mock
     private ActividadAncestralMspRepository actividadAncestralRepository;
@@ -65,8 +77,20 @@ class ActividadAncestralServiceImplTest {
     @Mock
     private ComunidadMiembroRepository comunidadMiembroRepository;
 
+    @Mock
+    private SaberPasoChecklistRepository saberPasoChecklistRepository;
+
+    @Mock
+    private ActividadChecklistRespuestaRepository actividadChecklistRespuestaRepository;
+
     @Spy
     private ActividadAncestralMapper actividadAncestralMapper = Mappers.getMapper(ActividadAncestralMapper.class);
+
+    @Spy
+    private ActividadChecklistMapper actividadChecklistMapper = Mappers.getMapper(ActividadChecklistMapper.class);
+
+    @Captor
+    private ArgumentCaptor<List<ActividadChecklistRespuesta>> respuestasCaptor;
 
     private ActividadAncestralServiceImpl actividadAncestralService;
 
@@ -84,7 +108,10 @@ class ActividadAncestralServiceImplTest {
                 huertoRepository,
                 miembroRepository,
                 comunidadMiembroRepository,
-                actividadAncestralMapper
+                saberPasoChecklistRepository,
+                actividadChecklistRespuestaRepository,
+                actividadAncestralMapper,
+                actividadChecklistMapper
         );
 
         comunidad = new Comunidad();
@@ -114,7 +141,8 @@ class ActividadAncestralServiceImplTest {
                 "Ritual de siembra con chicha de jora y sahumerio",
                 "https://evidencias.gob.ec/foto-ritual.jpg",
                 "https://evidencias.gob.ec/video-ritual.mp4",
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
 
         when(comunidadRepository.findByResponsableCorreo("responsable@huertos.gob.ec"))
@@ -165,7 +193,8 @@ class ActividadAncestralServiceImplTest {
                 "Bitácora del ritual",
                 "https://evidencias.gob.ec/foto-ritual.jpg",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
 
         when(comunidadRepository.findByResponsableCorreo("solo@huertos.gob.ec"))
@@ -186,7 +215,8 @@ class ActividadAncestralServiceImplTest {
                 "Bitácora del ritual",
                 "https://evidencias.gob.ec/foto-ritual.jpg",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4))
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                List.of()
         );
 
         when(comunidadRepository.findByResponsableCorreo("responsable@huertos.gob.ec"))
@@ -209,7 +239,8 @@ class ActividadAncestralServiceImplTest {
                 "Bitácora del ritual",
                 "https://evidencias.gob.ec/foto-ritual.jpg",
                 null,
-                List.of(new ParticipanteActividadDto(9L, 2))
+                List.of(new ParticipanteActividadDto(9L, 2)),
+                List.of()
         );
 
         when(comunidadRepository.findByResponsableCorreo("responsable@huertos.gob.ec"))
@@ -236,7 +267,8 @@ class ActividadAncestralServiceImplTest {
                 "Bitácora del ritual",
                 "https://evidencias.gob.ec/foto-ritual.jpg",
                 null,
-                List.of(new ParticipanteActividadDto(7L, 4), new ParticipanteActividadDto(7L, 2))
+                List.of(new ParticipanteActividadDto(7L, 4), new ParticipanteActividadDto(7L, 2)),
+                List.of()
         );
 
         when(comunidadRepository.findByResponsableCorreo("responsable@huertos.gob.ec"))
@@ -253,6 +285,149 @@ class ActividadAncestralServiceImplTest {
 
         assertEquals("El participante ya está registrado en la actividad", ex.getMessage());
         verify(actividadAncestralRepository, never()).save(any());
+    }
+
+    @Test
+    void registrarActividadGrande_guardaLasRespuestasDelChecklist() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(pasosDelSaber());
+
+        actividadAncestralService.registrarActividadGrande("responsable@huertos.gob.ec",
+                requestConChecklist(List.of(
+                        new RespuestaChecklistRequest(101L, true, null),
+                        new RespuestaChecklistRequest(102L, false, "No había agua en la comunidad"))));
+
+        verify(actividadChecklistRespuestaRepository).saveAll(respuestasCaptor.capture());
+        List<ActividadChecklistRespuesta> guardadas = respuestasCaptor.getValue();
+        assertEquals(2, guardadas.size());
+        assertEquals(101L, guardadas.get(0).getPaso().getId());
+        assertEquals(true, guardadas.get(0).isRealizado());
+        assertEquals(102L, guardadas.get(1).getPaso().getId());
+        assertEquals(false, guardadas.get(1).isRealizado());
+        assertEquals("No había agua en la comunidad", guardadas.get(1).getObservacion());
+        assertEquals(21L, guardadas.get(0).getActividadAncestral().getId());
+    }
+
+    @Test
+    void registrarActividadGrande_guardaPendienteConCeroPasosRealizados() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(pasosDelSaber());
+
+        ActividadAncestralResponse respuesta = actividadAncestralService
+                .registrarActividadGrande("responsable@huertos.gob.ec", requestConChecklist(List.of(
+                        new RespuestaChecklistRequest(101L, false, "No se pudo realizar"),
+                        new RespuestaChecklistRequest(102L, false, null))));
+
+        assertEquals(EstadoVerificacion.PENDIENTE, respuesta.estado());
+        verify(actividadChecklistRespuestaRepository).saveAll(respuestasCaptor.capture());
+        assertEquals(2, respuestasCaptor.getValue().size());
+        assertEquals(false, respuestasCaptor.getValue().get(0).isRealizado());
+        assertEquals(false, respuestasCaptor.getValue().get(1).isRealizado());
+    }
+
+    @Test
+    void registrarActividadGrande_lanzaReglaNegocioSiElPasoNoPerteneceAlSaber() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(pasosDelSaber());
+
+        ReglaNegocioException ex = assertThrows(
+                ReglaNegocioException.class,
+                () -> actividadAncestralService.registrarActividadGrande("responsable@huertos.gob.ec",
+                        requestConChecklist(List.of(
+                                new RespuestaChecklistRequest(101L, true, null),
+                                new RespuestaChecklistRequest(999L, true, null)))));
+
+        assertEquals(MENSAJE_CHECKLIST_INVALIDO, ex.getMessage());
+        verify(actividadChecklistRespuestaRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void registrarActividadGrande_lanzaReglaNegocioSiFaltaUnPaso() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(pasosDelSaber());
+
+        ReglaNegocioException ex = assertThrows(
+                ReglaNegocioException.class,
+                () -> actividadAncestralService.registrarActividadGrande("responsable@huertos.gob.ec",
+                        requestConChecklist(List.of(new RespuestaChecklistRequest(101L, true, null)))));
+
+        assertEquals(MENSAJE_CHECKLIST_INVALIDO, ex.getMessage());
+        verify(actividadChecklistRespuestaRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void registrarActividadGrande_lanzaReglaNegocioSiHayPasosRepetidos() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(pasosDelSaber());
+
+        ReglaNegocioException ex = assertThrows(
+                ReglaNegocioException.class,
+                () -> actividadAncestralService.registrarActividadGrande("responsable@huertos.gob.ec",
+                        requestConChecklist(List.of(
+                                new RespuestaChecklistRequest(101L, true, null),
+                                new RespuestaChecklistRequest(101L, false, null)))));
+
+        assertEquals(MENSAJE_CHECKLIST_INVALIDO, ex.getMessage());
+        verify(actividadChecklistRespuestaRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void registrarActividadGrande_sinRespuestasCuandoElSaberNoTienePasos() {
+        prepararRegistroValido();
+        when(saberPasoChecklistRepository.findBySaberAncestralIdOrderByOrdenAsc(1L))
+                .thenReturn(List.of());
+
+        ActividadAncestralResponse respuesta = actividadAncestralService
+                .registrarActividadGrande("responsable@huertos.gob.ec", requestConChecklist(List.of()));
+
+        assertEquals(EstadoVerificacion.PENDIENTE, respuesta.estado());
+        verify(actividadChecklistRespuestaRepository, never()).saveAll(any());
+    }
+
+    private void prepararRegistroValido() {
+        when(comunidadRepository.findByResponsableCorreo("responsable@huertos.gob.ec"))
+                .thenReturn(Optional.of(comunidad));
+        when(huertoRepository.findByComunidadId(3L)).thenReturn(Optional.of(huerto));
+        when(saberAncestralRepository.findById(1L)).thenReturn(Optional.of(saber));
+        when(comunidadMiembroRepository.existsByComunidadIdAndMiembroIdAndActivoEnComunidadTrue(3L, 7L))
+                .thenReturn(true);
+        when(miembroRepository.findById(7L)).thenReturn(Optional.of(miembro));
+        when(actividadAncestralRepository.save(any(ActividadAncestralMsp.class))).thenAnswer(inv -> {
+            ActividadAncestralMsp entidad = inv.getArgument(0);
+            entidad.setId(21L);
+            return entidad;
+        });
+    }
+
+    private List<SaberPasoChecklist> pasosDelSaber() {
+        return List.of(pasoChecklist(101L, 1), pasoChecklist(102L, 2));
+    }
+
+    private SaberPasoChecklist pasoChecklist(Long id, int orden) {
+        SaberPasoChecklist paso = new SaberPasoChecklist();
+        paso.setId(id);
+        paso.setSaberAncestral(saber);
+        paso.setOrden(orden);
+        paso.setDescripcion("Paso " + orden);
+        return paso;
+    }
+
+    private RegistrarActividadAncestralRequest requestConChecklist(List<RespuestaChecklistRequest> respuestas) {
+        return new RegistrarActividadAncestralRequest(
+                1L,
+                LocalDate.of(2026, 11, 10),
+                FaseLunar.PURA_KILLA_LLENA,
+                "Ritual de siembra con chicha de jora y sahumerio",
+                "https://evidencias.gob.ec/foto-ritual.jpg",
+                null,
+                List.of(new ParticipanteActividadDto(7L, 4)),
+                respuestas
+        );
     }
 
     @Test

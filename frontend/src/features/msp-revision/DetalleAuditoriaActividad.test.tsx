@@ -21,6 +21,18 @@ const actividad: ActividadRevision = {
   evidenciaVideoUrl: 'https://evidencias.gob.ec/video-ritual.mp4',
   numeroIntento: 1,
   estado: 'PENDIENTE',
+  pasosRealizados: 1,
+  totalPasos: 2,
+  respuestasChecklist: [
+    { pasoId: 101, orden: 1, descripcionPaso: 'Paso 1', realizado: true, observacion: null },
+    {
+      pasoId: 102,
+      orden: 2,
+      descripcionPaso: 'Paso 2',
+      realizado: false,
+      observacion: 'No había agua en la comunidad',
+    },
+  ],
   participantes: [
     { miembroId: 7, nombreCompleto: 'María Tránsito Amaguaña Alba', horasTrabajadas: 4 },
   ],
@@ -61,6 +73,72 @@ describe('DetalleAuditoriaActividad', () => {
       'href',
       'https://evidencias.gob.ec/video-ritual.mp4',
     )
+  })
+
+  it('muestra el checklist con indicador de realizado y la observación del responsable', () => {
+    renderDetalle()
+
+    expect(screen.getByRole('heading', { name: /checklist de pasos msp/i })).toBeInTheDocument()
+    expect(screen.getByText('✓ Realizado')).toBeInTheDocument()
+    expect(screen.getByText('✗ No realizado')).toBeInTheDocument()
+    expect(screen.getByText('Paso 1')).toBeInTheDocument()
+    expect(screen.getByText('Paso 2')).toBeInTheDocument()
+    expect(
+      screen.getByText('Observación: No había agua en la comunidad'),
+    ).toBeInTheDocument()
+  })
+
+  it('muestra las observaciones con HTML como texto plano', () => {
+    render(
+      <DetalleAuditoriaActividad
+        actividad={{
+          ...actividad,
+          pasosRealizados: 0,
+          respuestasChecklist: [
+            {
+              pasoId: 101,
+              orden: 1,
+              descripcionPaso: 'Paso 1',
+              realizado: false,
+              observacion: '<script>alert("xss")</script>',
+            },
+          ],
+        }}
+        alVerificar={vi.fn()}
+        alCerrar={vi.fn()}
+      />,
+    )
+
+    expect(
+      screen.getByText('Observación: <script>alert("xss")</script>'),
+    ).toBeInTheDocument()
+    expect(document.querySelector('script')).toBeNull()
+  })
+
+  it('informa que la actividad fue registrada antes del checklist', () => {
+    render(
+      <DetalleAuditoriaActividad
+        actividad={{ ...actividad, pasosRealizados: 0, totalPasos: 4, respuestasChecklist: [] }}
+        alVerificar={vi.fn()}
+        alCerrar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Actividad registrada antes del checklist.')).toBeInTheDocument()
+    expect(screen.queryByText('✓ Realizado')).not.toBeInTheDocument()
+  })
+
+  it('informa que el saber no tiene checklist registrado', () => {
+    render(
+      <DetalleAuditoriaActividad
+        actividad={{ ...actividad, pasosRealizados: 0, totalPasos: 0, respuestasChecklist: [] }}
+        alVerificar={vi.fn()}
+        alCerrar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Este saber no tiene checklist registrado.')).toBeInTheDocument()
+    expect(screen.queryByText('✓ Realizado')).not.toBeInTheDocument()
   })
 
   it('exige la observación detallada cuando el dictamen es observar para corrección', async () => {

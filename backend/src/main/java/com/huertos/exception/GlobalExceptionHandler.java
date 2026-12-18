@@ -10,6 +10,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -120,6 +121,13 @@ public class GlobalExceptionHandler {
                 return ProblemDetail.forStatusAndDetail(
                                 HttpStatus.BAD_REQUEST,
                                 "El cuerpo de la petición no es válido o tiene un formato incorrecto");
+        }
+
+        @ExceptionHandler(MissingServletRequestParameterException.class)
+        ProblemDetail manejarParametroFaltante(MissingServletRequestParameterException ex) {
+                return ProblemDetail.forStatusAndDetail(
+                                HttpStatus.BAD_REQUEST,
+                                "El parámetro " + ex.getParameterName() + " es obligatorio");
         }
 
         @ExceptionHandler(MethodArgumentTypeMismatchException.class)

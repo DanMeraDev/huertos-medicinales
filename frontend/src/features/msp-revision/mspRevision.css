@@ -191,10 +191,16 @@
     border-bottom: none;
   }
 
+  .msp-bandeja .tabla th,
+  .msp-bandeja .tabla td {
+    padding: var(--espacio-2);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
   .msp-bandeja .tabla td {
     display: table-cell;
     width: auto;
-    padding: var(--espacio-3) var(--espacio-4);
     border-bottom: 1px solid #e3eedb;
   }
 
@@ -202,9 +208,17 @@
     border-bottom: none;
   }
 
+  .msp-bandeja .tabla .insignia {
+    white-space: normal;
+    text-align: center;
+  }
+
   .msp-bandeja .boton {
     width: auto;
     min-height: 0;
+    padding: var(--espacio-2) var(--espacio-3);
+    white-space: normal;
+    text-align: center;
   }
 
   .msp-auditoria-encabezado {
@@ -212,17 +226,56 @@
     align-items: flex-start;
     justify-content: space-between;
   }
+}
 
-  .msp-auditoria-evidencias {
-    flex-direction: row;
-    align-items: flex-start;
-  }
+.msp-auditoria-checklist-vacio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
 
-  .msp-auditoria-fotografia {
-    flex: 0 0 22rem;
-  }
+.msp-auditoria-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .msp-auditoria-detalle {
-    flex: 1 1 auto;
-  }
+.msp-auditoria-checklist-paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid #dce6d5;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: var(--texto-sm);
+}
+
+.msp-auditoria-checklist-estado {
+  align-self: flex-start;
+  padding: 0.1rem var(--espacio-2);
+  border-radius: 999px;
+  font-weight: var(--peso-negrita);
+}
+
+.msp-auditoria-checklist-estado--realizado {
+  background: #e3f2e0;
+  color: #2f6b2a;
+}
+
+.msp-auditoria-checklist-estado--pendiente {
+  background: #f6eddc;
+  color: #8a6212;
+}
+
+.msp-auditoria-checklist-descripcion {
+  color: var(--color-texto);
+}
+
+.msp-auditoria-checklist-observacion {
+  color: var(--color-texto-secundario);
+  font-style: italic;
 }

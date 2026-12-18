@@ -10,7 +10,9 @@ function renderizarLogin() {
     <MemoryRouter initialEntries={['/login']}>
       <Routes>
         <Route path="/login" element={<LoginForm />} />
+        <Route path="/aceptacion-legal" element={<p>Aceptación legal</p>} />
         <Route path="/mi-comunidad" element={<p>Panel de la comunidad</p>} />
+        <Route path="/foro" element={<p>Foro comunitario</p>} />
         <Route path="/cambiar-clave" element={<p>Cambio de clave</p>} />
       </Routes>
     </MemoryRouter>,
@@ -62,6 +64,30 @@ describe('LoginForm', () => {
     expect(localStorage.getItem('token')).toBe('token-jwt')
   })
 
+  it('lleva directo al foro cuando inicia sesión un USUARIO_FORO', async () => {
+    server.use(
+      http.post('*/api/publico/auth/login', () =>
+        HttpResponse.json({
+          token: 'token-foro',
+          tipoToken: 'Bearer',
+          id: 9,
+          correo: 'ciudadana@correo.com',
+          nombreCompleto: 'Ana Torres',
+          rol: 'USUARIO_FORO',
+          requiereCambioClave: false,
+          requiereAceptacionLegal: false,
+        }),
+      ),
+    )
+    renderizarLogin()
+
+    await ingresarCredenciales('ciudadana@correo.com', 'ClaveSegura123')
+
+    expect(await screen.findByText('Foro comunitario')).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBe('token-foro')
+    expect(localStorage.getItem('rol')).toBe('USUARIO_FORO')
+  })
+
   it('lleva al cambio de clave cuando el usuario debe cambiarla', async () => {
     server.use(
       http.post('*/api/publico/auth/login', () =>
@@ -81,6 +107,28 @@ describe('LoginForm', () => {
     await ingresarCredenciales('rosa@correo.com', 'Password123!')
 
     expect(await screen.findByText('Cambio de clave')).toBeInTheDocument()
+  })
+
+  it('lleva a aceptación legal antes que a cambiar-clave cuando requiereAceptacionLegal es true', async () => {
+    server.use(
+      http.post('*/api/publico/auth/login', () =>
+        HttpResponse.json({
+          token: 'token-jwt',
+          tipoToken: 'Bearer',
+          id: 1,
+          correo: 'rosa@correo.com',
+          nombreCompleto: 'Rosa Quishpe',
+          rol: 'RESPONSABLE_COMUNIDAD',
+          requiereCambioClave: true,
+          requiereAceptacionLegal: true,
+        }),
+      ),
+    )
+    renderizarLogin()
+
+    await ingresarCredenciales('rosa@correo.com', 'Password123!')
+
+    expect(await screen.findByText('Aceptación legal')).toBeInTheDocument()
   })
 
   it('muestra el error y vacía la contraseña con credenciales incorrectas', async () => {

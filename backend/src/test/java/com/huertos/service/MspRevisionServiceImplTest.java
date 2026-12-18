@@ -9,13 +9,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.huertos.dto.ActividadRevisionResponse;
+import com.huertos.dto.RespuestaChecklistDetalleResponse;
 import com.huertos.dto.ResultadoVerificacionResponse;
 import com.huertos.dto.VerificarActividadMspRequest;
 import com.huertos.exception.ConflictoException;
 import com.huertos.exception.RecursoNoEncontradoException;
 import com.huertos.exception.ReglaNegocioException;
 import com.huertos.mapper.ActividadAncestralMapper;
+import com.huertos.mapper.ActividadChecklistMapper;
 import com.huertos.model.ActividadAncestralMsp;
+import com.huertos.model.ActividadChecklistRespuesta;
 import com.huertos.model.ActividadMspParticipante;
 import com.huertos.model.Comunidad;
 import com.huertos.model.EstadoVerificacion;
@@ -23,8 +26,11 @@ import com.huertos.model.FaseLunar;
 import com.huertos.model.Huerto;
 import com.huertos.model.Miembro;
 import com.huertos.model.SaberAncestral;
+import com.huertos.model.SaberPasoChecklist;
 import com.huertos.model.Usuario;
 import com.huertos.repository.ActividadAncestralMspRepository;
+import com.huertos.repository.ActividadChecklistRespuestaRepository;
+import com.huertos.repository.SaberPasoChecklistRepository;
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.service.impl.MspRevisionServiceImpl;
 import java.time.Clock;
@@ -49,6 +55,12 @@ class MspRevisionServiceImplTest {
     private ActividadAncestralMspRepository actividadAncestralRepository;
 
     @Mock
+    private ActividadChecklistRespuestaRepository actividadChecklistRespuestaRepository;
+
+    @Mock
+    private SaberPasoChecklistRepository saberPasoChecklistRepository;
+
+    @Mock
     private UsuarioRepository usuarioRepository;
 
     @Mock
@@ -56,6 +68,9 @@ class MspRevisionServiceImplTest {
 
     @Spy
     private ActividadAncestralMapper actividadAncestralMapper = Mappers.getMapper(ActividadAncestralMapper.class);
+
+    @Spy
+    private ActividadChecklistMapper actividadChecklistMapper = Mappers.getMapper(ActividadChecklistMapper.class);
 
     private MspRevisionServiceImpl mspRevisionService;
 
@@ -66,9 +81,12 @@ class MspRevisionServiceImplTest {
     void setUp() {
         mspRevisionService = new MspRevisionServiceImpl(
                 actividadAncestralRepository,
+                actividadChecklistRespuestaRepository,
+                saberPasoChecklistRepository,
                 usuarioRepository,
                 gamificacionService,
                 actividadAncestralMapper,
+                actividadChecklistMapper,
                 Clock.fixed(Instant.parse("2026-11-12T15:00:00Z"), ZoneOffset.UTC)
         );
 
@@ -238,5 +256,76 @@ class MspRevisionServiceImplTest {
         assertEquals(7L, pendiente.participantes().get(0).miembroId());
         assertEquals("María Tránsito Amaguaña Alba", pendiente.participantes().get(0).nombreCompleto());
         assertEquals(4, pendiente.participantes().get(0).horasTrabajadas());
+    }
+
+    @Test
+    void listarPendientes_devuelveElResumenYElDetalleDelChecklist() {
+        when(actividadAncestralRepository.findByEstadoVerificacionOrderByCreadoEnAsc(EstadoVerificacion.PENDIENTE))
+                .thenReturn(List.of(actividad));
+        when(saberPasoChecklistRepository.countBySaberAncestralId(1L)).thenReturn(4L);
+        when(actividadChecklistRespuestaRepository.findByActividadAncestralIdOrderByPasoOrdenAsc(21L))
+                .thenReturn(List.of(
+                        respuestaChecklist(101L, 1, true, null),
+                        respuestaChecklist(102L, 2, false, "No había agua en la comunidad"),
+                        respuestaChecklist(103L, 3, false, null),
+                        respuestaChecklist(104L, 4, true, null)));
+
+        ActividadRevisionResponse pendiente = mspRevisionService.listarPendientes().get(0);
+
+        assertEquals(4, pendiente.totalPasos());
+        assertEquals(2, pendiente.pasosRealizados());
+        assertEquals(4, pendiente.respuestasChecklist().size());
+        assertEquals(101L, pendiente.respuestasChecklist().get(0).pasoId());
+        assertEquals("Paso 1", pendiente.respuestasChecklist().get(0).descripcionPaso());
+        assertEquals(true, pendiente.respuestasChecklist().get(0).realizado());
+        assertEquals(102L, pendiente.respuestasChecklist().get(1).pasoId());
+        assertEquals(false, pendiente.respuestasChecklist().get(1).realizado());
+        assertEquals("No había agua en la comunidad", pendiente.respuestasChecklist().get(1).observacion());
+    }
+
+    @Test
+    void listarPendientes_distingueUnaActividadRegistradaAntesDelChecklist() {
+        when(actividadAncestralRepository.findByEstadoVerificacionOrderByCreadoEnAsc(EstadoVerificacion.PENDIENTE))
+                .thenReturn(List.of(actividad));
+        when(saberPasoChecklistRepository.countBySaberAncestralId(1L)).thenReturn(4L);
+        when(actividadChecklistRespuestaRepository.findByActividadAncestralIdOrderByPasoOrdenAsc(21L))
+                .thenReturn(List.of());
+
+        ActividadRevisionResponse pendiente = mspRevisionService.listarPendientes().get(0);
+
+        assertEquals(4, pendiente.totalPasos());
+        assertEquals(0, pendiente.pasosRealizados());
+        assertEquals(0, pendiente.respuestasChecklist().size());
+    }
+
+    @Test
+    void listarPendientes_reflejaUnSaberSinPasosRegistrados() {
+        when(actividadAncestralRepository.findByEstadoVerificacionOrderByCreadoEnAsc(EstadoVerificacion.PENDIENTE))
+                .thenReturn(List.of(actividad));
+        when(saberPasoChecklistRepository.countBySaberAncestralId(1L)).thenReturn(0L);
+        when(actividadChecklistRespuestaRepository.findByActividadAncestralIdOrderByPasoOrdenAsc(21L))
+                .thenReturn(List.of());
+
+        ActividadRevisionResponse pendiente = mspRevisionService.listarPendientes().get(0);
+
+        assertEquals(0, pendiente.totalPasos());
+        assertEquals(0, pendiente.pasosRealizados());
+        assertEquals(0, pendiente.respuestasChecklist().size());
+    }
+
+    private ActividadChecklistRespuesta respuestaChecklist(Long pasoId, int orden, boolean realizado,
+            String observacion) {
+        SaberPasoChecklist paso = new SaberPasoChecklist();
+        paso.setId(pasoId);
+        paso.setSaberAncestral(actividad.getSaberAncestral());
+        paso.setOrden(orden);
+        paso.setDescripcion("Paso " + orden);
+
+        ActividadChecklistRespuesta respuesta = new ActividadChecklistRespuesta();
+        respuesta.setActividadAncestral(actividad);
+        respuesta.setPaso(paso);
+        respuesta.setRealizado(realizado);
+        respuesta.setObservacion(observacion);
+        return respuesta;
     }
 }

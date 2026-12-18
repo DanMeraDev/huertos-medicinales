@@ -42,7 +42,8 @@ class PlantaAdminIntegrationTest {
               "altitudMaxMsnm": 3200,
               "regionesDistribucion": "Costa, Sierra",
               "usosMedicinales": "Alivia el dolor de estómago",
-              "categorias": ["SEDANTE", "DIURETICA"]
+              "categorias": ["SEDANTE", "DIURETICA"],
+              "fuenteInformacion": "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."
             }
             """;
 
@@ -82,6 +83,8 @@ class PlantaAdminIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombreCientifico").value(NOMBRE_CIENTIFICO))
                 .andExpect(jsonPath("$.nombreKichwa").doesNotExist())
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."))
                 .andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
 
         assertThat(ubicacion).matches("http://localhost/api/publico/plantas/\\d+");

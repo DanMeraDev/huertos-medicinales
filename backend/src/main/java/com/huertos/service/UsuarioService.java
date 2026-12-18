@@ -1,5 +1,6 @@
 package com.huertos.service;
 
+import com.huertos.dto.AceptarTerminosLegalesRequest;
 import com.huertos.dto.CambiarClaveRequest;
 import com.huertos.dto.CambioClaveResponse;
 import com.huertos.dto.CrearUsuarioRequest;
@@ -29,4 +30,13 @@ public interface UsuarioService {
      * @throws com.huertos.exception.ConflictoException si la nueva contraseña es igual a la actual
      */
     CambioClaveResponse cambiarClave(String correo, CambiarClaveRequest request);
+
+    /**
+     * Registra las fechas de aceptación legal del usuario autenticado usando el reloj del sistema.
+     * Las fechas de aceptación ya registradas nunca se sobrescriben ante peticiones redundantes
+     * (idempotencia para preservación de evidencia de consentimiento legal LOPDP).
+     *
+     * @throws com.huertos.exception.RecursoNoEncontradoException si el usuario no existe
+     */
+    void registrarAceptacionLegal(String correo, AceptarTerminosLegalesRequest request);
 }

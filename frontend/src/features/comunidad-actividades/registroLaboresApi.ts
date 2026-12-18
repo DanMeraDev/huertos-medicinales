@@ -30,10 +30,10 @@ export interface InsigniaMiembro {
 
 export interface RegistrarLaborMiembroRequest {
   miembroId: number
-  actividadId: number
+  actividadComunidadId: number
   horasTrabajadas: number
-  fechaLabor: string
-  observaciones?: string
+  fechaActividad: string
+  observacion?: string
 }
 
 export interface ResultadoAcreditacionMiembroResponse {

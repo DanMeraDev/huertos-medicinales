@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../api/client'
+import { BloqueFuenteInformacion } from '../../components/BloqueFuenteInformacion'
 import { Insignia } from '../../components/Insignia'
 import { Modal } from '../../components/Modal'
 import { Notificacion } from '../../components/Notificacion'
@@ -91,6 +92,7 @@ export function FichaDetalleSaber({ idSaber, alCerrar }: FichaDetalleSaberProps)
               Otorga {carga.detalle.puntosBaseComunidad} puntos base a la comunidad.
             </p>
           </section>
+          <BloqueFuenteInformacion fuenteInformacion={carga.detalle.fuenteInformacion} />
         </div>
       )}
     </Modal>

@@ -1,18 +1,29 @@
 import { useEffect, useState } from 'react'
 
-export type RolUsuario = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD'
+export type RolUsuario =
+  | 'TECNICO_SIS'
+  | 'TECNICO_MSP'
+  | 'RESPONSABLE_COMUNIDAD'
+  | 'USUARIO_FORO'
 
 export interface SesionActiva {
   token: string
   rol: RolUsuario
   correo?: string
   nombreCompleto?: string
+  requiereCambioClave?: boolean
+  requiereAceptacionLegal?: boolean
 }
 
 const EVENTO_SESION = 'hampi-sesion-cambio'
 
 function esRolValido(valor: unknown): valor is RolUsuario {
-  return valor === 'TECNICO_SIS' || valor === 'TECNICO_MSP' || valor === 'RESPONSABLE_COMUNIDAD'
+  return (
+    valor === 'TECNICO_SIS' ||
+    valor === 'TECNICO_MSP' ||
+    valor === 'RESPONSABLE_COMUNIDAD' ||
+    valor === 'USUARIO_FORO'
+  )
 }
 
 function decodificarPayloadJwt(token: string): Record<string, unknown> | null {
@@ -38,6 +49,8 @@ function limpiarAlmacenamiento(): void {
   localStorage.removeItem('token')
   localStorage.removeItem('rol')
   localStorage.removeItem('nombreUsuario')
+  localStorage.removeItem('requiereCambioClave')
+  localStorage.removeItem('requiereAceptacionLegal')
 }
 
 export function obtenerSesionActiva(): SesionActiva | null {
@@ -65,12 +78,20 @@ export function obtenerSesionActiva(): SesionActiva | null {
 
   const correo = typeof payload?.sub === 'string' ? payload.sub : undefined
   const nombreCompleto = localStorage.getItem('nombreUsuario') ?? undefined
+  const requiereCambioClaveGuardado = localStorage.getItem('requiereCambioClave')
+  const requiereAceptacionLegalGuardado = localStorage.getItem('requiereAceptacionLegal')
 
   return {
     token,
     rol,
     correo,
     nombreCompleto,
+    ...(requiereCambioClaveGuardado !== null && {
+      requiereCambioClave: requiereCambioClaveGuardado === 'true',
+    }),
+    ...(requiereAceptacionLegalGuardado !== null && {
+      requiereAceptacionLegal: requiereAceptacionLegalGuardado === 'true',
+    }),
   }
 }
 
@@ -78,6 +99,8 @@ export function guardarSesion(datos: {
   token: string
   rol: RolUsuario
   nombreCompleto?: string
+  requiereCambioClave?: boolean
+  requiereAceptacionLegal?: boolean
 }): void {
   localStorage.setItem('token', datos.token)
   localStorage.setItem('rol', datos.rol)
@@ -86,6 +109,21 @@ export function guardarSesion(datos: {
   } else {
     localStorage.removeItem('nombreUsuario')
   }
+  if (datos.requiereCambioClave !== undefined) {
+    localStorage.setItem('requiereCambioClave', String(datos.requiereCambioClave))
+  } else {
+    localStorage.removeItem('requiereCambioClave')
+  }
+  if (datos.requiereAceptacionLegal !== undefined) {
+    localStorage.setItem('requiereAceptacionLegal', String(datos.requiereAceptacionLegal))
+  } else {
+    localStorage.removeItem('requiereAceptacionLegal')
+  }
+  window.dispatchEvent(new Event(EVENTO_SESION))
+}
+
+export function marcarAceptacionLegalCompletada(): void {
+  localStorage.setItem('requiereAceptacionLegal', 'false')
   window.dispatchEvent(new Event(EVENTO_SESION))
 }
 

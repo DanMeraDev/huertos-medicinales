@@ -135,6 +135,31 @@ describe('FormularioRegistroLabor', () => {
     expect(botonEnviar).toBeDisabled()
   })
 
+  it('muestra advertencia y no permite enviar si las horas no son enteras', () => {
+    const alRegistrar = vi.fn()
+
+    render(
+      <FormularioRegistroLabor
+        miembros={miembrosMock}
+        actividades={actividadesMock}
+        alObtenerInsignias={vi.fn().mockResolvedValue([])}
+        alRegistrar={alRegistrar}
+      />,
+    )
+
+    fireEvent.change(screen.getByLabelText(/Voluntario/i), { target: { value: '1' } })
+    fireEvent.change(screen.getByLabelText(/Labor Comunitaria/i), { target: { value: '10' } })
+    fireEvent.change(screen.getByLabelText(/Horas trabajadas/i), { target: { value: '1.5' } })
+
+    expect(
+      screen.getByText(/Las horas deben ser un número entero entre 1 y 24/i),
+    ).toBeInTheDocument()
+
+    const botonEnviar = screen.getByRole('button', { name: /Acreditar Puntos al Miembro/i })
+    expect(botonEnviar).toBeDisabled()
+    expect(alRegistrar).not.toHaveBeenCalled()
+  })
+
   it('muestra advertencia y no permite enviar si la fecha es futura', async () => {
     const alRegistrar = vi.fn()
 
@@ -201,10 +226,10 @@ describe('FormularioRegistroLabor', () => {
     await waitFor(() => {
       expect(alRegistrar).toHaveBeenCalledWith({
         miembroId: 1,
-        actividadId: 10,
+        actividadComunidadId: 10,
         horasTrabajadas: 4,
-        fechaLabor: expect.any(String),
-        observaciones: 'Excelente labor de deshierbe',
+        fechaActividad: expect.any(String),
+        observacion: 'Excelente labor de deshierbe',
       })
     })
 

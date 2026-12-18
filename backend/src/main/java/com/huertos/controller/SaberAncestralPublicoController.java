@@ -1,5 +1,6 @@
 package com.huertos.controller;
 
+import com.huertos.dto.PasoChecklistResponse;
 import com.huertos.dto.SaberAncestralDetalleResponse;
 import com.huertos.dto.SaberAncestralResumenResponse;
 import com.huertos.service.SaberAncestralService;
@@ -30,5 +31,11 @@ public class SaberAncestralPublicoController {
     @GetMapping("/{id}")
     public SaberAncestralDetalleResponse obtenerDetalleSaber(@PathVariable Long id) {
         return saberAncestralService.obtenerPorId(id);
+    }
+
+    @Operation(summary = "Devuelve los pasos recomendados por el MSP para un saber ancestral")
+    @GetMapping("/{id}/pasos-checklist")
+    public List<PasoChecklistResponse> listarPasosChecklist(@PathVariable Long id) {
+        return saberAncestralService.listarPasosChecklist(id);
     }
 }

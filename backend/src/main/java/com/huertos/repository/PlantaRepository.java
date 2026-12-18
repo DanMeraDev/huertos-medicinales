@@ -20,6 +20,11 @@ public interface PlantaRepository extends JpaRepository<Planta, Long>, JpaSpecif
 
     boolean existsByNombreCientificoIgnoreCaseAndIdNot(String nombreCientifico, Long id);
 
+    @Query("SELECT DISTINCT p.fuenteInformacion FROM Planta p WHERE p.activa = true AND p.fuenteInformacion IS NOT NULL")
+    List<String> findDistinctFuentesActivas();
+
+    long countByFuenteInformacionAndActivaTrue(String fuenteInformacion);
+
     @Query("""
             SELECT p FROM Planta p
             WHERE p.activa = true

@@ -37,3 +37,8 @@ export function actualizarPlanta(id: number, datos: ActualizarPlantaRequest) {
 export function darDeBajaPlanta(id: number, datos: DarBajaPlantaRequest) {
   return apiPatch<void>(`/msp/plantas/${id}/baja`, datos)
 }
+
+
+export function listarSugerenciasFuentes() {
+  return apiGet<string[]>('/publico/referencias/sugerencias')
+}

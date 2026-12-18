@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import '../../components/Boton.css'
+import { BloqueFuenteInformacion } from '../../components/BloqueFuenteInformacion'
 import { Insignia } from '../../components/Insignia'
 import { Tarjeta } from '../../components/Tarjeta'
 import { FotoPlanta } from './FotoPlanta'
@@ -93,6 +94,7 @@ function FichaMedica({ planta }: FichaTecnicaViewProps) {
           {planta.contraindicaciones ?? 'Sin información registrada sobre contraindicaciones'}
         </p>
       </aside>
+      <BloqueFuenteInformacion fuenteInformacion={planta.fuenteInformacion} />
     </>
   )
 }

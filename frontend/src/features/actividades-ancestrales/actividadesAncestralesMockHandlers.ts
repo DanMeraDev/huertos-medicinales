@@ -4,6 +4,7 @@ import type {
   ActividadParaCorregirResponse,
   FotografiaSubidaResponse,
   MiembroComunidadOpcion,
+  PasoChecklistDto,
   RegistrarActividadAncestralRequest,
   ReenviarEvidenciasRequest,
 } from './actividadesAncestralesApi'
@@ -11,6 +12,27 @@ import type {
 export const mockMiembrosComunidad: MiembroComunidadOpcion[] = [
   { id: 7, nombreCompleto: 'María Tránsito Amaguaña Alba' },
   { id: 8, nombreCompleto: 'Segundo Quishpe Cueva' },
+]
+
+export const mockPasosChecklist: PasoChecklistDto[] = [
+  {
+    id: 101,
+    saberAncestralId: 3,
+    orden: 1,
+    descripcion: 'Formen un círculo alrededor de una manta con las semillas y un plato de barro.',
+  },
+  {
+    id: 102,
+    saberAncestralId: 3,
+    orden: 2,
+    descripcion: 'Cada participante toma una porción de tierra, dice su plegaria y la deposita.',
+  },
+  {
+    id: 103,
+    saberAncestralId: 3,
+    orden: 3,
+    descripcion: 'Junten el plato hacia la salida del sol y sahumen con palo santo.',
+  },
 ]
 
 export const mockActividadObservada: ActividadParaCorregirResponse = {
@@ -25,6 +47,11 @@ export const mockActividadObservada: ActividadParaCorregirResponse = {
 }
 
 export const actividadesAncestralesMockHandlers = [
+  http.get('*/api/publico/saberes-ancestrales/:id/pasos-checklist', ({ params }) =>
+    HttpResponse.json(
+      mockPasosChecklist.map((paso) => ({ ...paso, saberAncestralId: Number(params.id) })),
+    ),
+  ),
   http.get('*/api/comunidades/mi-comunidad/miembros/activos', () =>
     HttpResponse.json(mockMiembrosComunidad),
   ),

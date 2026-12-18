@@ -48,4 +48,6 @@ public class SaberAncestral {
     private int puntosBaseComunidad = 20;
 
     private String nombreInsigniaOficial;
+
+    private String fuenteInformacion;
 }

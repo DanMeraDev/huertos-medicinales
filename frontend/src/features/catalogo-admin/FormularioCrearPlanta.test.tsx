@@ -83,6 +83,7 @@ async function llenarParametros(usuario: Usuario) {
 async function llenarUsos(usuario: Usuario) {
   await usuario.click(opcion('Categorías de uso', 'Sedante'))
   await usuario.type(screen.getByLabelText('Usos medicinales'), 'Alivia el dolor de estómago')
+  await usuario.type(screen.getByLabelText('Fuente de información'), 'Ministerio de Salud Pública del Ecuador. (2017).')
 }
 
 async function llenarObligatorios(usuario: Usuario) {
@@ -282,6 +283,7 @@ describe('FormularioCrearPlanta', () => {
       await usuario.click(opcion('Categorías de uso', 'Expectorante'))
       await usuario.click(opcion('Categorías de uso', 'Antiespasmódica'))
       await usuario.type(screen.getByLabelText('Usos medicinales'), 'Alivia el dolor de estómago')
+  await usuario.type(screen.getByLabelText('Fuente de información'), 'Ministerio de Salud Pública del Ecuador. (2017).')
 
       await usuario.click(screen.getByRole('button', { name: BOTON_GUARDAR_ESCRITORIO }))
 
@@ -311,6 +313,7 @@ describe('FormularioCrearPlanta', () => {
       await usuario.click(opcion('Categorías de uso', 'Sedante'))
       await usuario.click(opcion('Categorías de uso', 'Diurética'))
       await usuario.type(screen.getByLabelText('Usos medicinales'), 'Alivia el dolor de estómago')
+  await usuario.type(screen.getByLabelText('Fuente de información'), 'Ministerio de Salud Pública del Ecuador. (2017).')
       await usuario.type(screen.getByLabelText('Preparación y dosificación'), 'Infusión de 5 g en una taza')
       await usuario.type(screen.getByLabelText('Contraindicaciones'), 'No usar en embarazo')
 
@@ -334,6 +337,7 @@ describe('FormularioCrearPlanta', () => {
         contraindicaciones: 'No usar en embarazo',
         categorias: ['DIURETICA', 'SEDANTE'],
         fotografiaUrl: fotografiaSubidaMock,
+        fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017).',
       })
     })
 
@@ -363,6 +367,7 @@ describe('FormularioCrearPlanta', () => {
         contraindicaciones: null,
         categorias: ['SEDANTE'],
         fotografiaUrl: null,
+        fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017).',
       })
     })
 
@@ -482,6 +487,27 @@ describe('FormularioCrearPlanta', () => {
 
       expect(await screen.findByText('Catálogo: sin mensaje')).toBeInTheDocument()
       expect(peticiones.orden).toEqual([])
+    })
+    it('exige la fuente de información y muestra el error del back junto al campo', async () => {
+      const usuario = userEvent.setup()
+      renderizar()
+
+      await llenarIdentificacion(usuario)
+      await llenarParametros(usuario)
+      await usuario.click(opcion('Categorías de uso', 'Sedante'))
+      await usuario.type(screen.getByLabelText('Usos medicinales'), 'Alivia el dolor de estómago')
+      await usuario.click(screen.getByRole('button', { name: BOTON_GUARDAR_ESCRITORIO }))
+
+      expect(screen.getByText('La fuente de información es obligatoria')).toBeInTheDocument()
+
+      responderRegistro(400, {
+        errores: { fuenteInformacion: 'La fuente de información admite hasta 500 caracteres' },
+      })
+      await usuario.type(screen.getByLabelText('Fuente de información'), 'MSP (2017)')
+      await usuario.click(screen.getByRole('button', { name: BOTON_GUARDAR_ESCRITORIO }))
+
+      expect(await screen.findByText('La fuente de información admite hasta 500 caracteres')).toBeInTheDocument()
+      expect(screen.getByLabelText('Fuente de información')).toHaveAttribute('aria-invalid', 'true')
     })
   })
 })

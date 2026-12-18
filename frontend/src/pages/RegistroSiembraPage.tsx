@@ -11,7 +11,7 @@ export function RegistroSiembraPage() {
   function manejarExito(siembra: SiembraDetalle) {
     setExito(siembra)
     setTimeout(() => {
-      navigate('/huerto/subhuertos')
+      navigate('/huerto/siembras')
     }, 2000)
   }
 

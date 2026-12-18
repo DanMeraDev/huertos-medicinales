@@ -1,0 +1,84 @@
+.checklist-pasos {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid #d5e4ca;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f8fbf4 0%, #eef6e4 100%);
+}
+
+.checklist-pasos:focus-visible {
+  outline: 3px solid #466927;
+  outline-offset: 2px;
+}
+
+.checklist-pasos-titulo {
+  margin: 0;
+  font-size: var(--texto-md);
+  font-weight: var(--peso-negrita);
+  color: #33501c;
+}
+
+.checklist-pasos-ayuda {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-secundario);
+}
+
+.checklist-pasos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: checklist-paso;
+}
+
+.checklist-paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: 1px solid #dce6d5;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.checklist-paso-descripcion {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto);
+}
+
+.checklist-paso-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  align-self: flex-start;
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid #b4cf96;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f4f9ee 0%, #e8f2dc 100%);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  color: #33501c;
+  cursor: pointer;
+}
+
+.checklist-paso-marca input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #466927;
+  cursor: pointer;
+}
+
+.checklist-pasos-fuente {
+  margin: 0;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid #dce6d5;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-secundario);
+}

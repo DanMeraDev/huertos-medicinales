@@ -1,6 +1,13 @@
 import { apiPost, apiPut } from '../../api/client'
 
-export type Rol = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD'
+export type Rol = 'TECNICO_SIS' | 'TECNICO_MSP' | 'RESPONSABLE_COMUNIDAD' | 'USUARIO_FORO'
+
+export const PANEL_POR_ROL: Record<Rol, string> = {
+  TECNICO_SIS: '/usuarios/nuevo',
+  TECNICO_MSP: '/solicitudes',
+  RESPONSABLE_COMUNIDAD: '/mi-comunidad',
+  USUARIO_FORO: '/foro',
+}
 
 export interface LoginRequest {
   correo: string
@@ -15,10 +22,20 @@ export interface LoginResponse {
   nombreCompleto: string
   rol: Rol
   requiereCambioClave: boolean
+  requiereAceptacionLegal: boolean
 }
 
 export const iniciarSesion = (credenciales: LoginRequest) =>
   apiPost<LoginResponse>('/publico/auth/login', credenciales)
+
+export interface AceptarTerminosLegalesRequest {
+  aceptaTerminos: boolean
+  consentimientoDatos: boolean
+  aceptaReglasForo: boolean
+}
+
+export const aceptarTerminosLegales = (datos: AceptarTerminosLegalesRequest) =>
+  apiPut<void>('/usuarios/aceptacion-legal', datos)
 
 export interface CambiarClaveRequest {
   passwordActual: string

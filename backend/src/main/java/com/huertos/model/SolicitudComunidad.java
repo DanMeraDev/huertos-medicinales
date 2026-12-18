@@ -62,9 +62,17 @@ public class SolicitudComunidad {
 
     private String celularSolicitante;
 
+    private boolean aceptaTerminos;
+
+    private LocalDateTime aceptaTerminosEn;
+
     private boolean consentimientoDatos;
 
     private LocalDateTime consentimientoEn;
+
+    private boolean aceptaReglasForo;
+
+    private LocalDateTime aceptaReglasForoEn;
 
     @Enumerated(EnumType.STRING)
     private EstadoSolicitud estado;

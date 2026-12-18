@@ -1,0 +1,61 @@
+.siembras-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4, 1rem);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--espacio-4, 1rem);
+}
+
+.siembras-lista-cabecera {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.siembras-filtros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-3, 0.75rem);
+}
+
+@media (min-width: 600px) {
+  .siembras-filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.siembras-tabla-contenedor {
+  width: 100%;
+  min-width: 0;
+}
+
+.siembras-tabla-contenedor .tabla {
+  min-width: 720px;
+}
+
+.siembras-celda-planta,
+.siembras-celda-estado {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-start;
+}
+
+.siembras-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3, 0.75rem);
+  text-align: center;
+  padding: var(--espacio-5, 1.25rem) var(--espacio-4, 1rem);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md, 16px);
+}
+
+.siembras-vacio p {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-texto);
+}

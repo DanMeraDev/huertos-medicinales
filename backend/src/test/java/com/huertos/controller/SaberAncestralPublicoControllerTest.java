@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.huertos.repository.UsuarioRepository;
 import com.huertos.config.SecurityConfig;
+import com.huertos.dto.PasoChecklistResponse;
 import com.huertos.dto.SaberAncestralDetalleResponse;
 import com.huertos.dto.SaberAncestralResumenResponse;
 import com.huertos.exception.RecursoNoEncontradoException;
@@ -61,7 +62,9 @@ class SaberAncestralPublicoControllerTest {
                 .andExpect(jsonPath("$.contenidoEducativo").value("Prepara la tierra con abono natural."))
                 .andExpect(jsonPath("$.ingredientesHerramientas").value("Chakana, chaquetaclla"))
                 .andExpect(jsonPath("$.puntosBaseComunidad").value(20))
-                .andExpect(jsonPath("$.nombreInsigniaOficial").value("Guardián de la tierra"));
+                .andExpect(jsonPath("$.nombreInsigniaOficial").value("Guardián de la tierra"))
+                .andExpect(jsonPath("$.fuenteInformacion").value(
+                        "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP."));
     }
 
     @Test
@@ -72,6 +75,22 @@ class SaberAncestralPublicoControllerTest {
         mockMvc.perform(get("/api/publico/saberes-ancestrales/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("El saber ancestral solicitado no fue encontrado"));
+    }
+
+    @Test
+    void consultaLosPasosDelChecklistDeUnSaberSinTokenYDevuelve200() throws Exception {
+        when(saberAncestralService.listarPasosChecklist(1L)).thenReturn(List.of(
+                new PasoChecklistResponse(101L, 1L, 1, "Retira la maleza con machete, azadón o pala."),
+                new PasoChecklistResponse(102L, 1L, 2, "Deja reposar la tierra 15 días.")));
+
+        mockMvc.perform(get("/api/publico/saberes-ancestrales/1/pasos-checklist"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(101))
+                .andExpect(jsonPath("$[0].saberAncestralId").value(1))
+                .andExpect(jsonPath("$[0].orden").value(1))
+                .andExpect(jsonPath("$[0].descripcion").value("Retira la maleza con machete, azadón o pala."))
+                .andExpect(jsonPath("$[1].orden").value(2))
+                .andExpect(jsonPath("$[1].descripcion").value("Deja reposar la tierra 15 días."));
     }
 
     private SaberAncestralResumenResponse resumen() {
@@ -86,6 +105,7 @@ class SaberAncestralPublicoControllerTest {
                 1L, 1, "SA-PASO-1", "Preparación de la tierra", "Allpa wiñay",
                 CategoriaSaber.PREPARACION_TIERRA, FaseLunar.YANA_KILLA_OSCURA,
                 "05:00 a 07:00 AM - Salida del sol", "Prepara la tierra con abono natural.",
-                "Chakana, chaquetaclla", 20, "Guardián de la tierra");
+                "Chakana, chaquetaclla", 20, "Guardián de la tierra",
+                "Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.");
     }
 }

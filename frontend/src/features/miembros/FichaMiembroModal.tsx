@@ -58,31 +58,31 @@ export function FichaMiembroModal({
   alCerrar,
 }: FichaMiembroModalProps) {
   const idTitulo = useId()
-  const [datosFicha, setDatosFicha] = useState<FichaInternaMiembroResponse | null>(ficha ?? null)
-  const [cargando, setCargando] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [consulta, setConsulta] = useState<{
+    miembroId: number | null
+    datos: FichaInternaMiembroResponse | null
+    error: string | null
+  }>({ miembroId: null, datos: null, error: null })
+
+  const correspondeConsulta = consulta.miembroId === miembroId
+  const datosFicha = ficha ?? (correspondeConsulta ? consulta.datos : null)
+  const errorVisible = ficha ? null : correspondeConsulta ? consulta.error : null
+  const cargando = Boolean(abierto && miembroId && !ficha && !correspondeConsulta)
 
   useEffect(() => {
-    if (ficha) {
-      setDatosFicha(ficha)
-      setError(null)
+    if (ficha || !abierto || !miembroId) {
       return
     }
 
-    if (abierto && miembroId) {
-      setCargando(true)
-      setError(null)
-      obtenerFichaMiembro(miembroId)
-        .then((respuesta) => setDatosFicha(respuesta))
-        .catch((err: unknown) => {
-          const mensaje =
-            err instanceof ApiError && err.status === 404
-              ? (err.detalle ?? 'No se encontró la ficha del voluntario en tu comunidad')
-              : 'Error al consultar la ficha del miembro'
-          setError(mensaje)
-        })
-        .finally(() => setCargando(false))
-    }
+    obtenerFichaMiembro(miembroId)
+      .then((respuesta) => setConsulta({ miembroId, datos: respuesta, error: null }))
+      .catch((err: unknown) => {
+        const mensaje =
+          err instanceof ApiError && err.status === 404
+            ? (err.detalle ?? 'No se encontró la ficha del voluntario en tu comunidad')
+            : 'Error al consultar la ficha del miembro'
+        setConsulta({ miembroId, datos: null, error: mensaje })
+      })
   }, [abierto, miembroId, ficha])
 
   if (!abierto) return null
@@ -102,7 +102,7 @@ export function FichaMiembroModal({
         </h2>
 
         {cargando && <p className="modal-baja-aviso">Consultando ficha del miembro…</p>}
-        {error && <Notificacion tipo="error" mensaje={error} />}
+        {errorVisible && <Notificacion tipo="error" mensaje={errorVisible} />}
 
         {datosFicha && (
           <>

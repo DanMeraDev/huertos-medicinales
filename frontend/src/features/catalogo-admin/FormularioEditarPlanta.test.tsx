@@ -23,6 +23,7 @@ const SOLICITUD_SIN_CAMBIOS = {
   contraindicaciones: 'No usar en embarazo',
   categorias: ['DIURETICA', 'SEDANTE'],
   fotografiaUrl: 'plantas/hierba-editable.jpg',
+  fuenteInformacion: 'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
 }
 
 function simularPantalla(esEscritorio: boolean) {
@@ -250,6 +251,9 @@ describe('FormularioEditarPlanta', () => {
       expect(screen.getByLabelText('Usos medicinales')).toHaveValue('Alivia el dolor de estómago')
       expect(screen.getByLabelText('Preparación y dosificación')).toHaveValue('Infusión de 5 g en una taza')
       expect(screen.getByLabelText('Contraindicaciones')).toHaveValue('No usar en embarazo')
+      expect(screen.getByLabelText('Fuente de información')).toHaveValue(
+        'Ministerio de Salud Pública del Ecuador. (2017). Implementación de huertos medicinales en los establecimientos de salud del primer nivel de atención. Lineamientos. Quito: MSP.',
+      )
       expect(screen.getByRole('img', { name: 'Fotografía de la planta' })).toHaveAttribute(
         'src',
         '/api/publico/fotos/plantas/hierba-editable.jpg',
@@ -370,6 +374,30 @@ describe('FormularioEditarPlanta', () => {
 
       expect(await screen.findByText('La familia botánica no puede superar los 100 caracteres')).toBeInTheDocument()
       expect(screen.getByLabelText('Familia botánica')).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('exige la fuente de información y muestra el error del back junto al campo', async () => {
+      const usuario = userEvent.setup()
+      const peticiones = registrarPeticiones()
+      renderizar()
+
+      await usuario.clear(screen.getByLabelText('Fuente de información'))
+      await usuario.click(screen.getByRole('button', { name: 'Guardar Cambios' }))
+
+      expect(screen.getByText('La fuente de información es obligatoria')).toBeInTheDocument()
+      expect(screen.getByLabelText('Fuente de información')).toHaveAttribute('aria-invalid', 'true')
+      expect(peticiones.orden).toEqual([])
+
+      responderActualizacion(400, {
+        status: 400,
+        detail: 'Datos no válidos',
+        errores: { fuenteInformacion: 'La fuente de información admite hasta 500 caracteres' },
+      })
+      await usuario.type(screen.getByLabelText('Fuente de información'), 'MSP (2017)')
+      await usuario.click(screen.getByRole('button', { name: 'Guardar Cambios' }))
+
+      expect(await screen.findByText('La fuente de información admite hasta 500 caracteres')).toBeInTheDocument()
+      expect(screen.getByLabelText('Fuente de información')).toHaveAttribute('aria-invalid', 'true')
     })
 
     it('muestra en los campos de altitud el 400 de altitud del back', async () => {

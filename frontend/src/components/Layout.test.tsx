@@ -109,6 +109,7 @@ describe('Layout', () => {
       '/actividades-ancestrales/observadas',
     )
     expect(screen.queryByRole('link', { name: 'Solicitudes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Moderación del Foro' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar menú' }))
@@ -138,6 +139,10 @@ describe('Layout', () => {
     expect(screen.getByRole('link', { name: 'Nueva Planta' })).toHaveAttribute(
       'href',
       '/admin/plantas/nueva',
+    )
+    expect(screen.getByRole('link', { name: 'Moderación del Foro' })).toHaveAttribute(
+      'href',
+      '/msp/foro-moderacion',
     )
     expect(screen.queryByRole('link', { name: 'Mi Comunidad' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
@@ -171,6 +176,30 @@ describe('Layout', () => {
     expect(screen.queryByRole('button', { name: /mi panel/i })).not.toBeInTheDocument()
   })
 
+  it('muestra la identidad de USUARIO_FORO sin rutas privadas al abrir Mi Panel', async () => {
+    guardarSesion({
+      token: 'token-foro',
+      rol: 'USUARIO_FORO',
+      nombreCompleto: 'Ana Torres',
+    })
+
+    render(
+      <MemoryRouter>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /mi panel/i }))
+
+    expect(screen.getByText('Usuario del Foro')).toBeInTheDocument()
+    expect(screen.getByText('Ana Torres')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mi Comunidad' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Solicitudes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Crear Usuario' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Bodega' })).not.toBeInTheDocument()
+  })
+
   it('en modo público abre un menú con las opciones públicas', async () => {
     render(
       <MemoryRouter>
@@ -198,5 +227,33 @@ describe('Layout', () => {
     )
 
     expect(screen.getByText('Contenido de prueba')).toBeInTheDocument()
+  })
+
+  it('muestra el pie de página legal en la vista', () => {
+    render(
+      <MemoryRouter>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+
+    const pie = screen.getByRole('contentinfo')
+    expect(pie).toHaveTextContent('© Hampi Muyu — Noctua Solutions · EPN')
+    expect(within(pie).getByRole('button', { name: 'Términos y Condiciones' })).toBeInTheDocument()
+  })
+
+  it('al cambiar de página lleva la vista al inicio', async () => {
+    const user = userEvent.setup()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Layout>Contenido</Layout>
+      </MemoryRouter>,
+    )
+    scrollTo.mockClear()
+
+    await user.click(screen.getByRole('link', { name: 'Comunidades' }))
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    scrollTo.mockRestore()
   })
 })

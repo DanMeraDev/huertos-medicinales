@@ -1,0 +1,111 @@
+.aceptacion-legal {
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+}
+
+.aceptacion-legal-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  text-align: center;
+}
+
+.aceptacion-legal-kinti {
+  width: 96px;
+  height: auto;
+}
+
+.aceptacion-legal-titulo {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-negrita);
+  color: var(--color-texto);
+}
+
+.aceptacion-legal-mensaje {
+  margin: 0;
+  font-size: var(--texto-base);
+  color: var(--color-texto-secundario);
+}
+
+.aceptacion-legal-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.aceptacion-legal-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo);
+}
+
+.aceptacion-legal-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.aceptacion-legal-fila input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--color-primario);
+}
+
+.aceptacion-legal-etiqueta {
+  flex: 1;
+  font-size: var(--texto-sm);
+  line-height: var(--interlineado-normal);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.aceptacion-legal-leer {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: var(--espacio-1) var(--espacio-2);
+  border: none;
+  border-radius: var(--radio-sm);
+  background: none;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-seminegrita);
+  color: var(--color-primario);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.aceptacion-legal-leer:hover {
+  color: var(--color-primario-interaccion);
+}
+
+.aceptacion-legal-leer:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.aceptacion-legal-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.aceptacion-legal-acciones .boton {
+  width: 100%;
+  min-height: 44px;
+}

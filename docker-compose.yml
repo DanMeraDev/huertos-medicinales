@@ -19,11 +19,12 @@ services:
   api:
     build: ./backend
     environment:
+      TZ: America/Guayaquil
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_URL: jdbc:mariadb://db:3306/${DB_NAME:-huertos}
       DB_USER: ${DB_USER:-huertos}
       DB_PASSWORD: ${DB_PASSWORD:-huertos}
-      CORS_ORIGINS: http://localhost:${WEB_PORT:-5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${WEB_PORT:-5173}}
       JWT_SECRET: ${JWT_SECRET:-clave-de-desarrollo-solo-para-uso-local}
       JWT_EXPIRACION_MINUTOS: ${JWT_EXPIRACION_MINUTOS:-1440}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
@@ -45,13 +46,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
 
   web:
     build: ./frontend
     ports:
       - "${WEB_PORT:-5173}:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
   db-data:
