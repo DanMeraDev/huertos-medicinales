@@ -80,4 +80,4 @@ La arquitectura responde a las prioridades de la [matriz ISO/IEC 25010 y 25019](
 | RNF-03 | Mantenibilidad y fiabilidad | Javadoc en todas las interfaces de `service/`, `@Tag` en todos los controllers, Oxlint sin advertencias y umbrales de cobertura que hacen fallar el CI (JaCoCo ≥ 80 % y Vitest ≥ 75 %). |
 | RNF-04 | Capacidad de interacción y flexibilidad | Diseño mobile-first de 360 a 1920 px, mapas Leaflet sin WebGL, contraste WCAG 2.1 AA y Lighthouse Accessibility entre 94 y 100. |
 
-La calidad en uso (ISO/IEC 25019) se evalúa con la prueba piloto de TAREA-07.
+La calidad en uso (ISO/IEC 25019:2023) fue validada en la prueba piloto con 4 participantes externos ([evaluacion-calidad-en-uso-25019.md](../pruebas-y-calidad/evaluacion-calidad-en-uso-25019.md)): **85,0 %** de efectividad global, puntaje **SUS de 78,13 / 100** (umbral ≥ 68), **4,50 / 5** en ausencia de riesgos y **4,00 / 5** en aceptabilidad y confianza.
