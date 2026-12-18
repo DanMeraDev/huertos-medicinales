@@ -78,7 +78,7 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 
 | Categoría | Herramienta | Uso en Hampi Muyu |
 |---|---|---|
-| Salud de la aplicación | Spring Boot Actuator | `/actuator/health` y `/api/ping` indican si la API está activa; el healthcheck de `db` en Docker Compose hace que la API espere a la base. |
+| Salud de la aplicación | Spring Boot Actuator | `/actuator/health` y `/api/ping` indican si la API está activa; en Docker Compose tanto `db` como `api` cuentan con `healthcheck` (sobre `http://localhost:8080/actuator/health`), de modo que `api` espera a `db` y `web` espera a que `api` esté `healthy`. |
 | Agregación de logs | Logs de Spring Boot y `docker compose logs` | Nivel de log configurado por perfil (`application-dev.yml` y `application-prod.yml`). |
 | Gestor de alertas | No se usa en V2 | El sistema corre en Docker local para la evaluación, sin un servidor permanente que vigilar. |
 
