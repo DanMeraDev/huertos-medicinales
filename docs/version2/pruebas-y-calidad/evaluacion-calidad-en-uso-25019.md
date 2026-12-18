@@ -13,10 +13,10 @@ Resultados oficiales de la prueba piloto de usabilidad, ausencia de riesgos y ac
 
 | ID | Participante | Contexto / Experiencia previa | Dispositivo utilizado |
 |---|---|---|---|
-| **P1** | Emily Perez | Sin experiencia previa | PC / Celular |
-| **P2** | Andres Tapia | Sin experiencia previa | PC / Celular |
-| **P3** | Alisson Tipantuña | Sin experiencia previa | PC / Celular |
-| **P4** | Elizabeth Albán | Sin experiencia previa | PC / Celular |
+| **P1** | Participante 1 | Sin experiencia previa | PC / Celular |
+| **P2** | Participante 2 | Sin experiencia previa | PC / Celular |
+| **P3** | Participante 3 | Sin experiencia previa | PC / Celular |
+| **P4** | Participante 4 | Sin experiencia previa | PC / Celular |
 
 ---
 
@@ -41,20 +41,20 @@ Resultados oficiales de la prueba piloto de usabilidad, ausencia de riesgos y ac
 
 | Participante | T1 (Mapa/Galería) | T2 (Catálogo/Fuentes) | T3 (Ranking) | T4 (Foro) | T5 (Actividad/Siembra) | Efectividad individual |
 |---|---|---|---|---|---|---|
-| **P1 (Emily Perez)** | 100 % | 100 % | 100 % | 100 % | 50 % | **90.0 %** |
-| **P2 (Andres Tapia)** | 100 % | 100 % | 100 % | 100 % | 100 % | **100.0 %** |
-| **P3 (Alisson Tipantuña)** | 50 % | 100 % | 100 % | 100 % | 50 % | **80.0 %** |
-| **P4 (Elizabeth Albán)** | 50 % | 100 % | 100 % | 50 % | 50 % | **70.0 %** |
+| **P1** | 100 % | 100 % | 100 % | 100 % | 50 % | **90.0 %** |
+| **P2** | 100 % | 100 % | 100 % | 100 % | 100 % | **100.0 %** |
+| **P3** | 50 % | 100 % | 100 % | 100 % | 50 % | **80.0 %** |
+| **P4** | 50 % | 100 % | 100 % | 50 % | 50 % | **70.0 %** |
 | **Promedio por tarea** | **75.0 %** | **100.0 %** | **100.0 %** | **87.5 %** | **62.5 %** | **85.0 % global** |
 
 ### 3.2 Eficiencia (tiempo empleado por tarea)
 
 | Participante | T1 (Mapa/Galería) | T2 (Catálogo/Fuentes) | T3 (Ranking) | T4 (Foro) | T5 (Actividad/Siembra) | Tiempo total |
 |---|---|---|---|---|---|---|
-| **P1 (Emily Perez)** | 120 s | 60 s | 120 s | 50 s | 180 s | **530 s (8m 50s)** |
-| **P2 (Andres Tapia)** | 60 s | 50 s | 50 s | 120 s | 120 s | **400 s (6m 40s)** |
-| **P3 (Alisson Tipantuña)** | 100 s | 120 s | 80 s | 100 s | 120 s | **520 s (8m 40s)** |
-| **P4 (Elizabeth Albán)** | 120 s | 120 s | 120 s | 240 s | 240 s | **840 s (14m 00s)** |
+| **P1** | 120 s | 60 s | 120 s | 50 s | 180 s | **530 s (8m 50s)** |
+| **P2** | 60 s | 50 s | 50 s | 120 s | 120 s | **400 s (6m 40s)** |
+| **P3** | 100 s | 120 s | 80 s | 100 s | 120 s | **520 s (8m 40s)** |
+| **P4** | 120 s | 120 s | 120 s | 240 s | 240 s | **840 s (14m 00s)** |
 | **Promedio por tarea** | **100.0 s (1m 40s)** | **87.5 s (1m 28s)** | **92.5 s (1m 33s)** | **127.5 s (2m 08s)** | **165.0 s (2m 45s)** | **572.5 s (9m 33s)** |
 
 ---
@@ -98,7 +98,7 @@ Preguntas complementarias aplicadas al finalizar las tareas (escala **1** = *Nad
 ### Incidentes de riesgo o confusión observados
 - No se registraron incidentes de riesgo médico ni de privacidad: 3 de 4 participantes calificaron con `5/5` la claridad de los avisos educativos y LOPDP (promedio `4.50/5`).
 - Las principales dificultades operativas se concentraron en **T5** (actividad ancestral con checklist MSP / siembra: `62.5 %` de efectividad y `165.0 s` promedio) y en **T1** (mapa y galería: `75.0 %` de efectividad).
-- **P4 (Elizabeth Albán)** presentó tiempos más altos (`840 s` totales), menor efectividad (`70.0 %`) y puntaje SUS de `60.0` debido a menor costumbre con herramientas digitales por su edad, mientras que los participantes más jóvenes (`P1–P3`) obtuvieron puntajes SUS entre `77.5` y `95.0`.
+- **P4** presentó tiempos más altos (`840 s` totales), menor efectividad (`70.0 %`) y puntaje SUS de `60.0` debido a menor familiaridad con herramientas digitales, mientras que `P1–P3` obtuvieron puntajes SUS entre `77.5` y `95.0`.
 
 ---
 
