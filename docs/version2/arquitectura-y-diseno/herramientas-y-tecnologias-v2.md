@@ -62,9 +62,9 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 | Framework de testing (back) | JUnit Jupiter, Mockito, Spring MockMvc y Spring Security Test (gestionados por Spring Boot) | Pruebas unitarias de servicios y pruebas de controllers con roles. |
 | Framework de testing (back, integración) | Testcontainers con MariaDB | Pruebas de integración contra una base MariaDB real en un contenedor. |
 | Framework de testing (front) | Vitest 5.0.4, jsdom 30.1.2, Testing Library 16.3.3 y MSW 3.0.3 | Pruebas de componentes y páginas con respuestas de la API simuladas. |
-| Cobertura | JaCoCo 0.8.15 y `@vitest/coverage-v8` 5.0.4 | Reporte de cobertura del back y del front. |
+| Cobertura | JaCoCo 0.8.15 y `@vitest/coverage-v8` 5.0.4 | Reporte de cobertura del back y del front. El CI falla si la cobertura de líneas baja de 80 % en el back (regla check de JaCoCo) o de 75 % en el front (coverage.thresholds de Vitest). |
 | Gestor de casos de prueba | Plantilla de casos de prueba del curso y reporte de defectos en Excel | `docs/version2/pruebas-y-calidad/`: casos de prueba por iteración y `reporte-defectos-v2.xlsx`. |
-| Accesibilidad | Lighthouse (Chrome DevTools) | Auditoría de accesibilidad de RNF-04. |
+| Accesibilidad | Lighthouse (Chrome DevTools) | Auditoría de accesibilidad de RNF-04 en 9 páginas, con los reportes en docs/version2/pruebas-y-calidad/lighthouse/. |
 
 ### 2.5. Despliegue y orquestación
 
