@@ -46,7 +46,7 @@ docker compose up -d --build
 
 `GET /api/ping` recorre Controller, Service, Repository y la base de datos, y responde 200 con la versión de MariaDB. Si responde, la arquitectura está conectada de punta a punta.
 
-Para evaluar la aplicación (credenciales de los 5 perfiles, recorrido por perfil y prueba desde el celular), sigue la [guía de ejecución para evaluadores](docs/version2/arquitectura-y-diseno/guia-ejecucion-evaluadores.md). También está disponible una **demo pública en AWS** en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue en AWS](docs/version2/arquitectura-y-diseno/despliegue-aws.md)); la evaluación reproducible se puede ejecutar en Docker local o sobre la demo desplegada. Para instalar las herramientas en Windows y desarrollar en local, sigue [Primeros pasos](docs/primeros-pasos.md).
+Para evaluar la aplicación (credenciales de los 5 perfiles, recorrido por perfil y prueba desde el celular), sigue la [guía de ejecución para evaluadores](docs/version2/arquitectura-y-diseno/guia-ejecucion-evaluadores.md). También hay una demo pública en AWS en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue en AWS](docs/version2/arquitectura-y-diseno/despliegue-aws.md)). Es un extra: la evaluación se hace en Docker local. Para instalar las herramientas en Windows y desarrollar en local, sigue [Primeros pasos](docs/primeros-pasos.md).
 
 ## Verificación antes de un Pull Request
 

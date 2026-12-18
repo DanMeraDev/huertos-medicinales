@@ -4,7 +4,7 @@ Manual paso a paso para levantar, verificar y evaluar **Hampi Muyu — Huertos M
 
 Relacionados: [README principal](../../../README.md) · [Despliegue en AWS (demo pública)](despliegue-aws.md) · [Primeros pasos (desarrolladores)](../../primeros-pasos.md) · [Casos de uso V2](../requisitos/casos-de-uso-v2.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
 
-> **Demo pública en línea (AWS Lightsail + HTTPS):** además del levantamiento reproducible en Docker local detallado en esta guía, el equipo mantiene una instancia pública en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue-aws.md](despliegue-aws.md)). En la demo pública funcionan las mismas credenciales de la Sección 5 salvo `TECNICO_SIS` (cuya contraseña se rotó por seguridad y se entrega a solicitud); por tratarse de un entorno compartido, **no registres datos personales reales** en esa dirección. Para una evaluación completamente aislada o desde cero, sigue los pasos de Docker local a continuación.
+> **Demo pública en línea (AWS Lightsail + HTTPS):** el equipo mantiene como extra una instancia pública en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue-aws.md](despliegue-aws.md)). En esa demo funcionan las mismas credenciales de la Sección 5 salvo `TECNICO_SIS` (cuya contraseña se rotó por seguridad y se entrega a solicitud); por tratarse de un entorno compartido, **no registres datos personales reales** ahí. La evaluación se hace en Docker local siguiendo los pasos de esta guía.
 
 ---
 
