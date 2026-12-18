@@ -73,6 +73,9 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 | Servidor de CI | GitHub Actions | `backend.yml` (Temurin 21) corre `./mvnw -B verify` y guarda el reporte de JaCoCo; `frontend.yml` (Node 22) corre `npm ci`, `lint`, `coverage` y `build`. Cada uno corre solo cuando cambia su carpeta. |
 | Repositorio | GitHub | Código, documentación y versiones publicadas con tags: `v1.0` y, al cerrar esta versión, `v2.0`. |
 | Contenedores | Docker y Docker Compose | Tres servicios: `db` (`mariadb:11.4`, con healthcheck), `api` (compilado en `eclipse-temurin:21-jdk` y ejecutado en `eclipse-temurin:21-jre`) y `web` (compilado en `node:22-alpine` y servido por `nginx:1.28-alpine`). Los volúmenes `db-data` y `fotos-data` guardan los datos y las fotos; la configuración va en `.env`. |
+| Alojamiento en la nube | AWS Lightsail (`Ubuntu 24.04`, plan `small_3_0`) | Demo pública accesible en <https://hampi-muyu.98-89-184-58.sslip.io>, ejecutando el mismo `docker-compose.yml` con la capa `docker-compose.aws.yml` ([despliegue en AWS](despliegue-aws.md)). |
+| Infraestructura como código | AWS CloudFormation | Plantilla `servidor.yml` (stack `huertos-demo`) que aprovisiona la instancia Lightsail, la IP estática, reglas de firewall (puertos 80/443 públicos y SSH restringido), Docker y swap de 2 GB. |
+| Proxy inverso y HTTPS | Caddy 2 (`caddy:2-alpine`) + `sslip.io` | Terminación TLS con certificado HTTPS automático, compresión gzip, cabecera `Strict-Transport-Security` y `X-Robots-Tag: noindex, nofollow` delante del contenedor `web`. |
 
 ### 2.6. Operación y monitoreo
 
@@ -80,7 +83,7 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 |---|---|---|
 | Salud de la aplicación | Spring Boot Actuator | `/actuator/health` y `/api/ping` indican si la API está activa; en Docker Compose tanto `db` como `api` cuentan con `healthcheck` (sobre `http://localhost:8080/actuator/health`), de modo que `api` espera a `db` y `web` espera a que `api` esté `healthy`. |
 | Agregación de logs | Logs de Spring Boot y `docker compose logs` | Nivel de log configurado por perfil (`application-dev.yml` y `application-prod.yml`). |
-| Gestor de alertas | No se usa en V2 | El sistema corre en Docker local para la evaluación, sin un servidor permanente que vigilar. |
+| Gestor de alertas | No configurado en V2 | La demo pública en AWS no cuenta con un servidor de alertas automáticas; el estado del servicio y el mantenimiento se revisan con `docker compose ps`, `docker compose logs` y los scripts operativos `respaldar.sh` (cron diario 03:00 con 7 días de retención), `actualizar.sh` y `restablecer.sh` ([despliegue en AWS](despliegue-aws.md)). |
 
 ## 3. Servicios externos
 

@@ -2,7 +2,9 @@
 
 Manual paso a paso para levantar, verificar y evaluar **Hampi Muyu — Huertos Medicinales Comunitarios (Versión 2)** en entorno local mediante **Docker Compose**, sin necesidad de instalar Java, Maven, Node.js ni MariaDB en el equipo evaluador. Incluye las credenciales precargadas de los 5 perfiles, los datos de demostración del Ecuador y la prueba desde dispositivos móviles o tabletas en la misma red Wi-Fi local.
 
-Relacionados: [README principal](../../../README.md) · [Primeros pasos (desarrolladores)](../../primeros-pasos.md) · [Casos de uso V2](../requisitos/casos-de-uso-v2.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
+Relacionados: [README principal](../../../README.md) · [Despliegue en AWS (demo pública)](despliegue-aws.md) · [Primeros pasos (desarrolladores)](../../primeros-pasos.md) · [Casos de uso V2](../requisitos/casos-de-uso-v2.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
+
+> **Demo pública en línea (AWS Lightsail + HTTPS):** el equipo mantiene como extra una instancia pública en <https://hampi-muyu.98-89-184-58.sslip.io> (ver [despliegue-aws.md](despliegue-aws.md)). En esa demo funcionan las mismas credenciales de la Sección 5 salvo `TECNICO_SIS` (cuya contraseña se rotó por seguridad y se entrega a solicitud); por tratarse de un entorno compartido, **no registres datos personales reales** ahí. La evaluación se hace en Docker local siguiendo los pasos de esta guía.
 
 ---
 
@@ -216,9 +218,9 @@ Además se precargan **4 hilos realistas en el Foro Comunitario** (uno por cada 
 
 ### Perfil 3 — Responsable de Comunidad (`RESPONSABLE_COMUNIDAD`)
 1. Iniciar sesión con `responsable.comunidad@huertos.gob.ec` / `Pruebas123!` (*Comunidad San Pedro de Pruebas*, Pichincha).
-2. **Galería multimedia 1–10 (`HR-CU09`):** abrir *Mi Panel → Configurar Huerto* (`/huerto/configuracion?seccion=multimedia`), comprobar los 2 medios precargados (foto local + YouTube), subir una nueva foto local (JPG/PNG/WEBP ≤ 5 MB), probar el visor con flechas del teclado y eliminar un elemento con confirmación.
+2. **Galería multimedia 0–10 (`HR-CU09`):** abrir *Mi Panel → Configurar Huerto* (`/huerto/configuracion?seccion=multimedia`), comprobar los 2 medios precargados (foto local + YouTube), subir una nueva foto local (JPG/PNG/WEBP ≤ 5 MB), probar el visor con flechas del teclado y eliminar un elemento con confirmación.
 3. **Siembras y estados del cultivo (`HR-CU10`):** abrir *Mi Panel → Siembras del Huerto* (`/huerto/siembras`), observar las 4 siembras precargadas en los **4 estados** (`SEMBRADO`, `EN_CRECIMIENTO`, `COSECHADO`, `PERDIDO`), filtrar por subhuerto/estado y actualizar el estado de una siembra (comprobar que `PERDIDO` exige causa de pérdida).
-4. **Bodega 3 pestañas (`BO-CU04`–`BO-CU08`, `BO-CU10`):** abrir *Mi Panel → Bodega* (`/bodega/inventario`), verificar los registros precargados en *Material Vegetal*, *Herramientas* y *Abonos*, registrar un ingreso y realizar una reducción con motivo.
+4. **Bodega 3 pestañas (`BO-CU04`–`BO-CU08`, `BO-CU10`):** abrir *Mi Panel → Bodega* (`/bodega/inventario`), verificar los registros precargados en *Material Vegetal*, *Herramientas* y *Abonos*, registrar un ingreso y realizar una reducción *(en Material Vegetal la baja `BO-CU09` solicita causa/motivo; en Herramientas `BO-CU06` y Abonos `BO-CU10` la reducción solicita únicamente cantidad y confirmación)*.
 5. **Checklist educativo sin bloqueo (`SA-CU11`):** abrir *Mi Panel → Saberes del Huerto* (`/actividades-ancestrales/nueva`), seleccionar un saber ancestral y comprobar que el checklist permite marcar pasos sin bloquear el envío.
 
 ### Perfil 4 — Técnico MSP (`TECNICO_MSP`)

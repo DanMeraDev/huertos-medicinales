@@ -7,8 +7,8 @@ Hampi Muyu (Huertos Medicinales Comunitarios) es una plataforma web educativa y 
 Relacionados:
 - [Contexto C4 Nivel 1](C4/c4-nivel1-v2.puml) · [Contenedores C4 Nivel 2](C4/c4-nivel2-v2.puml) · [Arquitectura en capas](arquitectura-capas-v2.puml)
 - [Modelo de dominio](Dominio_Version2.puml) · [MER V2](MER_Version2.puml) · [Casos de uso V2](../requisitos/CU_Version2.puml)
-- [Herramientas y tecnologías V2](herramientas-y-tecnologias-v2.md) · [Índice de casos de uso](../requisitos/casos-de-uso-v2.md)
-- [Matriz ISO/IEC 25010 y 25019](../requisitos/matriz-iso-25010-25019.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
+- [Herramientas y tecnologías V2](herramientas-y-tecnologias-v2.md) · [Guía para evaluadores](guia-ejecucion-evaluadores.md) · [Despliegue en AWS](despliegue-aws.md)
+- [Índice de casos de uso](../requisitos/casos-de-uso-v2.md) · [Matriz ISO/IEC 25010 y 25019](../requisitos/matriz-iso-25010-25019.md) · [Requisitos de calidad (RNF)](../requisitos/requisitos-calidad-rnf.md)
 
 ## 2. Alcance delimitado de la Versión 2 y trabajo futuro (V3)
 
@@ -66,6 +66,8 @@ El sistema se ejecuta localmente con tres servicios orquestados en `docker-compo
 3. **`web` (Nginx `1.28-alpine`):** espera a `api` (`condition: service_healthy`), sirve la SPA y hace proxy de `/api/` hacia `api:8080`.
 
 La configuración sensible y de puertos se centraliza en `.env` (a partir de `.env.example`), permitiendo acceso desde PC y dispositivos móviles en la misma red Wi-Fi mediante `CORS_ORIGINS` y `FRONTEND_URL`.
+
+Adicionalmente, el mismo `docker-compose.yml` se complementa en una demo pública desplegada en **AWS Lightsail** (<https://hampi-muyu.98-89-184-58.sslip.io>) mediante CloudFormation, Caddy para HTTPS automático y scripts de respaldo diario; la arquitectura de red, medidas de seguridad y operación están detalladas en [despliegue-aws.md](despliegue-aws.md).
 
 ## 6. Atributos de calidad
 
