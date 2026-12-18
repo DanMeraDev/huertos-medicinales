@@ -3,6 +3,7 @@ import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Notificacion } from '../../components/Notificacion'
+import { fechaHoyEcuador } from '../../components/fechas'
 import {
   obtenerDetallePlanta,
   obtenerHuerto,
@@ -68,7 +69,7 @@ export function FormularioSiembra({
   const [subhuertoSeleccionadoId, setSubhuertoSeleccionadoId] = useState<number | null>(null)
   const [materialSeleccionadoId, setMaterialSeleccionadoId] = useState<number | null>(null)
   const [cantidadSembrada, setCantidadSembrada] = useState<string>('')
-  const [fechaSiembra, setFechaSiembra] = useState<string>(() => new Date().toISOString().split('T')[0])
+  const [fechaSiembra, setFechaSiembra] = useState<string>(fechaHoyEcuador)
   const [faseLunar, setFaseLunar] = useState<FaseLunar>('WINAK_KILLA_CRECIENTE')
 
   const [alertaAltitudAbierta, setAlertaAltitudAbierta] = useState(false)

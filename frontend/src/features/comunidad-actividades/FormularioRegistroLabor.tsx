@@ -4,6 +4,7 @@ import { CampoTexto } from '../../components/CampoTexto'
 import { Insignia } from '../../components/Insignia'
 import { KintiGuia } from '../../components/KintiGuia'
 import { Selector } from '../../components/Selector'
+import { fechaHoyEcuador } from '../../components/fechas'
 import { ModalCelebracionPuntos } from './ModalCelebracionPuntos'
 import type {
   ActividadComunitaria,
@@ -31,7 +32,7 @@ export function FormularioRegistroLabor({
   cargando = false,
   alExito,
 }: FormularioRegistroLaborProps) {
-  const [fechaHoy] = useState(() => new Date().toISOString().split('T')[0])
+  const [fechaHoy] = useState(fechaHoyEcuador)
 
   const [miembroId, setMiembroId] = useState('')
   const [actividadId, setActividadId] = useState('')
