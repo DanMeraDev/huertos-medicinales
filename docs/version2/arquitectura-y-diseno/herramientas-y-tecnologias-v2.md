@@ -49,7 +49,7 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 | Categoría | Herramienta | Uso en Hampi Muyu |
 |---|---|---|
 | Entorno integrado | IntelliJ IDEA o VS Code | Cada integrante elige su IDE; la configuración de ambos está en [ejecución del back](../../backend/ejecucion.md). |
-| Control de versiones | Git y GitHub | Ramas `main`, `develop` y una rama por Issue; commits con Conventional Commits; Pull Requests con revisión y *Squash and merge*; tag `v1.0` de la primera versión. |
+| Control de versiones | Git y GitHub | Ramas `main`, `develop` y una rama por Issue; commits con Conventional Commits; Pull Requests con revisión y *Squash and merge*; tags `v1.0` y `v2.0`. |
 | Gestor de dependencias | Maven 3.10.0 (Maven Wrapper) y npm | `mvnw` fija la versión de Maven para todos; `package-lock.json` fija las versiones del front. |
 | Automatización local | Maven Wrapper, scripts de npm y Vite 8.3.4 | `./mvnw verify` compila y prueba el back; `npm run dev`, `lint`, `test:run`, `coverage` y `build` (TypeScript + Vite) en el front. |
 | Asistentes de IA | Google Antigravity y Claude | Apoyo para escribir código a partir del contrato de cada Issue y para revisar Issues, Pull Requests y documentación. El código que generan sigue las reglas de [uso de IA](../../reglas/uso-de-ia.md) y `AGENTS.md`, y lo revisa una persona antes del commit. |
@@ -71,7 +71,7 @@ V2 no agregó dependencias nuevas respecto de V1: las funcionalidades nuevas (bo
 | Categoría | Herramienta | Uso en Hampi Muyu |
 |---|---|---|
 | Servidor de CI | GitHub Actions | `backend.yml` (Temurin 21) corre `./mvnw -B verify` y guarda el reporte de JaCoCo; `frontend.yml` (Node 22) corre `npm ci`, `lint`, `coverage` y `build`. Cada uno corre solo cuando cambia su carpeta. |
-| Repositorio | GitHub | Código, documentación y versiones publicadas con tags: `v1.0` y, al cerrar esta versión, `v2.0`. |
+| Repositorio | GitHub | Código, documentación y versiones publicadas con tags `v1.0` y `v2.0`. |
 | Contenedores | Docker y Docker Compose | Tres servicios: `db` (`mariadb:11.4`, con healthcheck), `api` (compilado en `eclipse-temurin:21-jdk` y ejecutado en `eclipse-temurin:21-jre`) y `web` (compilado en `node:22-alpine` y servido por `nginx:1.28-alpine`). Los volúmenes `db-data` y `fotos-data` guardan los datos y las fotos; la configuración va en `.env`. |
 | Alojamiento en la nube | AWS Lightsail (`Ubuntu 24.04`, plan `small_3_0`) | Demo pública accesible en <https://hampi-muyu.98-89-184-58.sslip.io>, ejecutando el mismo `docker-compose.yml` con la capa `docker-compose.aws.yml` ([despliegue en AWS](despliegue-aws.md)). |
 | Infraestructura como código | AWS CloudFormation | Plantilla `servidor.yml` (stack `huertos-demo`) que aprovisiona la instancia Lightsail, la IP estática, reglas de firewall (puertos 80/443 públicos y SSH restringido), Docker y swap de 2 GB. |

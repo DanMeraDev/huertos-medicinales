@@ -70,17 +70,16 @@ git clone https://github.com/DanMeraDev/huertos-medicinales.git
 cd huertos-medicinales
 ```
 
-### 3.2 Seleccionar la versión a evaluar
+### 3.2 Seleccionar la versión a evaluar (`v2.0`)
 
-Mientras se completa el cierre de C4 previo al release en `main`:
+Cambia al tag oficial de la **Versión 2**:
 
 ```powershell
-git checkout develop
-git pull origin develop
+git fetch --tags origin
+git checkout v2.0
 ```
 
-> **Pendiente por redacción hasta que:**
-> - Se fusione `develop` hacia `main` (`#209`) y se publique el tag oficial **`v2.0`** en GitHub, momento en el cual este paso se actualizará a `git checkout v2.0` (con referencia comparativa al tag `v1.0`).
+> Para comparar contra la entrega de la Versión 1 en cualquier momento, puedes cambiar al tag anterior con `git checkout v1.0` y regresar a la Versión 2 con `git checkout v2.0`.
 
 ### 3.3 Crear el archivo `.env`
 
@@ -373,10 +372,3 @@ npm run build
 | Error de Flyway (`checksum mismatch` o `resolved migration not applied`) | Base local creada con una versión anterior del repositorio. | Recrea la base desde cero: `docker compose down -v` seguido de `docker compose up -d --build`. |
 | El celular no carga `http://<IP_LOCAL>:5173` | Red distinta, perfil de red *Pública* o Firewall bloqueando el puerto `5173`. | Verifica que ambos dispositivos usen el mismo Wi-Fi, cambia el perfil a *Privada* y aplica la regla del Paso 3 de la Sección 7. |
 | `Filename too long` al clonar en Windows | Límite de rutas largas de Windows. | Ejecuta `git config --global core.longpaths true` y clona en una ruta corta (`C:\eval\huertos-medicinales`). |
-
----
-
-## 11. Único pendiente antes del release final `v2.0`
-
-**Pendiente por redacción hasta que:**
-- [ ] Se fusione `develop` → `main` y se publique el **tag `v2.0`** (`#209`) → actualizar la Sección 3.2 a `git checkout v2.0` (con referencia a `v1.0`).
