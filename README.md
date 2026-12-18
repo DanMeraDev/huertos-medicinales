@@ -11,7 +11,7 @@ Aplicación web educativa y gamificada para crear y sostener huertos medicinales
 | Versión | Dónde | Contenido |
 |---|---|---|
 | V1 | Tag [`v1.0`](https://github.com/DanMeraDev/huertos-medicinales/tree/v1.0) | Catálogo de plantas, comunidades y miembros, huerto real y actividades, bodega de material vegetal, saberes ancestrales con calendario lunar y gamificación. |
-| V2 | Rama `develop` (tag `v2.0` al cerrar la versión) | Los 16 casos de uso de la tabla siguiente y los requisitos de calidad ISO/IEC 25010. |
+| V2 | Tag [`v2.0`](https://github.com/DanMeraDev/huertos-medicinales/tree/v2.0) | Los 16 casos de uso de la tabla siguiente y los requisitos de calidad ISO/IEC 25010. |
 
 ### Qué agrega la V2
 
